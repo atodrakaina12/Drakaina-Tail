@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Test temps réel</title><script src="js/config-compte.js"></script></head><body style="font:16px sans-serif;background:#111;color:#eee;padding:20px">
+<h1>Test temps réel</h1><pre id="o">…</pre><script>
+const C=window.DRK_SUPA,o=document.getElementById("o"),log=t=>o.textContent+="\n"+t;o.textContent="Connexion…";
+const ws=new WebSocket(C.url.replace(/^http/,"ws")+"/realtime/v1/websocket?apikey="+encodeURIComponent(C.key)+"&vsn=1.0.0");let ref=0,jr=null;const T="realtime:drk-test-"+Math.random().toString(36).slice(2,7);
+const send=(topic,event,payload,j,r)=>{r=r||String(++ref);ws.send(JSON.stringify({topic,event,payload,ref:r,join_ref:j||null}));return r};
+ws.onopen=()=>{log("OUVERT");const r=String(++ref);jr=r;send(T,"phx_join",{config:{broadcast:{ack:false,self:true},presence:{key:""},postgres_changes:[],private:false}},r,r)};
+ws.onmessage=e=>{const m=JSON.parse(e.data);log("RECU "+m.event+" "+JSON.stringify(m.payload).slice(0,160));if(m.event==="phx_reply"&&m.ref===jr&&m.payload.status==="ok")setTimeout(()=>send(T,"broadcast",{type:"broadcast",event:"pos",payload:{x:1,z:2}},jr),300);
+  if(m.event==="broadcast")log("RESULTAT: BROADCAST OK")};
+ws.onerror=()=>log("ERREUR");ws.onclose=e=>log("FERME "+e.code);
+</script></body></html>
