@@ -118,11 +118,11 @@ function socCss(){if($("socCss"))return;const s=document.createElement("style");
 .soclab .socnm{background:#1a0b2acc;border:1px solid #c9a24a88;border-radius:10px;padding:2px 9px;font-size:12px;color:#fff3d0}.soclab .socnm small{color:#9fe8ff;font-weight:700}
 .soclab .socbub{background:#fffdf5;color:#2a1a0a;border-radius:12px;padding:5px 10px;margin:0 auto 4px;max-width:220px;white-space:normal;font-weight:700;font-size:13px;text-shadow:none;box-shadow:0 4px 14px #0007;position:relative}
 .soclab .socbub:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:#fffdf5;border-bottom:0}
-#socChat{position:fixed;left:14px;bottom:62px;width:min(400px,calc(100vw - 28px));z-index:60;font-size:14px;pointer-events:none}
-#socChat .cbar{pointer-events:auto;display:flex;align-items:center;gap:8px;background:linear-gradient(#2a1030ee,#1a0820ee);border:1px solid #c9a24a66;border-radius:14px;padding:7px 10px;cursor:pointer;box-shadow:0 8px 24px #0008;color:#f3e8ff}
+#socChat{position:fixed;left:122px;bottom:54px;width:min(380px,calc(100vw - 136px));z-index:60;font-size:13.5px;pointer-events:none}#socChat.open{left:14px;bottom:96px;width:min(380px,calc(100vw - 28px))}
+#socChat .cbar{pointer-events:auto;display:inline-flex;align-items:center;gap:7px;max-width:260px;background:linear-gradient(#2a1030dd,#1a0820dd);border:1px solid #c9a24a55;border-radius:12px;padding:5px 9px;cursor:pointer;box-shadow:0 6px 18px #0007;color:#f3e8ff;font-size:12.5px}
 #socChat .cbar b{color:#ffd86b}#socChat .cbar .last{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;opacity:.8}
 #socChat .badge{background:#ff3b5c;color:#fff;border-radius:999px;padding:0 7px;font-weight:900;font-size:12px;line-height:19px;min-width:19px;text-align:center}
-#socChat .cbox{pointer-events:auto;display:none;flex-direction:column;height:min(420px,60vh);background:linear-gradient(#241030f2,#140818f2);border:1px solid #c9a24a88;border-radius:16px;box-shadow:0 14px 40px #000a;overflow:hidden;backdrop-filter:blur(6px)}
+#socChat .cbox{pointer-events:auto;display:none;flex-direction:column;height:min(380px,52vh);background:linear-gradient(#241030f2,#140818f2);border:1px solid #c9a24a88;border-radius:16px;box-shadow:0 14px 40px #000a;overflow:hidden;backdrop-filter:blur(6px)}
 #socChat.open .cbox{display:flex}#socChat.open .cbar{display:none}
 #socChat .chead{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid #ffffff18;background:#00000030}
 #socChat .chips{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}#socChat .chips::-webkit-scrollbar{display:none}
@@ -137,8 +137,8 @@ function socCss(){if($("socCss"))return;const s=document.createElement("style");
 #socChat .cin input{flex:1;background:#0c0410;border:1px solid #ffffff30;border-radius:10px;color:#fff;padding:9px 11px;font:inherit}#socChat .cin input:focus{outline:none;border-color:#ffd86b}
 #socChat .cin button{background:linear-gradient(#ffd97a,#e8a630);color:#2a0508;border:0;border-radius:10px;font-weight:900;padding:0 14px;cursor:pointer}
 #socChat .empty{margin:auto;text-align:center;opacity:.6}
-#socBtn{position:fixed;left:14px;bottom:14px;z-index:60;display:flex;gap:8px}
-#socBtn button{background:linear-gradient(#2a1030ee,#1a0820ee);border:1px solid #c9a24a88;color:#fff3d0;border-radius:12px;padding:7px 12px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px #0007;position:relative}
+#socBtn{position:fixed;left:14px;bottom:54px;z-index:60;display:flex;gap:8px}
+#socBtn button{background:linear-gradient(#2a1030dd,#1a0820dd);border:1px solid #c9a24a77;color:#fff3d0;border-radius:11px;padding:5px 10px;font-weight:900;font-size:12.5px;cursor:pointer;box-shadow:0 6px 18px #0007;position:relative}
 #socBtn button i{position:absolute;top:-6px;right:-6px;background:#ff3b5c;color:#fff;border-radius:999px;font-style:normal;font-size:11px;padding:0 6px;line-height:17px}
 #socHub{position:fixed;inset:0;z-index:250;display:none;align-items:center;justify-content:center;background:#0a0410aa;backdrop-filter:blur(5px);padding:14px}#socHub.on{display:flex}
 #socHub .hub{width:min(760px,100%);height:min(620px,94vh);display:flex;flex-direction:column;background:radial-gradient(120% 80% at 0% 0%,#4a1a5a,#1a0820 60%);border:2px solid #c9a24a;border-radius:22px;box-shadow:0 30px 90px #000c;color:#f3e8ff;overflow:hidden}
@@ -159,15 +159,15 @@ function socCss(){if($("socCss"))return;const s=document.createElement("style");
 #socHub .gmem{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}#socHub .gmem span{background:#ffffff12;border-radius:999px;padding:1px 8px;font-size:12px}
 #socHub select{background:#0c0410;color:#fff;border:1px solid #ffffff30;border-radius:10px;padding:7px}`;document.head.appendChild(s)}
 
-function socUI(){socCss();if(!$("socChat")){const c=document.createElement("div");c.id="socChat";c.innerHTML='<div class="cbar" title="Chat (Entrée)"><span>💬</span><span class="last">Chat général · appuie sur Entrée pour écrire</span><span class="badge" style="display:none"></span></div><div class="cbox"><div class="chead"><div class="chips"></div><button class="x" title="Fermer (Échap)">✕</button></div><div class="clist"></div><div class="cin"><input maxlength="300" placeholder="Écris un message… (Entrée pour envoyer)"><button>Envoyer</button></div></div>';
+function socUI(){socCss();if(!$("socChat")){const c=document.createElement("div");c.id="socChat";c.innerHTML='<div class="cbar" title="Chat (Entrée)"><span>💬</span><span class="last">Chat (Entrée)</span><span class="badge" style="display:none"></span></div><div class="cbox"><div class="chead"><div class="chips"></div><button class="x" title="Fermer (Échap)">✕</button></div><div class="clist"></div><div class="cin"><input maxlength="300" placeholder="Écris un message… (Entrée pour envoyer)"><button>Envoyer</button></div></div>';
     document.body.appendChild(c);c.querySelector(".cbar").onclick=()=>socChatOpen(true);c.querySelector(".x").onclick=()=>socChatOpen(false);
     const inp=c.querySelector(".cin input");inp.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"){socChatSend()}else if(e.key==="Escape"){socChatOpen(false)}});inp.addEventListener("keyup",e=>e.stopPropagation());
     c.querySelector(".cin button").onclick=()=>socChatSend()}
   if(!$("socBtn")){const b=document.createElement("div");b.id="socBtn";b.innerHTML='<button id="socHubB" title="Social (O)">🤝 Social<i style="display:none"></i></button>';document.body.appendChild(b);$("socHubB").onclick=()=>openSoc()}
   socShowUI();socChatRender();socBadge()}
-function socShowUI(){const playing=typeof P!=="undefined"&&P&&$("vPlay")&&$("vPlay").classList.contains("on")&&!BT,on=accOn()&&ACC.s&&!ACC.offline&&playing;
+function socShowUI(){const playing=typeof P!=="undefined"&&P&&$("vPlay")&&$("vPlay").classList.contains("on")&&!BT&&!document.body.classList.contains("cine"),busy=(typeof D!=="undefined"&&D)||(typeof panel!=="undefined"&&panel),on=accOn()&&ACC.s&&!ACC.offline&&playing&&(!busy||SOC.open);
   for(const id of["socChat","socBtn"]){const e=$(id);if(e)e.style.display=on?"":"none"}}
-setInterval(()=>{if(SOC.started)socShowUI()},700);
+setInterval(()=>{if(SOC.started)socShowUI()},300);
 function socChatOpen(v){SOC.open=v;const c=$("socChat");if(!c)return;c.classList.toggle("open",v);if(v){SOC.unread[SOC.chan]=0;socChatRender();socBadge();setTimeout(()=>{const i=c.querySelector(".cin input");i&&i.focus()},30);if(!SOC.loaded[SOC.chan])socHistory(SOC.chan).then(socChatRender).catch(e=>toast(e.msg||"Chat indisponible"))}
   else{const i=c.querySelector(".cin input");i&&i.blur()}}
 function socChans(){const L=[{id:"general",n:"🌍 Général"}];for(const{p}of SOC.friends)L.push({id:socDM(p.id),n:"✉️ "+p.pseudo,p});for(const g of SOC.groups)L.push({id:"grp:"+g.id,n:"👥 "+g.name});
@@ -179,7 +179,7 @@ function socChatRender(){const c=$("socChat");if(!c)return;const chips=c.querySe
   const L=SOC.msgs[SOC.chan],me=accUid();
   if(!L)list.innerHTML='<div class="empty">Chargement…</div>';else if(!L.length)list.innerHTML='<div class="empty">'+(SOC.chan==="general"?"Personne n'a encore parlé. Dis bonjour à tout le royaume !":"Aucun message pour l'instant.")+"</div>";
   else{const atEnd=list.scrollHeight-list.scrollTop-list.clientHeight<40;list.innerHTML=L.map(m=>{const p=SOC.prof[m.sender]||{id:m.sender,pseudo:"?"};return'<div class="m'+(m.sender===me?" me":"")+'">'+socAv(p)+'<div class="tx"><b>'+socNH(p)+"<span>"+new Date(m.created_at).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+"</span></b>"+socE(m.body)+"</div></div>"}).join("");if(atEnd||!list.dataset.s){list.scrollTop=list.scrollHeight;list.dataset.s=1}}
-  const g=SOC.msgs.general;if(bar){const lm=g&&g[g.length-1];bar.innerHTML=lm?"<b>"+socNH(SOC.prof[lm.sender])+"</b> "+socE(lm.body):"Chat général · appuie sur Entrée pour écrire"}}
+  const g=SOC.msgs.general;if(bar){const lm=g&&g[g.length-1];bar.innerHTML=lm?"<b>"+socE((SOC.prof[lm.sender]||{}).pseudo||"?")+"</b> "+socE(lm.body):"Chat (Entrée)"}}
 async function socChatSend(){const c=$("socChat"),i=c&&c.querySelector(".cin input");if(!i||!i.value.trim())return;const v=i.value;i.value="";
   try{await socSend(SOC.chan,v)}catch(e){i.value=v;toast(/trop_de_messages/.test(JSON.stringify(e.raw||""))?"Doucement ! Attends quelques secondes entre tes messages.":e.status===403?"Tu ne peux pas écrire ici (vous n'êtes peut-être plus amis).":e.msg||"Message non envoyé")}}
 function socBadge(){const tot=Object.values(SOC.unread).reduce((a,b)=>a+b,0),c=$("socChat"),bd=c&&c.querySelector(".cbar .badge");if(bd){bd.style.display=tot?"":"none";bd.textContent=tot}

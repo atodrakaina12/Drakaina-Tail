@@ -1,6 +1,12 @@
 {
   "history": [
     {
+      "version": "1.0.2",
+      "name": "Interface plus propre",
+      "date": "2026-12-10",
+      "notes": "- Barre de chat plus petite, rangée à côté du bouton Social, et cachée pendant les dialogues\n- Carte : les noms des régions et des mers sont à nouveau petits et lisibles à tous les zooms\n- Carte : les noms des villes ne se chevauchent plus\n- Sablor : l'oasis ne bloque plus la porte d'une maison"
+    },
+    {
       "version": "1.0.1",
       "name": "Correctifs",
       "date": "2026-12-10",

@@ -30,7 +30,7 @@ function nlSouth(x,z){const d=z-1985;
   h+=5*Math.pow(Math.abs(Math.sin(x*.02+z*.007+3*nlN(x*.003,z*.003))),1.6)*(.45+.55*nlN(x*.006,z*.006))*sst(nlCl((d-120)/300,0,1));
   const dc=Math.hypot(x-NLCANYON.x,z-NLCANYON.z);
   if(dc<NLCANYON.r+220){const kz=TOWN.kharzem,dk=Math.hypot(x-kz.x,z-kz.z),m=sst(nlCl((NLCANYON.r+220-dc)/260,0,1))*sst(nlCl((dk-kz.r-30)/170,0,1))*sst(nlCl((roadD(x,z)-10)/90,0,1)),ch=Math.abs(nlN(x*.006+7,z*.006+3)-.5),carve=sst(nlCl((ch-.05)/.05,0,1)),ms=24+3*nlN(x*.02,z*.02);h=nlMix(h,ms*carve+3.2*(1-carve),m)}
-  const sab=TOWN.sablor,dp=Math.hypot(x-sab.x,z-(sab.z-118));if(dp<70)h=nlMix(-2.6,h,sst(nlCl((dp-38)/32,0,1)));
+  const dp=Math.hypot(x-NLPOND.x,z-NLPOND.z);if(dp<70)h=nlMix(-2.6,h,sst(nlCl((dp-38)/32,0,1)));
   const dy=Math.hypot(x-NLPYR.x,z-NLPYR.z);if(dy<90)h=nlMix(4,h,sst(nlCl((dy-58)/32,0,1)));
   const c=Math.min(x-NLcoastS(z),NLseaS(x)-z,2180-x);
   if(c<0)return-2-Math.min(12,-c*.12);
@@ -72,7 +72,7 @@ function nlCol(x,z,h,slope){const rd=roadD(x,z);
     if(d<260&&h<20){return nlHex(n>.5?"#c8d8c8":"#d8e4dc")}
     return nlHex(n>.66?"#ffffff":n<.3?"#e2eaf2":"#eef3f8")}
   if(z>1985){if(rd<2.6)return nlHex("#c8a070");if(h<-.3)return nlHex("#c8b480");
-    const sab=TOWN.sablor;if(Math.hypot(x-sab.x,z-(sab.z-118))<95&&h<6)return nlHex(h<.9?"#e8d8a8":"#5aa848");
+    if(Math.hypot(x-NLPOND.x,z-NLPOND.z)<95&&h<6)return nlHex(h<.9?"#e8d8a8":"#5aa848");
     if(Math.hypot(x-NLCANYON.x,z-NLCANYON.z)<NLCANYON.r+260&&(h>6||slope>.5)){const b=["#b8583a","#c8703a","#a84a30","#d0884a","#bc6040"][Math.floor(h/3.2)%5];return nlHex(slope>.7?b:"#c87850")}
     if(h<1.2)return nlHex("#f0dca8");const n=nlN(x*.04,z*.04),d=z-1985;if(d<240)return nlHex(n>.5?"#b8b868":"#d0c080");
     return nlHex(n>.68?"#f2dca4":n<.3?"#d8bc84":"#e6cc94")}

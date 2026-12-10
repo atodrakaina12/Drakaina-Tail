@@ -44,8 +44,8 @@ function fioraMap(A){if(A.fimg)return A.fimg;const s=A.img,w=s.width,h=s.height,
     else if((k===7||k===6)&&rnd()<.55){x.fillStyle=k===6?"#f6f2ea":"#a88a62";x.strokeStyle="#5a4630";x.lineWidth=.8;x.beginPath();x.moveTo(px-4,py+3);x.lineTo(px,py-4);x.lineTo(px+4,py+3);x.closePath();x.fill();x.stroke()}}
   const P2=(wx,wz)=>[(wx-A.x0)/A.mms*K,(wz-A.z0)/A.mms*K];
   const lab=(t,wx,wz,sz,col,st)=>{const p=P2(wx,wz);x.font=(st||"italic 700 ")+sz+"px Georgia,serif";x.textAlign="center";x.lineWidth=5;x.lineJoin="round";x.strokeStyle="#f6ecd2";x.strokeText(t,p[0],p[1]);x.fillStyle=col;x.fillText(t,p[0],p[1])};
-  for(const k in ZONES){const Z=ZONES[k];if((Z.area||"main")!==A.id||Z.cx==null)continue;lab(Z.n,Z.cx,Z.cz+14,13,"#4a2a10")}
-  if(A.id==="main"){lab("Océan de l'Ouest",...WF(-2400,-300),20,"#3e5e6e","italic 700 ");lab("Mer de Tenrya",...WF(-1280,240),18,"#3e5e6e");lab("Mer du Sud",...WF(400,1200),22,"#3e5e6e","italic 700 ");lab("Golfe de l'Est",...WF(1700,-900),20,"#3e5e6e");
+  if(A.id!=="main")for(const k in ZONES){const Z=ZONES[k];if((Z.area||"main")!==A.id||Z.cx==null)continue;lab(Z.n,Z.cx,Z.cz+14,13,"#4a2a10")}
+  if(A.id==="main"){
     // cartouche du titre
     x.fillStyle="#f2e6c4ee";x.strokeStyle="#5a4630";x.lineWidth=3;x.beginPath();x.roundRect(30,26,330,84,12);x.fill();x.stroke();x.lineWidth=1;x.beginPath();x.roundRect(37,33,316,70,9);x.stroke();
     x.fillStyle="#4a3420";x.textAlign="center";x.font="700 30px Georgia,serif";x.fillText("Royaume de Fiora",195,70);x.font="italic 14px Georgia,serif";x.fillText("Terre des guildes et de la magie",195,94);

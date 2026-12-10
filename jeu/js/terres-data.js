@@ -13,6 +13,7 @@ const NLCANYON={x:520,z:4350,r:900};
 const NLVOLC={x:-6300,z:-1700,R:330};
 const NLCAVE={x:-300,z:-5050};
 const NLPYR={x:-420,z:5380,w:64};
+const NLPOND={x:-1100,z:3380-150};
 
 /* ---------- villes ---------- */
 const NLTOWNS=[

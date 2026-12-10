@@ -19,12 +19,12 @@ function nlVeg(x0,z0){const cx=x0+CK/2,cz=z0+CK/2,near=[];
   const tw=TOWNS.filter(t=>Math.abs(t.x-cx)<t.r+70&&Math.abs(t.z-cz)<t.r+70);
   const busy=(x,z,m)=>{for(const t of tw)if(Math.hypot(x-t.x,z-t.z)<t.r+(m||6))return true;for(const p of near)if(Math.hypot(x-p[0],z-p[1])<p[2])return true;if(blocked(x,z,1.2))return true;if(roadD(x,z)<4.5)return true;return false};
   const dens=OPT.veg==null?1:OPT.veg,pin=(x,z,s)=>{inst("pineSnow",x,gy(x,z),z,s,srand()*6.28);addC(x,z,.55*s)},cac=(x,z,s)=>{inst("cactus",x,gy(x,z),z,s,srand()*6.28);addC(x,z,.35*s)},dead=(x,z,s)=>{inst("deadTree",x,gy(x,z),z,s,srand()*6.28);addC(x,z,.3*s)};
-  const sab=TOWN.sablor;
+  const pond=WF(NLPOND.x,NLPOND.z);
   for(let k=0;k<Math.round(110*dens);k++){const x=x0+srand()*CK,z=z0+srand()*CK;if(busy(x,z))continue;const h=ground(x,z);if(h<.45)continue;const r=region(x,z),o=WI(x,z),n=nlF(o[0]*.006,o[1]*.006),q=srand();
     if(r==="givre"){if(n<.45&&q>.12)continue;if(q<.8)pin(x,z,1+srand()*.8);else rock(x,z,.7+srand()*1.4,"#c8d4dc")}
     else if(r==="givremonts"){if(h>48){if(q>.85)rock(x,z,1+srand()*2,"#c8d4dc");continue}if(n<.5&&q>.2)continue;if(q<.6)pin(x,z,1+srand()*.6);else rock(x,z,.9+srand()*1.8,"#c8d4dc")}
     else if(r==="banquise"||r==="lacgele"){if(q>.9)rock(x,z,.6+srand()*1.2,"#c8d4dc")}
-    else if(r==="desert"){const po=Math.hypot(x-sab.x,z-(sab.z-118*1.0));if(po<150&&h>.6){if(q<.6)tree(x,z,1.1+srand()*.5,"palm");else bush(x,z,1);continue}
+    else if(r==="desert"){const po=Math.hypot(x-pond[0],z-pond[1]);if(po<190&&h>.6){if(q<.6)tree(x,z,1.1+srand()*.5,"palm");else bush(x,z,1);continue}
       if(q<.07)cac(x,z,.9+srand()*.6);else if(q<.1)rock(x,z,.7+srand()*1.6,"#7a6e66");else if(q<.115)dead(x,z,1)}
     else if(r==="canyon"){if(q<.06)cac(x,z,.9+srand()*.5);else if(q<.16)rock(x,z,.8+srand()*2,"#7a6e66")}
     else if(r==="cotesable"){if(h<3&&q<.25)tree(x,z,1+srand()*.4,"palm");else if(q<.3)cac(x,z,.9)}
