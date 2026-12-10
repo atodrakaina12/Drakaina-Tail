@@ -86,11 +86,11 @@ if(/access_token=|error_description=|error_code=/.test(location.hash))location.r
 const REPO="atodrakaina12/Drakaina-Tail";
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const md=t=>{let h="",ul=false;for(let l of esc(t).split(/\r?\n/)){l=l.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");if(/^\s*[-*] /.test(l)){if(!ul){h+="<ul>";ul=true}h+="<li>"+l.replace(/^\s*[-*] /,"")+"</li>"}else{if(ul){h+="</ul>";ul=false}if(/^#+ /.test(l))h+="<b>"+l.replace(/^#+ /,"")+"</b><br>";else if(l.trim())h+=l+"<br>"}}return h+(ul?"</ul>":"")};
-fetch("https://api.github.com/repos/"+REPO+"/releases?per_page=5").then(r=>r.ok?r.json():[]).then(R=>{R=(R||[]).filter(r=>!r.draft);
-  if(!R.length){document.getElementById("notes").innerHTML='<p style="color:var(--mu);margin:0">Les premières notes de version arrivent bientôt.</p>';return}
-  const L=R[0],d=new Date(L.published_at).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
-  document.getElementById("meta").innerHTML="Dernière version : <b>"+esc(L.tag_name)+"</b> du "+d+" · Windows 10 / 11";
-  document.getElementById("notes").innerHTML=R.map(r=>'<article><h3>'+esc(r.name||r.tag_name)+'<span class="tag">'+esc(r.tag_name)+'</span></h3><div class="d">'+new Date(r.published_at).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})+'</div><div class="body">'+(md(r.body)||"<i>Pas de notes.</i>")+"</div></article>").join("")
-}).catch(()=>{document.getElementById("notes").innerHTML='<p style="color:var(--mu);margin:0"><a href="https://github.com/'+REPO+'/releases">Voir les versions sur GitHub</a></p>'});
+const showRel=R=>{if(!R.length){document.getElementById("notes").innerHTML='<p style="color:var(--mu);margin:0">Les premières notes de version arrivent bientôt.</p>';return}
+  const fd=x=>{const d=new Date(x);return isNaN(d)?"":d.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})};
+  document.getElementById("meta").innerHTML="Dernière version : <b>"+esc(R[0].tag)+"</b>"+(fd(R[0].date)?" du "+fd(R[0].date):"")+" · Windows 10 / 11";
+  document.getElementById("notes").innerHTML=R.slice(0,6).map(r=>'<article><h3>'+esc(r.name||r.tag)+'<span class="tag">'+esc(r.tag)+'</span></h3><div class="d">'+fd(r.date)+'</div><div class="body">'+(md(r.notes)||"<i>Pas de notes.</i>")+"</div></article>").join("")};
+fetch("jeu/version.json",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(v=>showRel((v.history||[]).map(h=>({tag:"v"+String(h.version).replace(/^v/,""),name:h.name,date:h.date,notes:h.notes}))))
+.catch(()=>fetch("https://api.github.com/repos/"+REPO+"/releases?per_page=5").then(r=>r.ok?r.json():[]).then(R=>showRel((R||[]).filter(r=>!r.draft).map(r=>({tag:r.tag_name,name:r.name,date:r.published_at,notes:r.body})))).catch(()=>showRel([])));
 const lb=document.getElementById("lb");document.querySelectorAll(".gal img").forEach(i=>i.onclick=()=>{lb.firstChild.src=i.src;lb.style.display="flex"});lb.onclick=()=>lb.style.display="none";
 </script></body></html>

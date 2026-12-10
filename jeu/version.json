@@ -1,0 +1,16 @@
+{
+  "history": [
+    {
+      "version": "1.1.0",
+      "name": "Comptes joueurs",
+      "date": "2026-12-10",
+      "notes": "- **Comptes en ligne** : crée ton compte (pseudo, e-mail, mot de passe) au lancement du jeu\n- **Sauvegarde en ligne** : ta partie te suit sur n'importe quel PC\n- **Classement** des joueurs : niveau, tour infinie et succès\n- **Amis** : ajoute tes amis avec leur pseudo et vois qui est en ligne\n- Mode hors ligne si le serveur ne répond pas\n\nImportant : retélécharge le launcher sur le site pour installer cette version."
+    },
+    {
+      "version": "1.0.0",
+      "name": "Bêta Teste",
+      "date": "2026-12-10",
+      "notes": "- Première version publique de Drakaina Tail"
+    }
+  ]
+}
