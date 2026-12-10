@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://atodrakaina12.github.io/Drakaina-Tail/sitemap.xml
