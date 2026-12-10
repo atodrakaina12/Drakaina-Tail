@@ -82,6 +82,7 @@ footer{text-align:center;color:var(--mu);font-size:13px;padding:30px 5vw 40px;bo
 <footer>Drakaina Tail · projet amateur, gratuit et non commercial · <a href="https://github.com/atodrakaina12/Drakaina-Tail/releases">toutes les versions</a></footer>
 <div id="lb"><img alt=""></div>
 <script>
+if(/access_token=|error_description=|error_code=/.test(location.hash))location.replace("reinitialiser.html"+location.hash);
 const REPO="atodrakaina12/Drakaina-Tail";
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const md=t=>{let h="",ul=false;for(let l of esc(t).split(/\r?\n/)){l=l.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");if(/^\s*[-*] /.test(l)){if(!ul){h+="<ul>";ul=true}h+="<li>"+l.replace(/^\s*[-*] /,"")+"</li>"}else{if(ul){h+="</ul>";ul=false}if(/^#+ /.test(l))h+="<b>"+l.replace(/^#+ /,"")+"</b><br>";else if(l.trim())h+=l+"<br>"}}return h+(ul?"</ul>":"")};

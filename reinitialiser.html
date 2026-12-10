@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nouveau mot de passe · Drakaina Tail</title><link rel="icon" href="logo.png"><meta name="robots" content="noindex">
+<style>
+:root{--bg:#0d0b16;--pan:#15121f;--line:#2a2440;--tx:#ece6ff;--mu:#a59bc4;--gold:#e9be5c;--gold2:#ffd98a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at top,#2a1a4a,var(--bg) 70%);color:var(--tx);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+.box{width:min(420px,100%);background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:26px 28px;box-shadow:0 20px 60px #0008}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px;font:800 17px Georgia,serif;letter-spacing:3px;color:var(--gold2)}.top img{width:34px}
+h1{font:800 24px Georgia,serif;margin:0 0 6px}p{color:var(--mu);margin:0 0 14px}
+label{display:block;font-weight:700;margin:12px 0 5px;font-size:14px}input{width:100%;padding:12px 13px;border-radius:10px;border:1px solid var(--line);background:#0b0912;color:var(--tx);font-size:16px}input:focus{outline:none;border-color:var(--gold)}
+button{width:100%;margin-top:18px;padding:14px;border:0;border-radius:12px;background:linear-gradient(#ffd98a,#e0a83a);color:#1a1208;font-weight:800;font-size:17px;cursor:pointer}button:disabled{opacity:.6}
+.msg{margin-top:14px;padding:11px 13px;border-radius:10px;font-size:14px;display:none}.bad{display:block;background:#ff5a6a1a;border:1px solid #ff5a6a55;color:#ffc3cc}.ok{display:block;background:#3ec27a1a;border:1px solid #3ec27a55;color:#c4ffe8}
+a{color:var(--gold2)}
+</style><script src="jeu/js/config-compte.js"></script></head><body>
+<div class="box"><div class="top"><img src="logo.png" alt="">DRAKAINA</div><div id="c"></div></div>
+<script>
+const C=window.DRK_SUPA||{},h=new URLSearchParams(location.hash.slice(1)),box=document.getElementById("c");
+const err=h.get("error_description")||h.get("error"),tok=h.get("access_token"),type=h.get("type");
+history.replaceState(null,"",location.pathname);
+if(err)box.innerHTML='<h1>Lien expiré</h1><p>Ce lien n\'est plus valable (il ne sert qu\'une fois et expire vite). Dans le jeu, clique à nouveau sur « Mot de passe oublié ? » pour en recevoir un nouveau.</p><p><a href="./">Retour au site</a></p>';
+else if(tok&&type!=="recovery")box.innerHTML='<h1>E-mail confirmé ✔</h1><p>Ton compte Drakaina Tail est activé. Retourne dans le jeu et connecte-toi avec ton e-mail et ton mot de passe.</p><p><a href="./">Retour au site</a></p>';
+else if(!tok)box.innerHTML='<h1>Mot de passe oublié</h1><p>Pour changer ton mot de passe, ouvre le jeu et clique sur « Mot de passe oublié ? » sur l\'écran de connexion. Tu recevras un e-mail avec un lien qui mène ici.</p><p><a href="./">Retour au site</a></p>';
+else{box.innerHTML='<h1>Nouveau mot de passe</h1><p>Choisis le nouveau mot de passe de ton compte Drakaina Tail.</p><form id="f"><label for="a">Nouveau mot de passe</label><input id="a" type="password" autocomplete="new-password" required><label for="b">Confirme-le</label><input id="b" type="password" autocomplete="new-password" required><button>ENREGISTRER</button></form><div class="msg" id="m"></div>';
+  const m=document.getElementById("m"),say=(t,c)=>{m.className="msg "+(c||"bad");m.textContent=t};
+  document.getElementById("f").onsubmit=async e=>{e.preventDefault();const a=document.getElementById("a").value,b=document.getElementById("b").value,bt=e.target.querySelector("button");
+    if(a.length<8||!/[0-9]/.test(a)||!/[A-Za-zÀ-ÿ]/.test(a))return say("8 caractères minimum, avec des lettres et des chiffres.");if(a!==b)return say("Les deux mots de passe ne sont pas identiques.");
+    if(!C.url)return say("Le serveur des comptes n'est pas configuré.");bt.disabled=true;
+    try{const r=await fetch(C.url.replace(/\/+$/,"")+"/auth/v1/user",{method:"PUT",headers:{apikey:C.key,Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({password:a})});
+      if(r.ok){e.target.remove();say("C'est fait ! Ton mot de passe est changé. Retourne dans le jeu et connecte-toi avec ton nouveau mot de passe.","ok")}
+      else{const j=await r.json().catch(()=>({}));say(r.status===401?"Ce lien a expiré : redemande-en un depuis le jeu.":/same|different/i.test(j.msg||"")?"Choisis un mot de passe différent de l'ancien.":"Erreur : "+(j.msg||r.status));bt.disabled=false}}
+    catch(x){say("Impossible de joindre le serveur : vérifie ta connexion.");bt.disabled=false}}}
+</script></body></html>
