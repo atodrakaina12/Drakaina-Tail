@@ -2,6 +2,7 @@
    compte.js : comptes en ligne (Supabase)
    connexion obligatoire, sauvegarde cloud, profil, classement, amis
    ===================================================================== */
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>accBoot());else setTimeout(()=>accBoot(),0);
 var ACC={cfg:window.DRK_SUPA||{},s:null,prof:null,st:"",lastUp:0,upT:null,busy:false,offline:false,cloudT:0,err:""};
 function accOn(){return !!(ACC.cfg.url&&ACC.cfg.key)&&!/claude\.ai|claudeusercontent|anthropic/.test(location.hostname)}
 const accE=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -153,16 +154,15 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&ACC.s&&ACC
 window.addEventListener("pagehide",()=>{if(!ACC.s||ACC.st!=="wait")return;const d=store.get("ft4-save");if(!d)return;const b=JSON.stringify({user_id:accUid(),data:d,updated_at:new Date(d._t||Date.now()).toISOString()});
   if(b.length<60000)try{fetch(ACC.cfg.url.replace(/\/+$/,"")+"/rest/v1/saves",{method:"POST",keepalive:true,headers:{apikey:ACC.cfg.key,Authorization:"Bearer "+ACC.s.access_token,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:b})}catch(e){}});
 
-{const _sv=save;save=function(){if(P)P._t=Date.now();const r=_sv.apply(this,arguments);accQueue();return r}}
+try{const _sv=save;save=function(){if(P)P._t=Date.now();const r=_sv.apply(this,arguments);accQueue();return r}}catch(e){console.warn("compte: save",e)}
 
 /* ---------- menu : Compte, Classement, Amis ---------- */
 const accAgo=t=>{const s=(Date.now()-t)/1000;return s<60?"à l'instant":s<3600?"il y a "+Math.floor(s/60)+" min":s<86400?"il y a "+Math.floor(s/3600)+" h":"il y a "+Math.floor(s/86400)+" j"};
-GMC.splice(GMC.findIndex(c=>c[0]==="param"),0,["compte","👤","Compte"],["classement","🏅","Classement"],["amis","🤝","Amis"]);
 let accRk="lvl";
-{const _r=rGm;rGm=function(){_r.apply(this,arguments);const m=$("gm"),main=m&&m.querySelector(".gmmain");if(!main||!["compte","classement","amis"].includes(gmCat))return;accKeyGuard(m);
+try{GMC.splice(GMC.findIndex(c=>c[0]==="param"),0,["compte","👤","Compte"],["classement","🏅","Classement"],["amis","🤝","Amis"]);const _r=rGm;rGm=function(){_r.apply(this,arguments);const m=$("gm"),main=m&&m.querySelector(".gmmain");if(!main||!["compte","classement","amis"].includes(gmCat))return;accKeyGuard(m);
   if(!accOn()){main.insertAdjacentHTML("beforeend",'<p class="muted">Les comptes en ligne ne sont pas activés dans cette version du jeu.</p>');return}
   if(!ACC.s||!ACC.prof){main.insertAdjacentHTML("beforeend",'<p class="muted">Tu n\'es pas connecté.</p><div class="mlist"><div class="mcard"><div class="tx"><b>Se connecter</b><small>Ta partie sera sauvegardée et tu retourneras au menu principal</small></div><button id="accGo">Connexion</button></div></div>');$("accGo").onclick=()=>{click();save();location.reload()};return}
-  main.insertAdjacentHTML("beforeend",'<div id="accP"></div>');if(gmCat==="compte")accPanel();else if(gmCat==="classement")accRank();else accFriends()}}
+  main.insertAdjacentHTML("beforeend",'<div id="accP"></div>');if(gmCat==="compte")accPanel();else if(gmCat==="classement")accRank();else accFriends()}}catch(e){console.warn("compte: menu",e)}
 
 function accPanel(){const el=$("accP");if(!el)return;const p=ACC.prof,st=ACC.offline?"off":ACC.st==="ok"?"on":ACC.st==="err"?"off":"wait";
   const stTx=ACC.offline?"Hors ligne : la sauvegarde sera envoyée dès que possible":ACC.st==="ok"?"Sauvegardée en ligne "+(ACC.lastUp?accAgo(ACC.lastUp):""):ACC.st==="err"?"Échec de l'envoi : "+ACC.err:"Envoi en attente…";
@@ -214,4 +214,4 @@ async function accFriends(){const el=$("accP");if(!el)return;const me=accUid();
 /* les touches tapées dans les champs du compte ne doivent pas faire bouger le héros */
 function accKeyGuard(g){if(g&&!g._accK){g._accK=1;g.addEventListener("keydown",e=>{const t=e.target;if(t&&t.tagName==="INPUT"&&t.closest("#accP"))e.stopPropagation()})}}
 
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",accBoot);else setTimeout(accBoot,0);
+
