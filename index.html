@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drakaina Tail : la légende des Fées-Dragons</title>
+<meta name="description" content="Drakaina Tail, un RPG d'aventure gratuit en 3D : guildes, magie, donjons, Grands Jeux Magiques. Télécharge le launcher et joue gratuitement.">
+<meta property="og:title" content="Drakaina Tail : RPG gratuit"><meta property="og:description" content="Guildes, magie, donjons et Grands Jeux Magiques dans le royaume de Fiora. Gratuit sur PC."><meta property="og:image" content="banniere.jpg">
+<link rel="icon" href="logo.png">
+<style>
+:root{--bg:#0d0b16;--pan:#15121f;--line:#2a2440;--tx:#ece6ff;--mu:#a59bc4;--gold:#e9be5c;--gold2:#ffd98a;--vio:#7a4ad8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+a{color:var(--gold2)}img{max-width:100%;display:block}
+nav{position:fixed;inset:0 0 auto;z-index:10;display:flex;align-items:center;gap:22px;padding:12px 5vw;background:#0d0b16cc;backdrop-filter:blur(10px);border-bottom:1px solid #ffffff10}
+nav .b{display:flex;align-items:center;gap:10px;font:800 17px Georgia,serif;letter-spacing:3px;color:var(--gold2);text-decoration:none}nav .b img{width:32px}
+nav .sp{flex:1}nav a.l{color:var(--mu);text-decoration:none;font-weight:600;font-size:14px}nav a.l:hover{color:var(--tx)}
+@media(max-width:760px){nav a.l{display:none}}
+.hero{min-height:92vh;display:flex;align-items:flex-end;padding:120px 5vw 9vh;background:linear-gradient(90deg,#0d0b16f2 0%,#0d0b16a8 45%,#0d0b1630 80%),linear-gradient(0deg,var(--bg) 0%,transparent 35%),url(banniere.jpg) center 30%/cover}
+.hero .in{max-width:620px}.kick{color:var(--gold);font-weight:700;letter-spacing:3px;font-size:13px}
+h1{font:800 clamp(40px,7vw,76px)/1.02 Georgia,serif;margin:10px 0 14px;text-shadow:0 4px 20px #000}h1 small{display:block;font-size:.34em;letter-spacing:4px;color:var(--gold2);margin-top:10px}
+.hero p{font-size:18px;color:#ddd5f5;margin:0 0 26px}
+.dl{display:inline-flex;align-items:center;gap:14px;padding:18px 30px;border-radius:14px;background:linear-gradient(#ffd98a,#e0a83a);color:#1a1208;font:800 20px "Segoe UI",sans-serif;letter-spacing:1px;text-decoration:none;box-shadow:0 8px 30px #e9be5c55,inset 0 -3px 0 #0003;transition:transform .12s,filter .2s}
+.dl:hover{transform:translateY(-2px);filter:brightness(1.08)}.dl svg{width:26px;height:26px}
+.meta{margin-top:14px;color:var(--mu);font-size:14px}.meta b{color:var(--tx)}
+.ghost{display:inline-block;margin-left:14px;color:var(--tx);font-weight:600;text-decoration:none;border-bottom:1px solid #ffffff40}
+section{padding:80px 5vw;max-width:1200px;margin:0 auto}h2{font:800 34px Georgia,serif;margin:0 0 8px}.sub{color:var(--mu);margin:0 0 34px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:22px}.card .ic{font-size:30px}.card h3{margin:8px 0 6px;font-size:18px}.card p{margin:0;color:var(--mu);font-size:15px}
+.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}@media(max-width:760px){.gal{grid-template-columns:1fr}}
+.gal img{border-radius:14px;border:1px solid var(--line);cursor:zoom-in;transition:transform .2s}.gal img:hover{transform:scale(1.015)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;counter-reset:s}
+.steps .card{position:relative;padding-top:56px}.steps .card:before{counter-increment:s;content:counter(s);position:absolute;top:18px;left:22px;width:30px;height:30px;border-radius:50%;background:#7a4ad855;color:var(--gold2);font-weight:800;display:grid;place-items:center}
+.warn{margin-top:22px;background:#e9be5c14;border:1px solid #e9be5c44;border-radius:14px;padding:16px 20px;color:#f1e4c4;font-size:15px}
+.news article{padding:16px 0;border-bottom:1px solid var(--line)}.news article:last-child{border:0}.news h3{margin:0;font-size:18px}.news .d{color:var(--mu);font-size:13px;margin-bottom:6px}.news .body{color:#d6cfee;font-size:15px}.news ul{margin:4px 0;padding-left:22px}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:9px;background:#7a4ad833;color:#cbb8ff;margin-left:8px;vertical-align:2px}
+details{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}summary{cursor:pointer;font-weight:700}details p{color:var(--mu);margin:10px 0 2px}
+.req{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.req span{background:#ffffff0a;border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:14px;color:var(--mu)}
+.cta{text-align:center;padding:70px 5vw;background:radial-gradient(ellipse at center,#7a4ad833,transparent 70%)}
+footer{text-align:center;color:var(--mu);font-size:13px;padding:30px 5vw 40px;border-top:1px solid var(--line)}
+#lb{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:20;cursor:zoom-out;padding:3vw}#lb img{max-height:92vh;border-radius:10px}
+</style></head><body>
+<nav><a class="b" href="#"><img src="logo.png" alt="">DRAKAINA</a><span class="sp"></span><a class="l" href="#jeu">Le jeu</a><a class="l" href="#images">Images</a><a class="l" href="#installer">Installer</a><a class="l" href="#nouveautes">Nouveautés</a><a class="l" href="#aide">Aide</a></nav>
+
+<header class="hero"><div class="in">
+  <div class="kick">RPG D'AVENTURE · GRATUIT · PC</div>
+  <h1>Drakaina Tail<small>LA LÉGENDE DES FÉES-DRAGONS</small></h1>
+  <p>Rejoins une guilde de mages dans le royaume de Fiora. Explore un monde immense, affronte les guildes noires, plonge dans les donjons et tente de gagner les Grands Jeux Magiques.</p>
+  <a class="dl" href="Drakaina-Launcher.exe" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 10l6 6 6-6M4 20h16"/></svg>TÉLÉCHARGER LE LAUNCHER</a><a class="ghost" href="#installer">Comment installer ?</a>
+  <div class="meta" id="meta">Windows 10 / 11 · launcher 7 Mo · jeu environ 30 Mo</div>
+</div></header>
+
+<section id="jeu"><h2>Le jeu</h2><p class="sub">Une grande aventure à jouer seul, à ton rythme.</p>
+<div class="feat">
+  <div class="card"><div class="ic">🏰</div><h3>Un monde immense</h3><p>Des dizaines de villes, de hameaux et de régions sauvages, des îles et des terres lointaines à découvrir.</p></div>
+  <div class="card"><div class="ic">⚔️</div><h3>Combats magiques</h3><p>Combats en équipe, magie ultime, attaques d'union, esquives et parades, boss avec plusieurs phases.</p></div>
+  <div class="card"><div class="ic">🛡️</div><h3>Guildes et donjons</h3><p>Rends visite à toutes les guildes du royaume et explore leurs donjons, du plus simple au plus terrible.</p></div>
+  <div class="card"><div class="ic">🏆</div><h3>Grands Jeux Magiques</h3><p>Un tournoi sur plusieurs jours, avec six épreuves dans une immense arène pleine de spectateurs.</p></div>
+  <div class="card"><div class="ic">📜</div><h3>Des centaines de quêtes</h3><p>Une histoire principale, des quêtes secondaires, des quêtes secrètes, des missions de guilde et des choix qui comptent.</p></div>
+  <div class="card"><div class="ic">🌸</div><h3>Un monde vivant</h3><p>Saisons et festivals, jour et nuit, pêche, forge, talents, maison à toi, compagnons et feux de camp.</p></div>
+</div></section>
+
+<section id="images"><h2>Images</h2><p class="sub">Captures prises dans le jeu.</p>
+<div class="gal"><img src="capture-ville.jpg" alt="Une ville du royaume"><img src="capture-combat.jpg" alt="Un combat"><img src="capture-monde.jpg" alt="Le monde ouvert"><img src="capture-talents.jpg" alt="Le menu des talents"></div></section>
+
+<section id="installer"><h2>Installer en 3 étapes</h2><p class="sub">Le launcher télécharge le jeu et l'installe tout seul, puis le tient à jour.</p>
+<div class="steps">
+  <div class="card"><h3>Télécharge le launcher</h3><p>Clique sur <b>Télécharger le launcher</b>. Si ton navigateur demande s'il faut garder le fichier, choisis <b>Conserver</b>.</p></div>
+  <div class="card"><h3>Lance-le</h3><p>Double-clique sur <b>Drakaina-Launcher.exe</b>, puis clique sur le gros bouton <b>TÉLÉCHARGER</b>.</p></div>
+  <div class="card"><h3>Joue !</h3><p>Quand le téléchargement est fini, clique sur <b>JOUER</b>. Les mises à jour arrivent toutes seules avec le bouton <b>METTRE À JOUR</b>.</p></div>
+</div>
+<div class="warn">⚠️ <b>Windows peut afficher « Windows a protégé votre ordinateur ».</b> C'est normal pour un petit jeu gratuit qui n'a pas de signature payante. Clique sur <b>Informations complémentaires</b>, puis sur <b>Exécuter quand même</b>.</div>
+<div class="req"><span>Windows 10 ou 11</span><span>Chrome ou Edge installé</span><span>4 Go de RAM</span><span>Manette compatible</span><span>Gratuit, sans pub</span></div></section>
+
+<section id="nouveautes" class="news"><h2>Nouveautés</h2><p class="sub">Les dernières versions du jeu.</p><div class="card" id="notes"><p style="color:var(--mu);margin:0">Chargement…</p></div></section>
+
+<section id="aide"><h2>Questions</h2>
+<details><summary>Le jeu est-il vraiment gratuit ?</summary><p>Oui, entièrement : pas d'achat, pas de pub, pas de compte à créer.</p></details>
+<details><summary>Où sont mes sauvegardes ?</summary><p>Sur ton ordinateur, dans le dossier <code>%APPDATA%\DrakainaTail</code>. Une mise à jour ou une désinstallation du jeu ne les efface pas.</p></details>
+<details><summary>Le jeu ne se lance pas</summary><p>Vérifie que Google Chrome ou Microsoft Edge est installé : le jeu s'affiche avec. Dans le launcher, le bouton ⚙ propose aussi « Réparer », qui retélécharge le jeu.</p></details>
+<details><summary>Le jeu rame</summary><p>Le jeu baisse sa qualité tout seul s'il ralentit. Tu peux aussi aller dans Réglages → Graphismes et choisir une qualité plus basse.</p></details>
+<details><summary>Ça marche sur Mac ou sur téléphone ?</summary><p>Pour l'instant, le launcher est uniquement pour Windows.</p></details>
+</section>
+
+<div class="cta"><h2>Prêt pour l'aventure ?</h2><p class="sub" style="margin-bottom:24px">Le royaume de Fiora t'attend.</p><a class="dl" href="Drakaina-Launcher.exe" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 10l6 6 6-6M4 20h16"/></svg>TÉLÉCHARGER</a></div>
+<footer>Drakaina Tail · projet amateur, gratuit et non commercial · <a href="https://github.com/atodrakaina12/Drakaina-Tail/releases">toutes les versions</a></footer>
+<div id="lb"><img alt=""></div>
+<script>
+const REPO="atodrakaina12/Drakaina-Tail";
+const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md=t=>{let h="",ul=false;for(let l of esc(t).split(/\r?\n/)){l=l.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");if(/^\s*[-*] /.test(l)){if(!ul){h+="<ul>";ul=true}h+="<li>"+l.replace(/^\s*[-*] /,"")+"</li>"}else{if(ul){h+="</ul>";ul=false}if(/^#+ /.test(l))h+="<b>"+l.replace(/^#+ /,"")+"</b><br>";else if(l.trim())h+=l+"<br>"}}return h+(ul?"</ul>":"")};
+fetch("https://api.github.com/repos/"+REPO+"/releases?per_page=5").then(r=>r.ok?r.json():[]).then(R=>{R=(R||[]).filter(r=>!r.draft);
+  if(!R.length){document.getElementById("notes").innerHTML='<p style="color:var(--mu);margin:0">Les premières notes de version arrivent bientôt.</p>';return}
+  const L=R[0],d=new Date(L.published_at).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
+  document.getElementById("meta").innerHTML="Dernière version : <b>"+esc(L.tag_name)+"</b> du "+d+" · Windows 10 / 11";
+  document.getElementById("notes").innerHTML=R.map(r=>'<article><h3>'+esc(r.name||r.tag_name)+'<span class="tag">'+esc(r.tag_name)+'</span></h3><div class="d">'+new Date(r.published_at).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})+'</div><div class="body">'+(md(r.body)||"<i>Pas de notes.</i>")+"</div></article>").join("")
+}).catch(()=>{document.getElementById("notes").innerHTML='<p style="color:var(--mu);margin:0"><a href="https://github.com/'+REPO+'/releases">Voir les versions sur GitHub</a></p>'});
+const lb=document.getElementById("lb");document.querySelectorAll(".gal img").forEach(i=>i.onclick=()=>{lb.firstChild.src=i.src;lb.style.display="flex"});lb.onclick=()=>lb.style.display="none";
+</script></body></html>
