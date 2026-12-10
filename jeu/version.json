@@ -1,14 +1,20 @@
 {
   "history": [
     {
-      "version": "1.1.0",
-      "name": "Comptes joueurs",
+      "version": "1.0.0",
+      "name": "V1.0.0 : Les Terres Lointaines",
       "date": "2026-12-10",
-      "notes": "- **Comptes en ligne** : crée ton compte (pseudo, e-mail, mot de passe) au lancement du jeu\n- **Sauvegarde en ligne** : ta partie te suit sur n'importe quel PC\n- **Classement** des joueurs : niveau, tour infinie et succès\n- **Amis** : ajoute tes amis avec leur pseudo et vois qui est en ligne\n- Mode hors ligne si le serveur ne répond pas\n\nImportant : retélécharge le launcher sur le site pour installer cette version."
+      "notes": "La plus grande mise à jour de Drakaina Tail !\n\n- **Un monde 5 fois plus grand** : Terres de Givre au nord, Désert d'Ardéa au sud, Mer de Corail à l'ouest\n- **9 nouvelles villes et villages** : Givrelune, Port-Banquise, Sablor, Kharzem, Port-Corail, le Village des Forgerons…\n- **Les Abysses de Cristal** : une caverne gigantesque avec lac souterrain, forêt de cristaux, salle de lave et un gardien\n- Le Lac Gelé, le Canyon Écarlate, la Pyramide du Roi Solaire et l'Île Brasier avec son volcan\n- 14 nouveaux monstres et 6 nouvelles quêtes\n- **Joue avec tes amis** : ajoute-les avec leur Pseudo#1234, vois-les dans ton monde en direct, rejoins-les en un clic\n- **Chat en jeu** : chat général, messages privés et groupes de discussion (touche Entrée)\n- Nouvelle fenêtre Social (touche O)"
     },
     {
-      "version": "1.0.0",
-      "name": "Bêta Teste",
+      "version": "0.9.1",
+      "name": "Comptes joueurs",
+      "date": "2026-12-10",
+      "notes": "- Comptes en ligne, sauvegarde en ligne, classement et amis"
+    },
+    {
+      "version": "0.9.0",
+      "name": "Bêta",
       "date": "2026-12-10",
       "notes": "- Première version publique de Drakaina Tail"
     }

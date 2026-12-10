@@ -114,7 +114,7 @@ function wVeg(x0,z0){const cx=x0+CK/2,cz=z0+CK/2,near=[];
 const WFARMS=["Ferme des Bruyères","Ferme du Vieux Chêne","Moulin de la Colline","Ferme des Tournesols","Hameau des Saules","Ferme Bellerive","Moulin du Vent-Doux","Hameau de la Source","Ferme des Pommiers","Ferme du Ruisseau","Hameau des Bergers","Moulin des Prés","Ferme des Lavandes","Hameau du Gué","Ferme des Blés d'Or","Hameau des Lanternes"];
 function wExtras(){const ss=seed;seed=31337;const done=[];let nf=0;const WC=["#efe3cf","#e6c890","#f2efe8","#ecc8bc","#d8c8b0"],RC=["#b8413a","#8a4a2a","#3f5f8a","#6a4a5a","#5a7a3a"];
   const flat=(x,z,R)=>{let lo=1e9,hi=-1e9;for(let a=0;a<6;a++){const h=ground(x+Math.cos(a)*R,z+Math.sin(a)*R);lo=Math.min(lo,h);hi=Math.max(hi,h)}return lo>1.2&&hi-lo<2.6};
-  const ok=(x,z,R)=>{const r=region(x,z);if(["ocean","tenro","iles","edolas","galuna","hakobe"].includes(r)||TOWN[r])return false;for(const t of TOWNS)if(Math.hypot(x-t.x,z-t.z)<t.r+R+30)return false;
+  const ok=(x,z,R)=>{const r=region(x,z);if(["ocean","tenro","iles","edolas","galuna","hakobe","givre","givremonts","lacgele","banquise","desert","canyon","cotesable","archipel","brasier"].includes(r)||TOWN[r])return false;for(const t of TOWNS)if(Math.hypot(x-t.x,z-t.z)<t.r+R+30)return false;
     for(const d of done)if(Math.hypot(d[0]-x,d[1]-z)<170)return false;if(roadD(x,z)<R*.6+3)return false;if(blocked(x,z,R))return false;return flat(x,z,R)};
   const farm=(x,z,k)=>{const wc=WC[k%5],rc=RC[(k*3)%5];house(x,z,7,6,3.4,wc,rc,{chimney:1});house(x-11,z-4,5,4,2.8,"#c8a878",rc);
     field(x+13,z+1,12,9,k%2?"#d8c058":"#7ab048");if(k%3===0)windmill(x-4,z+12);else{well(x-6,z+9);barrel(x+4.6,z+4)}

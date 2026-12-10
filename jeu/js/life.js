@@ -58,7 +58,7 @@ const _talk=talk;talk=function(n){if(n.style){click();return styleEditor("shop",
 
 /* --- lacrimas à trouver --- */
 const LACT=[["feu","#ff5a2c"],["eau","#3ab0ff"],["vent","#8ae0c0"],["terre","#c8a050"],["foudre","#ffe04a"],["lumière","#ffffff"],["ombre","#b04aff"]];let LAC=[],lacM={};
-function placeLacrimas(){const ss=seed;seed=4242;const quota={plaine:3,foret:2,cote:2,hakobe:2,oak:1,sud:2,crocus_plaine:2,nord:2,est:2,sudlointain:2,nordlointain:6,estlointain:6,sudextreme:6,iles:5,tenro:2};const A=AREAS[0];LAC=[];
+function placeLacrimas(){const ss=seed;seed=4242;const quota={givre:4,givremonts:3,lacgele:1,desert:4,canyon:2,cotesable:1,archipel:1,brasier:1,plaine:3,foret:2,cote:2,hakobe:2,oak:1,sud:2,crocus_plaine:2,nord:2,est:2,sudlointain:2,nordlointain:6,estlointain:6,sudextreme:6,iles:5,tenro:2};const A=AREAS[0];LAC=[];
   for(let i=0;i<60000&&Object.values(quota).some(v=>v>0);i++){const x=A.x0+20+srand()*(A.x1-A.x0-40),z=A.z0+20+srand()*(A.z1-A.z0-40),r=region(x,z);if(!quota[r])continue;const h=ground(x,z);if(h<.8||h>40||roadD(x,z)<5)continue;
     if(Math.abs(ground(x+2,z)-h)>1.5||bxAt(x,z).some(b=>x>b[0]-2&&x<b[2]+2&&z>b[1]-2&&z<b[3]+2))continue;if(LAC.some(l=>Math.hypot(l[0]-x,l[1]-z)<120))continue;quota[r]--;LAC.push([x,z,LAC.length%7])}
   {const E=AREAS[2];for(let i=0;i<500&&LAC.length<46;i++){const x=E.x0+40+srand()*(E.x1-E.x0-80),z=E.z0+40+srand()*(E.z1-E.z0-80);if(ground(x,z)>2&&!blocked(x,z,2)){LAC.push([x,z,6]);break}}}

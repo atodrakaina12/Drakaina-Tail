@@ -404,12 +404,16 @@ body.app{padding:0;overflow:hidden}.app .game{max-width:none;border-radius:0;min
 window.addEventListener("error",e=>show((e.message||"Erreur")+" @ "+(e.filename||"").split("/").pop()+":"+e.lineno));window.addEventListener("unhandledrejection",e=>show("Promesse : "+(e.reason&&e.reason.message||e.reason)));
 const ce=console.error;console.error=function(){try{const t=[].map.call(arguments,String).join(" ");if(!/favicon|fonts\.g/i.test(t))show(t)}catch(x){}return ce.apply(console,arguments)}})();</script>
 <script src="js/data.js"></script><script src="js/gen.js"></script>
+<script src="js/terres-data.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/world.js"></script><script src="js/stream.js"></script>
 <script src="js/battle.js"></script>
 <script src="js/game.js"></script><script src="js/settings.js"></script><script src="js/look.js"></script><script src="js/sea.js"></script><script src="js/interior.js"></script><script src="js/life.js"></script><script src="js/create.js"></script><script src="js/ambient.js"></script><script src="js/style.js"></script><script src="js/anime.js"></script><script src="js/creator.js"></script><script src="js/vrm.js"></script><script src="js/tuto.js"></script><script src="js/paysage.js"></script><script src="js/interiors2.js"></script><script src="js/secrets.js"></script><script src="js/physique.js"></script><script src="js/boat.js"></script><script>$("bQuit").onclick=()=>{click();try{window.close()}catch(e){}setTimeout(()=>{const f=document.querySelector("#vTitle .foot");if(f)f.innerHTML="<b>Pour quitter, ferme simplement cette fenêtre (Alt+F4 sur PC).</b>"},300)};</script>
-<script src="js/perf.js"></script><script src="js/ux.js"></script><script src="js/villes.js"></script><script src="js/plans.js"></script><script src="js/quiz.js"></script><script src="js/fiore.js"></script><script src="js/monde.js"></script><script src="js/plus.js"></script><script src="js/jeux.js"></script><script src="js/vie.js"></script><script src="js/correctifs.js"></script>
+<script src="js/perf.js"></script><script src="js/ux.js"></script><script src="js/villes.js"></script><script src="js/plans.js"></script><script src="js/quiz.js"></script><script src="js/fiore.js"></script><script src="js/terres.js"></script>
+<script src="js/monde.js"></script><script src="js/plus.js"></script><script src="js/jeux.js"></script><script src="js/vie.js"></script><script src="js/correctifs.js"></script>
+<script src="js/terres-fin.js"></script>
 <script src="js/config-compte.js"></script>
 <script src="js/compte.js"></script>
+<script src="js/social.js"></script>
 </body>
 </html>

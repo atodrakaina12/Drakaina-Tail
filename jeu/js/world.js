@@ -349,7 +349,7 @@ function shardGeo(){const g=new Geo();cyl(g,T(),.35,0,.7,6,"#7fe8ff");cyl(g,T({r
 
 /* ===== Mini-carte ===== */
 const MMS=4;
-function buildMapImage(){for(const A of AREAS){if(A.id==="int"||A.id==="tenro")continue;const MS=A.mms=A.id==="main"?(WARP?16:10):4,MMW=Math.round((A.x1-A.x0)/MS),MMH=Math.round((A.z1-A.z0)/MS);const c=document.createElement("canvas");c.width=MMW;c.height=MMH;const x2=c.getContext("2d"),img=x2.createImageData(MMW,MMH);
+function buildMapImage(){for(const A of AREAS){if(A.id==="int"||A.id==="tenro")continue;const MS=A.mms=A.id==="main"?(WARP?24:10):4,MMW=Math.round((A.x1-A.x0)/MS),MMH=Math.round((A.z1-A.z0)/MS);const c=document.createElement("canvas");c.width=MMW;c.height=MMH;const x2=c.getContext("2d"),img=x2.createImageData(MMW,MMH);
   for(let j=0;j<MMH;j++)for(let i=0;i<MMW;i++){const x=A.x0+i*MS,z=A.z0+j*MS,h=A.id==="main"?H(x,z):ground(x,z);let col;
     if(A.id!=="main"){if(h<-.4)col=A.id==="edolas"?[40,20,70]:[50,120,190];else{const cc=tcol(x,z,h,0);col=cc.map(v=>v*255|0)}const o=(j*MMW+i)*4;img.data[o]=col[0];img.data[o+1]=col[1];img.data[o+2]=col[2];img.data[o+3]=255;continue}
     if(h<-.4)col=h<-4?[40,100,170]:[70,150,200];else{let t=null;for(const q of TOWNS)if(Math.hypot(x-q.x,z-q.z)<q.r)t=q;

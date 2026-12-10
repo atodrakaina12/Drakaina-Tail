@@ -119,7 +119,7 @@ function cityGen(){seed=99;const skip=new Set(["ruines","oakruines","manoir","re
   for(const id in Q)Q[id].steps.forEach(s=>{if(s.k==="goto")pts.push([s.x,s.z])});
   const clear=(x,z,r)=>{for(const p of pts)if(Math.abs(p[0]-x)<r&&Math.hypot(p[0]-x,p[1]-z)<r)return false;for(const n of NPCS)if(Math.abs(n.x-x)<r&&Math.hypot(n.x-x,n.z-z)<r)return false;return true};
   const P=(t,x,z,r,col)=>{if(!blocked(x,z,(col||.5)+.2)&&clear(x,z,1.6)&&ground(x,z)>.2){inst("P_"+t,x,gy(x,z)+.1,z,1,r||0);if(col)addC(x,z,col);return true}return false};
-  const house=(t,x,z,ry,sh,ed)=>{const dims=HSH[sh],sc=ed?6+(srand()*2|0):(srand()*6|0),s=.96+srand()*.08,hw=dims[0]/2*s+(sh==="D"?.4:0),hd=dims[1]/2*s+(sh==="D"?.4:0),q=Math.round(ry/(Math.PI/2)),al=Math.abs(Math.sin(ry))>.99||Math.abs(Math.cos(ry))>.99;
+  const house=(t,x,z,ry,sh,ed)=>{const dims=HSH[sh],sc=ed?6+(srand()*2|0):t.nl?NLSTY(t):(srand()*6|0),s=.96+srand()*.08,hw=dims[0]/2*s+(sh==="D"?.4:0),hd=dims[1]/2*s+(sh==="D"?.4:0),q=Math.round(ry/(Math.PI/2)),al=Math.abs(Math.sin(ry))>.99||Math.abs(Math.cos(ry))>.99;
     let ex=hw,ez=hd;if(al){if(q%2){ex=hd;ez=hw}}else{const c=Math.abs(Math.cos(ry)),sn=Math.abs(Math.sin(ry));ex=hw*c+hd*sn;ez=hw*sn+hd*c}
     if(blocked(x,z,Math.max(ex,ez)+.6)||!clear(x,z,Math.max(ex,ez)+3)||roadD(x,z)<Math.max(ex,ez)+2.5)return false;
     let y=1e9;for(const[a,b]of[[-ex,-ez],[ex,-ez],[ex,ez],[-ex,ez],[0,0]])y=Math.min(y,ground(x+a,z+b));if(y<.3)return false;
@@ -127,8 +127,8 @@ function cityGen(){seed=99;const skip=new Set(["ruines","oakruines","manoir","re
   for(const t of TOWNS){if(skip.has(t.id))continue;const ed=t.x>2600;
     if(t.vil){const rings=[t.r*.55,t.r*.85];for(const rr of rings){if(rr<13)continue;const n=Math.floor(2*Math.PI*rr/13);for(let i=0;i<n;i++){const a=i/n*6.2832+rr,x=t.x+Math.cos(a)*rr,z=t.z+Math.sin(a)*rr;
         if(Math.hypot(x-t.x,z-t.z)+5>t.r)continue;const q=srand(),sh=q<.45?"C":q<.75?"A":q<.9?"D":"B";house(t,x,z,Math.atan2(t.x-x,t.z-z),sh,ed)}}
-      for(let i=0;i<3;i++){const a=srand()*6.28,r=t.r+18+srand()*14,x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r;if(roadD(x,z)>12&&ground(x,z)>1&&!blocked(x,z,9))field(x,z,12,9,["#c8b050","#7ab04a","#d8c060"][i])}
-      if(srand()>.6){const a=srand()*6.28,x=t.x+Math.cos(a)*(t.r+10),z=t.z+Math.sin(a)*(t.r+10);if(roadD(x,z)>6&&ground(x,z)>1&&!blocked(x,z,4))windmill(x,z)}}
+      for(let i=0;i<(t.nl&&t.nl!=="corail"?0:3);i++){const a=srand()*6.28,r=t.r+18+srand()*14,x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r;if(roadD(x,z)>12&&ground(x,z)>1&&!blocked(x,z,9))field(x,z,12,9,["#c8b050","#7ab04a","#d8c060"][i])}
+      if(!(t.nl&&t.nl!=="corail")&&srand()>.6){const a=srand()*6.28,x=t.x+Math.cos(a)*(t.r+10),z=t.z+Math.sin(a)*(t.r+10);if(roadD(x,z)>6&&ground(x,z)>1&&!blocked(x,z,4))windmill(x,z)}}
     else{const G=24,N=Math.ceil(t.r/G)+1;
       for(let a=-N;a<N;a++)for(let b=-N;b<N;b++){const bx=t.x+G/2+a*G,bz=t.z+G/2+b*G,dc=Math.hypot(bx-t.x,bz-t.z);if(dc>t.r+8||dc<12)continue;
         if(srand()<.1&&dc+8<t.r){for(let i=0;i<5;i++)P("tree",bx+rf(-6,6),bz+rf(-6,6),srand()*6,.5);P("bench",bx-3,bz+5,Math.PI);P("bench",bx+3,bz-5,0);P("lamp",bx,bz,0,.25);for(let i=0;i<4;i++)P("planter",bx+rf(-7,7),bz+rf(-7,7),srand()*6,.6);for(let i=0;i<40;i++)flower(null,bx+rf(-7.5,7.5),bz+rf(-7.5,7.5));continue}

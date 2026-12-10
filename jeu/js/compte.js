@@ -66,7 +66,7 @@ function accShow(mode,msg,cls){accCss();let o=$("accOv");if(!o){o=document.creat
   let f="";
   if(mode==="login")f='<form id="accF"><label for="aMail">E-mail</label><input id="aMail" type="email" autocomplete="email" required value="'+accE(accLS.get("drk-mail")||"")+'"><label for="aPw">Mot de passe</label><input id="aPw" type="password" autocomplete="current-password" required>'+
     '<label class="chk"><input type="checkbox" id="aKeep"'+(keep?" checked":"")+'> Rester connecté sur ce PC</label><button class="go" type="submit">SE CONNECTER</button></form><div class="alt"><button class="lnk" data-am="forgot">Mot de passe oublié ?</button>'+(canOff?'<button class="lnk" data-am="offline">Jouer hors ligne</button>':"")+"</div>";
-  else if(mode==="signup")f='<form id="accF"><label for="aPs">Pseudo</label><input id="aPs" type="text" maxlength="16" autocomplete="username" required><div class="hint">3 à 16 caractères : lettres, chiffres, - ou _. Il sera visible par les autres joueurs.</div>'+
+  else if(mode==="signup")f='<form id="accF"><label for="aPs">Pseudo</label><input id="aPs" type="text" maxlength="16" autocomplete="username" required><div class="hint">3 à 16 caractères : lettres, chiffres, - ou _. Un numéro sera ajouté automatiquement (ex. Lyra#4821) : tes amis t\'ajouteront avec.</div>'+
     '<label for="aMail">E-mail</label><input id="aMail" type="email" autocomplete="email" required><div class="hint">Sert seulement à te connecter et à retrouver ton mot de passe. Il n\'est jamais montré aux autres.</div>'+
     '<label for="aPw">Mot de passe</label><input id="aPw" type="password" autocomplete="new-password" required><label for="aPw2">Confirme le mot de passe</label><input id="aPw2" type="password" autocomplete="new-password" required>'+
     '<label class="chk"><input type="checkbox" id="aKeep"'+(keep?" checked":"")+'> Rester connecté sur ce PC</label><button class="go" type="submit">CRÉER MON COMPTE</button></form>';
@@ -123,7 +123,7 @@ async function accAfterLogin(){const uid=accUid();ACC.offline=false;
 
 function accTitle(){const t=$("vTitle");if(!t)return;let l=$("accLine");if(!l){l=document.createElement("p");l.id="accLine";l.className="accline";const m=t.querySelector(".menu");if(m)m.after(l);else t.appendChild(l)}
   if(!accOn()||!ACC.prof){l.style.display="none";return}l.style.display="";
-  l.innerHTML='<span class="accst '+(ACC.offline?"off":"on")+'"></span>'+(ACC.offline?"Hors ligne · ":"Connecté : ")+"<b>"+accE(ACC.prof.pseudo)+'</b> · <button id="accSw">changer de compte</button>';
+  l.innerHTML='<span class="accst '+(ACC.offline?"off":"on")+'"></span>'+(ACC.offline?"Hors ligne · ":"Connecté : ")+"<b>"+accE(ACC.prof.pseudo)+(ACC.prof.tag?'<span style="opacity:.6">#'+ACC.prof.tag+"</span>":"")+'</b> · <button id="accSw">changer de compte</button>';
   $("accSw").onclick=()=>{click();accLogout()};
   if($("bCont"))$("bCont").disabled=!store.get("ft4-save");
   const nm=$("nm");if(nm&&!nm.value)nm.value=ACC.prof.pseudo}
@@ -140,7 +140,7 @@ async function accUpload(now){if(!accOn()||!ACC.s)return;if(ACC.busy){clearTimeo
   try{const t=d._t?new Date(d._t).toISOString():new Date().toISOString();
     await accReq("/rest/v1/saves",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:{user_id:uid,data:d,updated_at:t}});
     const cl=(v,a,b)=>Math.max(a,Math.min(b,Math.floor(+v||0)));
-    const pf={hero:String(d.name||"").slice(0,40),elem:String(d.elem||"").slice(0,20),lvl:cl(d.lvl,1,999),tower:cl(d.tw&&d.tw.best,0,100000),ach:cl((d.ach||[]).length,0,10000),days:cl(d.days,0,1000000),last_seen:new Date().toISOString()};
+    const pf={elem:String(d.elem||"").slice(0,20),lvl:cl(d.lvl,1,999),tower:cl(d.tw&&d.tw.best,0,100000),ach:cl((d.ach||[]).length,0,10000),days:cl(d.days,0,1000000),last_seen:new Date().toISOString(),hero:String(d.name||"").slice(0,40)};if(ACC.prof&&ACC.prof.tag){try{pf.look=curLook()}catch(e){}}
     await accReq("/rest/v1/profiles?id=eq."+uid,{method:"PATCH",headers:{Prefer:"return=minimal"},body:pf});
     Object.assign(ACC.prof||{},pf);accLS.set("drk-last",{uid,prof:ACC.prof,mail:ACC.s.user.email});
     ACC.lastUp=Date.now();ACC.st="ok";ACC.err="";if(ACC.offline){ACC.offline=false;accTitle()}}
@@ -166,7 +166,7 @@ try{GMC.splice(GMC.findIndex(c=>c[0]==="param"),0,["compte","👤","Compte"],["c
 
 function accPanel(){const el=$("accP");if(!el)return;const p=ACC.prof,st=ACC.offline?"off":ACC.st==="ok"?"on":ACC.st==="err"?"off":"wait";
   const stTx=ACC.offline?"Hors ligne : la sauvegarde sera envoyée dès que possible":ACC.st==="ok"?"Sauvegardée en ligne "+(ACC.lastUp?accAgo(ACC.lastUp):""):ACC.st==="err"?"Échec de l'envoi : "+ACC.err:"Envoi en attente…";
-  el.innerHTML='<div class="gmhero"><div class="gmname">'+accE(p.pseudo)+"<small>"+accE(ACC.s.user.email)+'</small></div></div><div class="mlist">'+
+  el.innerHTML='<div class="gmhero"><div class="gmname">'+accE(p.pseudo)+(p.tag?'<span style="opacity:.6">#'+p.tag+"</span>":"")+"<small>"+accE(ACC.s.user.email)+'</small></div></div><div class="mlist">'+
     '<div class="mcard"><div class="tx"><b><span class="accst '+st+'"></span>Sauvegarde en ligne</b><small>'+accE(stTx)+'. Ta partie te suit sur n\'importe quel PC avec le launcher.</small></div><button id="accUp">Envoyer maintenant</button></div>'+
     '<div class="mcard"><div class="tx"><b>Profil public</b><small>Héros : '+accE(P.name)+" · niveau "+(P.lvl||1)+" · tour : étage "+((P.tw&&P.tw.best)||0)+" · "+((P.ach||[]).length)+' succès. Visible dans le classement et par tes amis.</small></div></div>'+
     '<div class="mcard"><div class="tx"><b>Mot de passe</b><small>Choisis un nouveau mot de passe pour ton compte</small></div><button id="accPwB">Changer</button></div>'+
@@ -181,10 +181,10 @@ async function accRank(){const el=$("accP");if(!el)return;const K={lvl:["Niveau"
   el.innerHTML='<div class="acctab">'+Object.keys(K).map(k=>'<button data-rk="'+k+'" class="'+(accRk===k?"on":"")+'">'+K[k][0]+"</button>").join("")+'</div><div id="accRkB"><p class="muted">Chargement du classement…</p></div>';
   el.querySelectorAll("[data-rk]").forEach(b=>b.onclick=()=>{click();accRk=b.dataset.rk;accRank()});
   const col=K[accRk][1],ord=col==="lvl"?"lvl.desc,ach.desc,created_at.asc":col+".desc,lvl.desc";
-  try{const r=await accReq("/rest/v1/profiles?select=id,pseudo,hero,elem,lvl,tower,ach&order="+ord+"&limit=50"+(col!=="lvl"?"&"+col+"=gt.0":""));const b=$("accRkB");if(!b)return;
+  try{const r=await accReq("/rest/v1/profiles?select=*&order="+ord+"&limit=50"+(col!=="lvl"?"&"+col+"=gt.0":""));const b=$("accRkB");if(!b)return;
     if(!r||!r.length){b.innerHTML='<p class="muted">Personne n\'est encore classé ici. Sois le premier !</p>';return}
     const me=accUid(),inTop=r.some(x=>x.id===me);
-    b.innerHTML='<table class="acctbl"><tr><th>#</th><th>Joueur</th><th>Héros</th><th>'+K[accRk][0]+"</th></tr>"+r.map((x,i)=>'<tr class="'+(x.id===me?"me":"")+'"><td class="r">'+(i<3?["🥇","🥈","🥉"][i]:i+1)+"</td><td>"+accE(x.pseudo)+"</td><td>"+accE(x.hero||"—")+"</td><td>"+(accRk==="lvl"?"Niv. "+x.lvl:accRk==="tower"?"Étage "+x.tower:x.ach)+"</td></tr>").join("")+"</table>"+
+    b.innerHTML='<table class="acctbl"><tr><th>#</th><th>Joueur</th><th>Héros</th><th>'+K[accRk][0]+"</th></tr>"+r.map((x,i)=>'<tr class="'+(x.id===me?"me":"")+'"><td class="r">'+(i<3?["🥇","🥈","🥉"][i]:i+1)+"</td><td>"+accE(x.pseudo)+(x.tag?'<span style="opacity:.55">#'+x.tag+"</span>":"")+"</td><td>"+accE(x.hero||"—")+"</td><td>"+(accRk==="lvl"?"Niv. "+x.lvl:accRk==="tower"?"Étage "+x.tower:x.ach)+"</td></tr>").join("")+"</table>"+
       (inTop?"":'<p class="muted" style="margin-top:10px">Tu n\'es pas encore dans le top 50 : continue ton aventure !</p>')+'<p class="muted" style="font-size:12px">Le classement se met à jour à chaque sauvegarde en ligne.</p>'}
   catch(e){const b=$("accRkB");if(b)b.innerHTML='<p class="muted">'+accE(e.msg)+"</p>"}}
 
