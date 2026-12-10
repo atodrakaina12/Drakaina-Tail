@@ -26,7 +26,7 @@ ACH.push(["vi_parry","Maître de la parade","Réussir 25 parades en combat",()=>
 /* ================= 2. MAGIE DE DÉPLACEMENT ================= */
 const hasWings=()=>P&&(P.wings||P.team.some(t=>t.id==="mistigri")||(P.bench||[]).some(t=>t.id==="mistigri"));
 let DASH=false;
-document.addEventListener("keydown",e=>{if(!P||!built||busy()||BOAT.on||INSIDE&&!P)return;const k=e.key.length===1?e.key.toLowerCase():e.key;
+document.addEventListener("keydown",e=>{if(!P||!built||busy()||BOAT.on||INSIDE&&!P)return;const k=!e.key?"":e.key.length===1?e.key.toLowerCase():e.key;if(!k)return;
   if(k==="f"&&!e.repeat){if(P.lvl<5)return toast("La course magique s'apprend au niveau 5.");DASH=!DASH;toast(DASH?"💨 Course magique activée (consomme des PMSH)":"Course magique désactivée")}
   if(k===(BIND.sauter||" ")&&pl.air&&hasWings()&&!pl.dj&&!e.repeat){pl.dj=1;pl.vy=8.6;sfx.spell()}},true);
 {const _pp=platPhys;platPhys=function(dt){_pp(dt);if(!pl.air)pl.dj=0;const glide=hasWings()&&pl.air&&pl.vy<0&&keys[BIND.sauter||" "];if(glide)pl.vy=Math.max(pl.vy,-2.4);pl.glide=glide}}

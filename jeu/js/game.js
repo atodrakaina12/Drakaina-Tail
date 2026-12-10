@@ -161,7 +161,7 @@ function clearInput(){unlock();for(const k in keys)keys[k]=false;joy.f=joy.s=0;$
 const busy=()=>!!(D||BT||panel);
 const touch=matchMedia("(pointer:coarse)").matches;
 function rot(dx,dy){cam.yaw+=dx*.0028*OPT.sens;cam.pitch=clamp(cam.pitch+(OPT.invY?-dy:dy)*.0022*OPT.sens,-.65,1.35)}
-document.addEventListener("keydown",e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;
+document.addEventListener("keydown",e=>{const k=!e.key?"":e.key.length===1?e.key.toLowerCase():e.key;if(!k)return;
   if($("vQGame").classList.contains("on"))return qKey(e,k);
   if(!$("vPlay").classList.contains("on")||!P)return;
   if(panel){if(k==="Escape"||["journal","equipe","carte","inventaire"].includes(keyAct(k)))closePanel();return}
@@ -171,7 +171,7 @@ document.addEventListener("keydown",e=>{const k=e.key.length===1?e.key.toLowerCa
   keys[k]=true;const A=keyAct(k);if(["avancer","reculer","gauche","droite"].includes(A)||["ArrowUp","ArrowDown"].includes(k))tryLock();
   if(A==="sauter"){if(BOAT.on)return;if(!pl.air){pl.air=true;pl.vy=8.2}}else if(A==="interagir"||k==="Enter")interact();else if(A==="journal")journal();else if(A==="equipe")teamPanel();else if(A==="carte")mapPanel();else if(A==="inventaire")invPanel();else if(A==="quetes"){P.hideQ=!P.hideQ;hud()}
   else if(A&&A.startsWith("slot"))useSlot(+A.slice(4)-1);else if(k==="Escape")gameMenu()});
-document.addEventListener("keyup",e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false;if(k==="Shift")keys.shift=false});
+document.addEventListener("keyup",e=>{const k=!e.key?"":e.key.length===1?e.key.toLowerCase():e.key;if(!k)return;keys[k]=false;if(k==="Shift")keys.shift=false});
 window.addEventListener("blur",()=>{for(const k in keys)keys[k]=false});
 document.addEventListener("pointerlockchange",()=>{if(!locked()){unlockT=performance.now();if(performance.now()-selfUnlock>300&&P&&built&&$("vPlay").classList.contains("on")&&!busy()&&!setOpen)gameMenu()}});
 document.addEventListener("mousemove",e=>{if(!P||busy()||!$("vPlay").classList.contains("on"))return;if(Math.abs(e.movementX)>250||Math.abs(e.movementY)>250)return;

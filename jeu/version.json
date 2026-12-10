@@ -1,6 +1,12 @@
 {
   "history": [
     {
+      "version": "1.0.1",
+      "name": "Correctifs",
+      "date": "2026-12-10",
+      "notes": "- Corrige l'erreur « Cannot read properties of undefined » qui apparaissait en remplissant l'inscription\n- Messages d'erreur plus clairs à l'inscription"
+    },
+    {
       "version": "1.0.0",
       "name": "V1.0.0 : Les Terres Lointaines",
       "date": "2026-12-10",

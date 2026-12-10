@@ -18,7 +18,7 @@ function accErr(j,st){const m=String((j&&(j.msg||j.message||j.error_description|
   if(/pseudo_format/i.test(m))return"Pseudo invalide : 3 à 16 lettres, chiffres, - ou _.";
   if(st===429||/rate limit|over_.*limit/i.test(m+c))return"Trop d'essais d'un coup : attends quelques minutes puis réessaie.";
   if(/invalid.*email|email_address_invalid/i.test(m+c))return"Cette adresse e-mail n'est pas valide.";
-  if(/signup.*disabled/i.test(m+c))return"Les inscriptions sont fermées pour l'instant.";
+  if(/email_provider_disabled|email signups are disabled/i.test(m+c))return"Inscription impossible : la connexion par e-mail est désactivée sur le serveur du jeu (réglage Supabase « Email »).";if(/signup.*(disabled|not allowed)/i.test(m+c))return"Inscription impossible : les nouveaux comptes sont bloqués sur le serveur du jeu (réglage Supabase « Allow new users to sign up »).";
   if(st===401||/jwt|token/i.test(m))return"Ta session a expiré : reconnecte-toi.";
   return"Erreur du serveur"+(st?" ("+st+")":"")+(m?" : "+m:"");}
 
