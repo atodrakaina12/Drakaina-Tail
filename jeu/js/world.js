@@ -47,8 +47,8 @@ const isBridge0=(x,z)=>x>-900&&x<2600&&roadD(x,z)<5.5&&Hbase(x,z)<.6;
 const isBridge=(x,z)=>WARP&&!INOLD?NSC(isBridge0,x,z):isBridge0(x,z);
 CHESTS.forEach(c=>{for(let k=0;k<30&&Hbase(c[0],c[1])<1;k++){let b=null,bd=1e9;for(const t of TOWNS){const d=Math.hypot(t.x-c[0],t.z-c[1]);if(d<bd){bd=d;b=t}}c[0]+=(b.x-c[0])*.12;c[1]+=(b.z-c[1])*.12}});
 TOWNS.forEach(t=>{if(!t.h){let s=0;for(let a=0;a<8;a++)s+=Hbase(t.x+Math.cos(a)*t.r*.6,t.z+Math.sin(a)*t.r*.6);t.h=Math.max(1.2,s/8)}});
-function buildHeights(){for(const A of AREAS){if(A.id==="int")continue;A.gw=(A.x1-A.x0)/CS+1;A.gh=(A.z1-A.z0)/CS+1;A.g=new Float32Array(A.gw*A.gh).fill(NaN)}}
-function hgi(A,i,j){const k=j*A.gw+i;let v=A.g[k];if(v!==v){v=H(A.x0+i*CS,A.z0+j*CS);A.g[k]=v}return v}
+function buildHeights(){for(const A of AREAS){if(A.id==="int")continue;A.gx0=A.x0;A.gz0=A.z0;A.gw=(A.x1-A.x0)/CS+1;A.gh=(A.z1-A.z0)/CS+1;A.g=new Float32Array(A.gw*A.gh).fill(NaN)}}
+function hgi(A,i,j){const k=j*A.gw+i;let v=A.g[k];if(v!==v){const ox=A.gx0!=null?A.gx0:A.x0,oz=A.gz0!=null?A.gz0:A.z0;INOLD++;try{v=H(ox+i*CS,oz+j*CS)}finally{INOLD--}A.g[k]=v}return v}
 const WALKS=[[604,238,640,238,2.3,.66],[-388,15,-342,15,2.2,.72]];
 function ground(x,z){const h=ground0(x,z);if(h<.62&&WALKS.length)for(const w of WALKS){const dx=w[2]-w[0],dz=w[3]-w[1],L=dx*dx+dz*dz||1,t=clamp(((x-w[0])*dx+(z-w[1])*dz)/L,0,1);if(Math.hypot(x-w[0]-dx*t,z-w[1]-dz*t)<w[4])return Math.max(h,w[5])}return h}
 function ground0(x,z){if(x>INX)return 0;const A=areaAt(x);if(!A.g)return H(x,z);let fx=(x-A.x0)/CS,fz=(z-A.z0)/CS;let i=Math.floor(fx),j=Math.floor(fz);if(i<0||j<0||i>=A.gw-1||j>=A.gh-1)return H(x,z);fx-=i;fz-=j;

@@ -107,6 +107,6 @@ function domeOf(r){if(DOMES[r])return DOMES[r];const Z=ZONES[r];if(!Z||Z.cx==nul
   const top=gm+Math.min(150,Math.max(40,R*.35)),M=14,g=new Geo(),P2=(i,j)=>{const a=i/N*6.283,b=j/M*Math.PI/2,k=i%N,d=D[k]*Math.cos(b),y=GE[k]+(top-GE[k])*Math.sin(b);return[Math.cos(a)*d,y,Math.sin(a)*d]};
   for(let j=0;j<M;j++)for(let i=0;i<N;i++){const line=(i%3===0||j%3===0);g.quad(P2(i,j),P2(i+1,j),P2(i+1,j+1),P2(i,j+1),line?[.55,.35,1]:[.22,.12,.45])}
   return DOMES[r]={x:cx,z:cz,R,m:upload(g)}}
-{const _de=drawExtra;drawExtra=function(sp,t){_de(sp,t);if(sp||INSIDE||!P||typeof zoneLocked!=="function")return;const lst=Object.keys(ZONES).filter(r=>(ZONES[r].area||"main")==="main"&&zoneLocked(r));if(!lst.length)return;const m=domeGeo();
+{const _de=drawExtra;drawExtra=function(sp,t){_de(sp,t);if(OPT.domes!==true||sp||INSIDE||!P||typeof zoneLocked!=="function")return;const lst=Object.keys(ZONES).filter(r=>(ZONES[r].area||"main")==="main"&&zoneLocked(r));if(!lst.length)return;const m=domeGeo();
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);for(const r of lst){const d=domeOf(r);if(!d)continue;const dist=Math.hypot(d.x-pl.x,d.z-pl.z)-d.R;if(dist>2600)continue;const pu=.85+Math.sin(t*1.5)*.15;
     drawMesh(d.m,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,d.x,0,d.z,1]),[1.3*pu,.75*pu,1.9*pu],.9)}gl.depthMask(true);gl.disable(gl.BLEND)}}

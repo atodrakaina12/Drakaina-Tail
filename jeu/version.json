@@ -1,6 +1,12 @@
 {
   "history": [
     {
+      "version": "1.1.0",
+      "name": "Montures, groupes et combats",
+      "date": "2026-12-11",
+      "notes": "- **Montures** : ton Cheval de Magnélia dès le début (touche X), et 6 autres à acheter ou à gagner (Loup des neiges, Chameau d'Ardéa, Salamandre de lave, Licorne céleste, Griffon des Abysses, Destrier des Grands Jeux)\n- **Groupes** : invite tes amis, le chef peut expulser ou nommer un autre chef ; « Rejoindre » un ami te fait entrer dans son groupe\n- **Barre d'équipe** discrète à gauche : vie, magie et distance de chaque membre\n- **Touche E sur un joueur** : voir sa fiche, lui écrire, l'inviter\n- **Tableau des scores** sur la grande place de Magnélia\n- **Combats** : effets d'état (brûlure, gel, paralysie, poison, déséquilibre, aveuglement), combo d'équipe, maîtrise des sorts, coups critiques magiques\n- **Touche ALT** : la souris réapparaît tant que tu la gardes appuyée\n- **Plus fluide** : jusqu'à 240 images par seconde ou illimité (avec le nouveau launcher), meilleure démarche du personnage\n- Les dômes des zones bloquées sont maintenant invisibles\n- Corrige les bosses de terrain dans les villes (comme sur la place de Magnélia)\n\nRetélécharge le launcher sur le site : il crée un raccourci sur le bureau et débloque les images par seconde."
+    },
+    {
       "version": "1.0.2",
       "name": "Interface plus propre",
       "date": "2026-12-10",

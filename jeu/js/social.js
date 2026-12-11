@@ -118,7 +118,7 @@ function socCss(){if($("socCss"))return;const s=document.createElement("style");
 .soclab .socnm{background:#1a0b2acc;border:1px solid #c9a24a88;border-radius:10px;padding:2px 9px;font-size:12px;color:#fff3d0}.soclab .socnm small{color:#9fe8ff;font-weight:700}
 .soclab .socbub{background:#fffdf5;color:#2a1a0a;border-radius:12px;padding:5px 10px;margin:0 auto 4px;max-width:220px;white-space:normal;font-weight:700;font-size:13px;text-shadow:none;box-shadow:0 4px 14px #0007;position:relative}
 .soclab .socbub:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:#fffdf5;border-bottom:0}
-#socChat{position:fixed;left:122px;bottom:54px;width:min(380px,calc(100vw - 136px));z-index:60;font-size:13.5px;pointer-events:none}#socChat.open{left:14px;bottom:96px;width:min(380px,calc(100vw - 28px))}
+#socChat{position:fixed;left:122px;bottom:86px;width:min(380px,calc(100vw - 136px));z-index:60;font-size:13.5px;pointer-events:none}#socChat.open{left:14px;bottom:128px;width:min(380px,calc(100vw - 28px))}
 #socChat .cbar{pointer-events:auto;display:inline-flex;align-items:center;gap:7px;max-width:260px;background:linear-gradient(#2a1030dd,#1a0820dd);border:1px solid #c9a24a55;border-radius:12px;padding:5px 9px;cursor:pointer;box-shadow:0 6px 18px #0007;color:#f3e8ff;font-size:12.5px}
 #socChat .cbar b{color:#ffd86b}#socChat .cbar .last{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;opacity:.8}
 #socChat .badge{background:#ff3b5c;color:#fff;border-radius:999px;padding:0 7px;font-weight:900;font-size:12px;line-height:19px;min-width:19px;text-align:center}
@@ -137,7 +137,7 @@ function socCss(){if($("socCss"))return;const s=document.createElement("style");
 #socChat .cin input{flex:1;background:#0c0410;border:1px solid #ffffff30;border-radius:10px;color:#fff;padding:9px 11px;font:inherit}#socChat .cin input:focus{outline:none;border-color:#ffd86b}
 #socChat .cin button{background:linear-gradient(#ffd97a,#e8a630);color:#2a0508;border:0;border-radius:10px;font-weight:900;padding:0 14px;cursor:pointer}
 #socChat .empty{margin:auto;text-align:center;opacity:.6}
-#socBtn{position:fixed;left:14px;bottom:54px;z-index:60;display:flex;gap:8px}
+#socBtn{position:fixed;left:14px;bottom:86px;z-index:60;display:flex;gap:8px}
 #socBtn button{background:linear-gradient(#2a1030dd,#1a0820dd);border:1px solid #c9a24a77;color:#fff3d0;border-radius:11px;padding:5px 10px;font-weight:900;font-size:12.5px;cursor:pointer;box-shadow:0 6px 18px #0007;position:relative}
 #socBtn button i{position:absolute;top:-6px;right:-6px;background:#ff3b5c;color:#fff;border-radius:999px;font-style:normal;font-size:11px;padding:0 6px;line-height:17px}
 #socHub{position:fixed;inset:0;z-index:250;display:none;align-items:center;justify-content:center;background:#0a0410aa;backdrop-filter:blur(5px);padding:14px}#socHub.on{display:flex}
