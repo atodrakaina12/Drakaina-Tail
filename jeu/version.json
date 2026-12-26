@@ -1,6 +1,12 @@
 {
   "history": [
     {
+      "version": "1.2.0",
+      "name": "Nouvelle apparence fantasy",
+      "date": "2026-12-26",
+      "notes": "- Nouvelle direction artistique des menus, façon MMO fantasy : cadres sombres à bordures dorées, coins taillés, ornements et séparateurs ✦\n- Nouvelles polices : Cinzel Decorative pour les titres, Cinzel pour les menus, Alegreya Sans pour les textes (incluses dans le jeu, fonctionnent sans Internet)\n- Menu principal, menu du jeu, réglages et création du personnage restylés\n- Réglages : interrupteurs dorés, curseurs avec gemme, listes déroulantes et titres de section ornés\n- Menu du jeu : « Reprendre » et « Quitter » restent toujours visibles en bas, même avec beaucoup de catégories"
+    },
+    {
       "version": "1.1.1",
       "name": "Menus plus clairs",
       "date": "2026-12-26",
