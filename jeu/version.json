@@ -1,6 +1,12 @@
 {
   "history": [
     {
+      "version": "1.1.1",
+      "name": "Menus plus clairs",
+      "date": "2026-12-26",
+      "notes": "- Menu principal réorganisé : Prologue et Mode Quiz à la suite, « Tutoriel » regroupe le tutoriel guidé et l'aide « Comment jouer »\n- Le son se règle uniquement dans les Réglages\n- Menu du jeu : « Quitter » est séparé des autres catégories\n- Réglages : « Graphismes » et « Affichage » réunis, « Qualité adaptative », « Météo », description plus claire de la densité de végétation\n- Nouvelle image de réglage (carrés sombre et clair, dégradé de gris et couleurs) pour régler luminosité et contraste\n- « Durée d'une journée » est maintenant dans la catégorie « Jeu », et le réglage de l'heure fixe est retiré (cycle jour et nuit toujours actif)"
+    },
+    {
       "version": "1.1.0",
       "name": "Montures, groupes et combats",
       "date": "2026-12-11",

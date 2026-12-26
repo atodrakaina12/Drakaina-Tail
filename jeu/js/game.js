@@ -284,7 +284,7 @@ let pickE="tenebres";
 function rElems(){$("elems").innerHTML=Object.entries(E).map(([k,e])=>'<button class="el" style="--a:'+e.a+";--b:"+e.b+'" data-e="'+k+'" aria-pressed="'+(k===pickE)+'"><i></i>'+e.name+"</button>").join("");$("elinfo").textContent=E[pickE].info;$("elems").querySelectorAll(".el").forEach(b=>b.onclick=()=>{pickE=b.dataset.e;click();rElems()})}
 $("bNew").onclick=()=>{click();$("bStart").textContent=store.get("ft4-save")?"Partir (remplace l'ancienne partie)":"Partir à l'aventure";rElems();show("vNew");$("nm").focus()};
 $("bHow").onclick=()=>{click();show("vHow")};$("bQuiz").onclick=()=>{click();show("vQuiz")};
-function setSnd(){$("bSnd").textContent="Son : "+(OPT.sound?"activé":"coupé")}$("bSnd").onclick=()=>{OPT.sound=!OPT.sound;saveOpt();setSnd();click()};setSnd();
+function setSnd(){if($("bSnd"))$("bSnd").textContent="Son : "+(OPT.sound?"activé":"coupé")}$("bSnd").onclick=()=>{OPT.sound=!OPT.sound;saveOpt();setSnd();click()};setSnd();
 $("bStart").onclick=()=>{const nm=$("nm").value.trim()||"Mage";P={v:4,name:nm.slice(0,12),elem:pickE,lvl:1,xp:0,jw:200,items:{potion:5,ether:2,plume:1},q:{},boss:{},team:[{id:"hero",hp:0,mp:0}],gear:{hero:{a:0,t:0}},shards:[],chests:[],disc:["magnolia"],time:.32,pos:{x:-3,z:-11.2}};
   teamFull();begin(true)};
 $("bCont").onclick=()=>{const s=store.get("ft4-save");if(!s)return;P=s;["items","q","boss","gear"].forEach(k=>P[k]=P[k]||{});["shards","chests","disc"].forEach(k=>P[k]=P[k]||[]);if(P.time==null)P.time=.32;if(!E[P.elem])P.elem="feu";lastInn=P.lastInn||null;begin(false)};
