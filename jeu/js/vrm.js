@@ -41,10 +41,12 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 /* courbes d'animation (images clés sur un cycle de foulée, interpolation douce) */
 function crv(k,p){const n=k.length;p=((p%1)+1)%1;const f=p*n,i=Math.floor(f),u=f-i,a=k[(i-1+n)%n],b=k[i%n],c=k[(i+1)%n],d=k[(i+2)%n],u2=u*u,u3=u2*u;return .5*((2*b)+(-a+c)*u+(2*a-5*b+4*c-d)*u2+(-a+3*b-3*c+d)*u3)}
 const GAIT={
- walk:{th:[.40,.30,.12,-.05,-.22,-.36,-.30,.05],kn:[.06,.22,.14,.08,.12,.42,.95,.62],ft:[.22,.02,-.02,-.08,-.22,-.45,-.05,.18],
-       arm:[-.30,-.22,-.08,.08,.24,.30,.20,0],el:[.18,.18,.22,.28,.36,.38,.3,.22],bob:[-.012,-.02,-.006,.012,.02,.012,-.006,-.02]},
- run:{th:[.55,.30,-.02,-.38,-.62,-.30,.25,.62],kn:[.30,.62,.42,.18,.62,1.55,1.95,1.05],ft:[.12,-.08,-.18,-.52,-.62,-.1,.25,.3],
-       arm:[-.55,-.38,-.05,.3,.6,.45,.08,-.3],el:[1.45,1.4,1.5,1.7,1.85,1.75,1.55,1.45],bob:[-.02,-.055,-.03,.02,.05,.06,.035,0]}};
+ /* marche : pas souple, talon puis pointe, bras qui balancent librement, bassin qui ondule */
+ walk:{th:[.42,.32,.14,-.06,-.26,-.30,.02,.30],kn:[.04,.24,.12,.06,.30,.72,.70,.22],ft:[.26,.02,-.04,-.12,-.42,-.22,.04,.20],
+       arm:[-.42,-.32,-.12,.10,.36,.42,.26,-.02],el:[.20,.18,.22,.30,.44,.48,.36,.24],bob:[-.018,-.03,-.008,.016,.028,.016,-.008,-.03]},
+ /* course : penché en avant, genoux hauts, bras pliés qui poussent l'air */
+ run:{th:[.78,.40,-.04,-.46,-.70,-.24,.42,.82],kn:[.32,.70,.40,.20,.86,1.75,1.95,1.05],ft:[.14,-.10,-.20,-.56,-.68,-.12,.28,.32],
+       arm:[-.78,-.52,-.08,.40,.80,.56,.10,-.40],el:[1.40,1.35,1.48,1.70,1.90,1.80,1.55,1.42],bob:[-.03,-.07,-.04,.025,.065,.075,.04,0]}};
 function gaitVal(key,p,v){return lerp(crv(GAIT.walk[key],p),crv(GAIT.run[key],p),v)}
 function vrmPose(R,s,g,t){const rot={},bn=R.bones,nb=bn.length,set=(n,M)=>{const i=vbi(R,n);if(i!=null)rot[i]=rot[i]?mul(M,rot[i]):M};
   const by=n=>{const i=vbi(R,n);return i==null?null:bn[i].pos},th=(by("leftUpperLeg")[1]-by("leftLowerLeg")[1]),sh=(by("leftLowerLeg")[1]-by("leftFoot")[1]);
@@ -62,7 +64,7 @@ function vrmPose(R,s,g,t){const rot={},bn=R.bones,nb=bn.length,set=(n,M)=>{const
   if(gw>.001){const G=(k,ph)=>gaitVal(k,ph,v);
     const tL=G("th",pL),tR=G("th",pR),kl=G("kn",pL),kr=G("kn",pR);swL=lerp(swL,tL,gw);swR=lerp(swR,tR,gw);kL=lerp(kL,kl,gw);kR=lerp(kR,kr,gw);fL=lerp(fL,G("ft",pL),gw);fR=lerp(fR,G("ft",pR),gw);
     const aml=G("arm",pa),amr=G("arm",pa+.5);aL=lerp(aL,aml,gw);aR=lerp(aR,amr,gw);eL=lerp(eL,G("el",pa)+Math.max(0,aml)*.25,gw);eR=lerp(eR,G("el",pa+.5)+Math.max(0,amr)*.25,gw);
-    down=lerp(down,lerp(1.3,1.42,v),gw);bob=lerp(bob,G("bob",p*2),gw);twist=(tL-tR)*.5*lerp(.16,.22,v)*gw;lean=lerp(.025,.2,v)*gw+Math.max(0,acc)*.12;roll=lerp(roll,-turn*lerp(.025,.06,v),gw);headX=lean*.75}
+    down=lerp(down,lerp(1.3,1.42,v),gw);bob=lerp(bob,G("bob",p*2),gw);twist=(tL-tR)*.5*lerp(.24,.3,v)*gw;lean=lerp(.035,.3,v)*gw+Math.max(0,acc)*.14;roll=lerp(roll,-turn*lerp(.025,.07,v)+Math.sin(p*2*Math.PI)*lerp(.055,.025,v),gw);headX=lean*.7}
   if(g.air){const q=Math.max(-1,Math.min(1,g.vy/8)),up=(q+1)/2,ka=sm("_air",1,10);
     swL=lerp(swL,lerp(.35,.95,up),ka);kL=lerp(kL,lerp(.5,1.45,up),ka);swR=lerp(swR,lerp(-.15,.25,up),ka);kR=lerp(kR,lerp(.35,.8,up),ka);fL=lerp(fL,.15,ka);fR=lerp(fR,-.2,ka);
     down=lerp(down,lerp(.95,.7,up),ka);aL=lerp(aL,lerp(.2,.45,up),ka);aR=lerp(aR,lerp(-.25,.05,up),ka);eL=lerp(eL,.55,ka);eR=lerp(eR,.45,ka);lean=lerp(lean,lerp(.1,.18,up),ka);headX=lerp(headX,-.04,ka)}else s._air=0;
@@ -89,7 +91,7 @@ function vrmPose(R,s,g,t){const rot={},bn=R.bones,nb=bn.length,set=(n,M)=>{const
     out.set(mul(W[i],trans(-b.pos[0],-b.pos[1],-b.pos[2])),i*16)}
   return W}
 function vrmGait(s,x,z,t,k){const dt=t-(s._pt||t);let d=s._px==null?0:Math.hypot(x-s._px,z-s._pz);s._px=x;s._pz=z;s._pt=t;if(dt<=0)return;
-  if(d>12||d/dt>40)d=0;const raw=d/dt;s._v=(s._v||0)+(raw-(s._v||0))*Math.min(1,dt*9);const sc=k/VRMSC,v=Math.max(0,Math.min(1,(s._v/sc-3.2)/4.2));
+  if(d>12||d/dt>40)d=0;const raw=(typeof heroParts!=="undefined"&&s===heroParts&&!BT&&typeof pl!=="undefined")?(pl.mv&&d>0?(pl.cv||0):0):d/dt;s._v=(s._v||0)+(raw-(s._v||0))*Math.min(1,dt*9);const sc=k/VRMSC,v=Math.max(0,Math.min(1,(s._v/sc-3.2)/4.2));
   s._gv=v;if(d>0)s._ph=(s._ph||0)+d/(lerp(1.2,2.25,v)*sc)*Math.PI}
 /* ---------- rendu ---------- */
 let VRU={f:-1};function vrmUni(sp){if(sp)return{LVP:RU.LVPs||ID};return RU}
@@ -108,7 +110,7 @@ function drawVRM(s,x,y,z,ry,sc,walk,em,sp){const R=VRM[s.vrm];const t=now();if(s
     if(!s._bt||t>s._bt+.18){if(!s._bt||t>s._bt+.18)s._bt=t+2.2+Math.random()*3}const bt=t-(s._bt-.18),blink=bt>0&&bt<.18?Math.sin(bt/.18*Math.PI):0;gl.uniform1f(u.Blink,blink);
     gl.uniform1i(u.Sh,0);gl.uniform1i(u.Tx,1);gl.activeTexture(gl.TEXTURE1);
     const pass=ol=>{for(const i of R.ord){const p=R.m.prims[i];if(ol&&!p.ow)continue;const bl=p.am==="BLEND"&&!ol;gl.bindTexture(gl.TEXTURE_2D,R.tex[p.img]||R.white);
-        gl.uniform4fv(u.Col,p.col);gl.uniform3fv(u.Shd,p.sh);gl.uniform1f(u.Shf,p.shf);gl.uniform1f(u.Ty,p.ty);gl.uniform1f(u.Cut,p.am==="OPAQUE"?-1:bl?.02:p.cut);gl.uniform1f(u.Bl,bl?1:0);
+        gl.uniform4fv(u.Col,(s._pc&&s._pc[i])||p.col);gl.uniform3fv(u.Shd,p.sh);gl.uniform1f(u.Shf,p.shf);gl.uniform1f(u.Ty,p.ty);gl.uniform1f(u.Cut,p.am==="OPAQUE"?-1:bl?.02:p.cut);gl.uniform1f(u.Bl,bl?1:0);
         gl.uniform1f(u.Ol,ol?Math.max(p.ow,.0009)*k*1.6:0);gl.uniform1f(u.Olp,ol?1:0);gl.uniform3fv(u.Oc,p.oc);
         if(ol){gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT)}else if(!p.ds){gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK)}else gl.disable(gl.CULL_FACE);
         if(bl){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}

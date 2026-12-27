@@ -73,7 +73,7 @@ PLANS.hargeon=t=>{const C=planCtx(t),x0=t.x,z0=t.z;plaza(t,16,["#c8c0b0","#b8b0a
 PLANS.margaret=t=>{const C=planCtx(t),x0=t.x,z0=t.z;C.street([[x0,z0-t.r-4],[x0,z0+t.r+4]],7);C.ring(22,14,5,.1);canal(C,[[x0-t.r-6,z0-6],[x0-10,z0-2],[x0+10,z0+3],[x0+t.r+6,z0+8]],10,[[x0,z0]]);
   C.paveAll();C.lineHouses(9.4,5.2,24);C.lamps(15);SIGNS.push({t:"Grand pont de Margarel",x:x0,y:t.h+6,z:z0,small:1});return C};
 /* remplacement du générateur pour ces villes */
-{const _cg=cityGen;cityGen=function(){const keep=TOWNS.slice(),pl=TOWNS.filter(t=>PLANS[t.id]);for(const t of pl)TOWNS.splice(TOWNS.indexOf(t),1);try{_cg()}finally{TOWNS.length=0;keep.forEach(t=>TOWNS.push(t))}
+{const _cg=cityGen;cityGen=function(){/* les villes dessinées à la main sont sautées par la génération, mais restent dans TOWNS pour que le relief (place aplanie) reste juste */const S=window.CGSKIP||(window.CGSKIP=new Set()),pl=TOWNS.filter(t=>PLANS[t.id]);pl.forEach(t=>S.add(t));try{_cg()}finally{pl.forEach(t=>S.delete(t))}
   seed=4242;for(const t of pl){try{PLANS[t.id](t);const mine=HOUSES.filter(q=>q.town===t.id).sort((a,b)=>Math.hypot(a.x-t.x,a.z-t.z)-Math.hypot(b.x-t.x,b.z-t.z));for(const r of["epicerie","tailleur","armurerie","taverne","taverne"]){const q=mine.find(q=>q.role==="maison"&&q.sh==="E")||mine.find(q=>q.role==="maison");if(q)q.role=r}
       for(const q of mine)if(q.role==="auberge2")q.role="taverne";if(!blocked(t.x,t.z,4.4)&&!/magnolia|crocus/.test(t.id))fountain(t.x,t.z)}catch(e){console.error("plan "+t.id,e)}}}}
 /* ---------- toutes les autres villes, rue par rue ---------- */

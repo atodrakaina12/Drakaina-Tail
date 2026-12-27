@@ -32,7 +32,7 @@ DEST.tour=[ISLET[0]+46,ISLET[1]+4,"la Tour du Paradis"];
       if(t.gnd==="herbe")return hex(d<t.r*.3?(ck?"#d8ccb8":"#cbbfa8"):n>.5?"#6ab858":"#5fac4e");if(t.gnd==="cendre")return hex(n>.5?"#5a5250":"#4a4446");
       if(t.gnd==="ruine")return hex(n>.6?"#8a8070":n>.3?"#7a7262":"#6a8a52");if(t.gnd==="os")return hex(n>.5?"#b8a888":"#a89878");
       return hex(d<t.r*.55?(ck?"#d8ccb8":"#cbbfa8"):n>.5?"#76b456":"#6aa84c")}}return _tc.apply(this,arguments)}}
-{const _cg=cityGen;cityGen=function(){for(const t of SITES){const i=TOWNS.indexOf(t);if(i>=0)TOWNS.splice(i,1)}try{return _cg.apply(this,arguments)}finally{for(const t of SITES)if(!TOWNS.includes(t))TOWNS.push(t)}}}
+{const _cg=cityGen;cityGen=function(){const S=window.CGSKIP||(window.CGSKIP=new Set()),add=SITES.filter(t=>TOWNS.includes(t));add.forEach(t=>S.add(t));try{return _cg.apply(this,arguments)}finally{add.forEach(t=>S.delete(t))}}}
 
 /* --- monstres et boss --- */
 Object.assign(K,{

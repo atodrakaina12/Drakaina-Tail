@@ -124,7 +124,7 @@ function cityGen(){seed=99;const skip=new Set(["ruines","oakruines","manoir","re
     if(blocked(x,z,Math.max(ex,ez)+.6)||!clear(x,z,Math.max(ex,ez)+3)||roadD(x,z)<Math.max(ex,ez)+2.5)return false;
     let y=1e9;for(const[a,b]of[[-ex,-ez],[ex,-ez],[ex,ez],[-ex,ez],[0,0]])y=Math.min(y,ground(x+a,z+b));if(y<.3)return false;
     inst("H"+sh+sc,x,y-.05,z,s,ry);HOUSES.push({x,z,ry,sh,d:dims[1]*s,town:t.id,role:"maison"});if(al)addB(x-ex,z-ez,x+ex,z+ez);else{addB(x-ex*.8,z-ez*.8,x+ex*.8,z+ez*.8)}return true};
-  for(const t of TOWNS){if(skip.has(t.id))continue;const ed=t.x>2600;
+  for(const t of TOWNS){if(skip.has(t.id)||(window.CGSKIP&&CGSKIP.has(t)))continue;const ed=t.x>2600;
     if(t.vil){const rings=[t.r*.55,t.r*.85];for(const rr of rings){if(rr<13)continue;const n=Math.floor(2*Math.PI*rr/13);for(let i=0;i<n;i++){const a=i/n*6.2832+rr,x=t.x+Math.cos(a)*rr,z=t.z+Math.sin(a)*rr;
         if(Math.hypot(x-t.x,z-t.z)+5>t.r)continue;const q=srand(),sh=q<.45?"C":q<.75?"A":q<.9?"D":"B";house(t,x,z,Math.atan2(t.x-x,t.z-z),sh,ed)}}
       for(let i=0;i<(t.nl&&t.nl!=="corail"?0:3);i++){const a=srand()*6.28,r=t.r+18+srand()*14,x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r;if(roadD(x,z)>12&&ground(x,z)>1&&!blocked(x,z,9))field(x,z,12,9,["#c8b050","#7ab04a","#d8c060"][i])}

@@ -1,6 +1,12 @@
 {
   "history": [
     {
+      "version": "1.4.0",
+      "name": "Nouveau visuel",
+      "date": "2026-12-27",
+      "notes": "- Le bâtiment (étal) qui flottait à Magnélia est reposé au sol : la vraie cause est corrigée (les villes dessinées à la main étaient oubliées pendant la pose des décors), ce qui règle aussi les bosses dans les villes\n- Dialogues et boutiques remontés : ils passent maintenant au-dessus des bandes noires et ne sont plus coupés en bas\n- Nouvelle démarche : marche plus souple (bassin qui ondule, bras libres, talon puis pointe) et course penchée en avant, genoux hauts, bras pliés\n- Ombres douces et lisses\n- Vent doux dans les arbres : balancement lent, rafales légères et feuilles qui frémissent\n- Arbres et buissons plus fournis : touffes de feuilles arrondies, branches, ombre à l'intérieur du feuillage, lumière qui traverse les feuilles à contre-jour\n- Rivières et mer plus réalistes : rides qui bougent, eau turquoise, reflets du ciel, petites traînées d'écume\n- Matériaux des bâtiments et du sol : pavés, moellons en pierre, enduit vieilli, planches de bois, tuiles sur les toits, chemins de terre avec graviers\n- Lumière dorée façon fin d'après-midi, ombres bleutées, brume chaude au loin, herbe d'un vert plus naturel\n- Personnages détaillés : les habitants proches utilisent maintenant de vrais modèles 3D, avec leurs couleurs de cheveux et de vêtements (option dans Réglages › Graphismes)"
+    },
+    {
       "version": "1.3.0",
       "name": "Grande mise à jour de l'interface",
       "date": "2026-12-27",
