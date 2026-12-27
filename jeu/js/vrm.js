@@ -124,8 +124,10 @@ setInterval(()=>{if(typeof heroParts!=="undefined"&&heroParts&&heroParts.vrm&&!h
 /* créateur : choix du style (VRoid / personnalisable) */
 {const _r=rSty;rSty=function(){_r();const ov=$("styv");if(!ov||!STY||!P||!P.look)return;const L=P.look,vr=L.vrm!==false,pn=ov.querySelector(".epanel");if(!pn)return;
   const sec='<div class="esec"><h5>Style du personnage</h5><div class="echips"><button class="'+(vr?"on":"")+'" data-vrm="1">✨ Héros détaillé</button><button class="'+(!vr?"on":"")+'" data-vrm="0">🎨 Personnalisable</button></div><p class="muted">'+(vr?"Un héros très détaillé, coiffure et tenue incluses. Le genre choisit la version fille ou garçon.":"Le personnage du jeu, à modifier pièce par pièce (cheveux, tenue, visage…).")+"</p></div>";
-  if(STY.step===0){const ss=pn.querySelectorAll(".esec");(ss[1]||pn.firstChild).insertAdjacentHTML("afterend",sec);if(vr&&ss[2])ss[2].style.display="none"}
-  else if(STY.step===1&&vr){const rl=ov.querySelector(".erail");if(rl)rl.style.display="none";const rd=$("eRand");if(rd)rd.style.display="none";
+  const crM=STY.mode==="create";
+  if(crM&&STY.step===0){const ss=pn.querySelectorAll(".esec");(ss[1]||pn.firstChild).insertAdjacentHTML("afterend",sec);if(vr&&ss[2])ss[2].style.display="none"}
+  else if(!crM&&!vr){pn.insertAdjacentHTML("afterbegin",sec)}
+  else if((crM&&STY.step===1&&vr)||(!crM&&vr)){const rl=ov.querySelector(".erail");if(rl)rl.style.display="none";const rd=$("eRand");if(rd)rd.style.display="none";
     const h=L.h||1;pn.innerHTML=sec+'<div class="esec"><h5>Silhouette</h5><div class="eslide"><span>Taille</span><input type="range" min=".9" max="1.1" step=".01" value="'+h+'" data-vh="1"><output>'+Math.round(170*h)+' cm</output></div>'+((L.sex||P.g)!=="homme"?'<div class="eslide"><span>Poitrine</span><input type="range" min="0" max="1" step=".02" value="'+(L.chestS>=0?L.chestS:.5)+'" data-vb="1"><output>'+Math.round((L.chestS>=0?L.chestS:.5)*100)+' %</output></div>':"")+'</div>'+
       '<div class="esec"><p class="muted">'+(STY.mode==="shop"?"Les tenues de la boutique s'appliquent au style personnalisable. ":"")+"Ce héros garde sa coiffure et sa tenue d'origine.</p></div>";
     const ok=$("eOk");if(ok&&STY.mode==="shop")ok.textContent="Valider"}

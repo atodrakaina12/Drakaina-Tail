@@ -193,7 +193,7 @@ function openSoc(tab){socCss();let h=$("socHub");if(!h){h=document.createElement
   if(tab)SOC.tab=tab;h.classList.add("on");socHub();socLoadFriends().then(socHub).catch(()=>{});socLoadGroups().then(()=>{if(SOC.tab==="groupes")socHub()}).catch(()=>{})}
 function closeSoc(){const h=$("socHub");if(h)h.classList.remove("on")}
 function socHub(){const h=$("socHub");if(!h||!h.classList.contains("on"))return;const me=ACC.prof||{};const nIn=SOC.reqIn.length,on=SOC.friends.filter(f=>socOn(f.p)).length;
-  const tabs=[["amis","Amis",on?on+" en ligne":""],["demandes","Demandes",nIn||""],["ajouter","Ajouter",""],["groupes","Groupes",""]];
+  const tabs=[["amis","Amis",on?on+" en ligne":""],["demandes","Demandes",nIn||""],["ajouter","Ajouter",""],["groupes","Discussions",""]];
   let b="";
   if(SOC.tab==="amis"){const F=SOC.friends.slice().sort((a,c)=>(socOn(c.p)?1:0)-(socOn(a.p)?1:0)||(c.p.lvl||0)-(a.p.lvl||0));
     b='<div class="sec">Mes amis · '+F.length+"</div>"+(F.length?F.map(({f,p})=>{const o=socOn(p),g=SOC.ghosts[p.id],vis=g&&Date.now()-g.t<15000;

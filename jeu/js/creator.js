@@ -44,7 +44,7 @@ rSty=function(){const ov=$("styv"),L=P.look,shop=STY.mode==="shop",cr=STY.mode==
   else if(c==="corps")body='<div class="esec"><h5>Genre</h5><div class="echips"><button class="'+(!fem?"on":"")+'" data-sex="homme">♂ Homme</button><button class="'+(fem?"on":"")+'" data-sex="femme">♀ Femme</button></div></div><div class="esec"><h5>Silhouette</h5>'+
     sl("h","Taille",.88,1.12,.01,L.h||1,v=>Math.round(170*v)+" cm")+(fem?sl("chestS","Poitrine",0,1,.02,cs,pc):"")+sl("hipsS","Hanches",0,1,.02,hs,pc)+"</div>"+chips("build")+sw("skin","skin");
   else if(c==="visage")body=chips("face")+chips("eyes")+sw("eyeC","eye")+chips("brows")+chips("nose")+chips("mouth")+chips("mark");
-  else if(c==="cheveux")body=chips("hair")+sw("hairC","hair")+chips("tips")+sw("tipC","hair");
+  else if(c==="cheveux")body=chips("hair")+sw("hairC","hair")+chips("tips")+(L.tips&&L.tips!=="aucune"?sw("tipC","hair"):"");
   else if(c==="tenue")body=chips("outfit")+sw("c1","cloth")+sw("c2","cloth")+sw("c3","cloth")+chips("arms");
   else if(c==="bas")body=chips("legs")+sw("lc","cloth")+chips("shoes");
   else body=chips("extra")+chips("hat")+chips("acc");

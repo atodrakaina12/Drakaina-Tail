@@ -408,7 +408,7 @@ const ce=console.error;console.error=function(){try{const t=[].map.call(argument
 <script src="js/engine.js"></script>
 <script src="js/world.js"></script><script src="js/stream.js"></script>
 <script src="js/battle.js"></script>
-<script src="js/game.js"></script><script src="js/settings.js"></script><script src="js/look.js"></script><script src="js/sea.js"></script><script src="js/interior.js"></script><script src="js/life.js"></script><script src="js/create.js"></script><script src="js/ambient.js"></script><script src="js/style.js"></script><script src="js/anime.js"></script><script src="js/creator.js"></script><script src="js/vrm.js"></script><script src="js/tuto.js"></script><script src="js/paysage.js"></script><script src="js/interiors2.js"></script><script src="js/secrets.js"></script><script src="js/physique.js"></script><script src="js/boat.js"></script><script>$("bQuit").onclick=()=>{click();try{window.close()}catch(e){}setTimeout(()=>{const f=document.querySelector("#vTitle .foot");if(f)f.innerHTML="<b>Pour quitter, ferme simplement cette fenêtre (Alt+F4 sur PC).</b>"},300)};</script>
+<script src="js/game.js"></script><script src="js/settings.js"></script><script src="js/look.js"></script><script src="js/sea.js"></script><script src="js/interior.js"></script><script src="js/life.js"></script><script src="js/create.js"></script><script src="js/ambient.js"></script><script src="js/style.js"></script><script src="js/anime.js"></script><script src="js/creator.js"></script><script src="js/vrm.js"></script><script src="js/tuto.js"></script><script src="js/paysage.js"></script><script src="js/interiors2.js"></script><script src="js/secrets.js"></script><script src="js/physique.js"></script><script src="js/boat.js"></script><script>$("bQuit").onclick=()=>{click();try{if(typeof P!=="undefined"&&P&&typeof save==="function")save()}catch(e){}if(window.DRK_LAUNCHER){try{navigator.sendBeacon("/__quit")}catch(e){fetch("/__quit").catch(()=>{})}}try{window.close()}catch(e){}setTimeout(()=>{const f=document.querySelector("#vTitle .foot");if(f)f.innerHTML="<b>Pour quitter, ferme simplement cette fenêtre (Alt+F4 sur PC).</b>"},300)};</script>
 <script src="js/perf.js"></script><script src="js/ux.js"></script><script src="js/villes.js"></script><script src="js/plans.js"></script><script src="js/quiz.js"></script><script src="js/fiore.js"></script><script src="js/terres.js"></script>
 <script src="js/monde.js"></script><script src="js/plus.js"></script><script src="js/jeux.js"></script><script src="js/vie.js"></script><script src="js/correctifs.js"></script>
 <script src="js/terres-fin.js"></script>
@@ -418,6 +418,7 @@ const ce=console.error;console.error=function(){try{const t=[].map.call(argument
 <script src="js/groupe.js"></script>
 <script src="js/v11.js"></script>
 <script src="js/combat2.js"></script>
+<script src="js/v12.js"></script>
 <script src="js/menus.js"></script>
 <script src="js/da.js"></script>
 </body>

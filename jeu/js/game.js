@@ -161,7 +161,7 @@ function clearInput(){unlock();for(const k in keys)keys[k]=false;joy.f=joy.s=0;$
 const busy=()=>!!(D||BT||panel);
 const touch=matchMedia("(pointer:coarse)").matches;
 function rot(dx,dy){cam.yaw+=dx*.0028*OPT.sens;cam.pitch=clamp(cam.pitch+(OPT.invY?-dy:dy)*.0022*OPT.sens,-.65,1.35)}
-document.addEventListener("keydown",e=>{const k=!e.key?"":e.key.length===1?e.key.toLowerCase():e.key;if(!k)return;
+document.addEventListener("keydown",e=>{const k=!e.key?"":e.key.length===1?e.key.toLowerCase():e.key;if(!k)return;if(e.altKey&&k!=="Alt"){if(k==="Tab")e.preventDefault();return}if(e.repeat&&k==="Tab")return;
   if($("vQGame").classList.contains("on"))return qKey(e,k);
   if(!$("vPlay").classList.contains("on")||!P)return;
   if(panel){if(k==="Escape"||["journal","equipe","carte","inventaire"].includes(keyAct(k)))closePanel();return}
@@ -169,13 +169,13 @@ document.addEventListener("keydown",e=>{const k=!e.key?"":e.key.length===1?e.key
   if(BT){bKey(e,k);return}
   if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","Tab"].includes(k))e.preventDefault();
   keys[k]=true;const A=keyAct(k);if(["avancer","reculer","gauche","droite"].includes(A)||["ArrowUp","ArrowDown"].includes(k))tryLock();
-  if(A==="sauter"){if(BOAT.on)return;if(!pl.air){pl.air=true;pl.vy=8.2}}else if(A==="interagir"||k==="Enter")interact();else if(A==="journal")journal();else if(A==="equipe")teamPanel();else if(A==="carte")mapPanel();else if(A==="inventaire")invPanel();else if(A==="quetes"){P.hideQ=!P.hideQ;hud()}
+  if(A==="sauter"){if(BOAT.on)return;if(!pl.air){pl.air=true;pl.vy=8.2}}else if(A==="interagir")interact();else if(A==="journal")journal();else if(A==="equipe")teamPanel();else if(A==="carte")mapPanel();else if(A==="inventaire")invPanel();else if(A==="quetes"){P.hideQ=!P.hideQ;hud()}
   else if(A&&A.startsWith("slot"))useSlot(+A.slice(4)-1);else if(k==="Escape")gameMenu()});
 document.addEventListener("keyup",e=>{const k=!e.key?"":e.key.length===1?e.key.toLowerCase():e.key;if(!k)return;keys[k]=false;if(k==="Shift")keys.shift=false});
 window.addEventListener("blur",()=>{for(const k in keys)keys[k]=false});
 document.addEventListener("pointerlockchange",()=>{if(!locked()){unlockT=performance.now();if(performance.now()-selfUnlock>300&&P&&built&&$("vPlay").classList.contains("on")&&!busy()&&!setOpen)gameMenu()}});
 document.addEventListener("mousemove",e=>{if(!P||busy()||!$("vPlay").classList.contains("on"))return;if(Math.abs(e.movementX)>250||Math.abs(e.movementY)>250)return;
-  if(locked())rot(e.movementX,e.movementY);else if(e.target===cvs&&!drag)rot(e.movementX*.75,e.movementY*.75)});
+  if(locked())rot(e.movementX,e.movementY);else if(e.target===cvs&&!drag&&(e.buttons&3))rot(e.movementX*.75,e.movementY*.75)});
 cvs.addEventListener("pointerdown",e=>{if(busy())return;if(e.pointerType==="mouse"){tryLock();return}drag={x:e.clientX,y:e.clientY,id:e.pointerId};try{cvs.setPointerCapture(e.pointerId)}catch(x){}});
 cvs.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;rot((e.clientX-drag.x)*1.6,(e.clientY-drag.y)*1.6);drag.x=e.clientX;drag.y=e.clientY});
 ["pointerup","pointercancel"].forEach(t=>cvs.addEventListener(t,()=>drag=null));

@@ -1,6 +1,12 @@
 {
   "history": [
     {
+      "version": "1.3.0",
+      "name": "Grande mise à jour de l'interface",
+      "date": "2026-12-27",
+      "notes": "- Launcher 1.3 : il voit tout de suite quand tu fermes le jeu (fini le « En cours » bloqué et le plantage), et il se met maintenant à jour tout seul\n- « Quitter le jeu » ferme vraiment la fenêtre quand tu joues depuis le launcher\n- Alt+Tab : la liste des quêtes ne disparaît plus, plus de barre noire bloquée en bas de l'écran, la caméra ne suit plus la souris coincée au bord\n- Entrée ouvre seulement le chat (E pour parler aux personnages), Échap ferme le Social\n- Menu Échap réorganisé : Aventure (profil, apparence, équipe avec PV/PM, utiliser un objet, formation, aperçu du sac), Sauvegarde, Quêtes (avec les missions), Évènements, Carte, Succès, Titres, Talents, Relations, Compte, Classement, Amis, Réglages\n- Les sous-menus (carte, apparence…) ramènent au menu Échap quand on les ferme\n- Inventaire (touche I) avec onglets Objets, Montures et Artisanat (l'ancienne forge)\n- Sauvegarde : bouton bien visible avec confirmation et heure, sauvegarde automatique réglable, export et import\n- Utiliser un objet : seulement ceux que tu possèdes, et impossible de boire une potion quand tout le monde a ses PV au maximum\n- Quêtes : suivre une quête, lieu et distance affichés, nombre de quêtes à droite limité avec un bouton « + » pour tout voir\n- Interface en jeu : PV et PM en chiffres, météo sous l'heure, nom des objets à côté des raccourcis, évènements affichés sous le lieu\n- Heure du jeu commune à tous les joueurs (1 journée = 24 minutes), évènements aux mêmes heures pour tout le monde, avec un planning triable par ville\n- Talents : 1 point tous les 2 niveaux, impossible de tout monter, bonus actuel affiché\n- Vendre des objets aux marchands (40 % du prix)\n- Carte plus lisible au dézoom, description des lacrimas dans l'inventaire, succès expliqués, « Liens » devient « Relations », onglet « Discussions » dans le Social\n- Réglages : la page ne remonte plus en haut quand tu changes une touche, les options de l'ancien menu Outils y sont rangées\n- Apparence : retour possible au héros détaillé, couleur des pointes cachée quand il n'y en a pas"
+    },
+    {
       "version": "1.2.0",
       "name": "Nouvelle apparence fantasy",
       "date": "2026-12-26",
@@ -48,5 +54,8 @@
       "date": "2026-12-10",
       "notes": "- Première version publique de Drakaina Tail"
     }
-  ]
+  ],
+  "launcher": {
+    "version": "1.3.0"
+  }
 }
