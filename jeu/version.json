@@ -1,6 +1,12 @@
 {
   "history": [
     {
+      "version": "1.5.0",
+      "name": "Moteur Babylon.js",
+      "date": "2026-12-28",
+      "notes": "- Le monde est maintenant dessiné avec Babylon.js 9, un moteur 3D gratuit et open source\n- Lumière réaliste (matériaux PBR) : soleil, ciel et sol éclairent les objets de façon physique\n- Vraies ombres portées par les maisons, les arbres, les objets et les personnages\n- Occlusion ambiante : ombres douces dans les coins, sous les toits et au pied des murs\n- Image en HDR avec tone mapping, lueur douce (bloom) autour du soleil et des fenêtres la nuit, anticrénelage, vignette légère\n- Pavés, pierre, tuiles, bois, terre et herbe gardent leurs détails, le vent fait toujours bouger les feuilles\n- Les personnages (modèles 3D compris), monstres, combats et intérieurs gardent leur rendu actuel, intégrés dans l'image\n- Réglages › Graphismes : choix du moteur (Babylon.js ou Classique, plus léger), occlusion ambiante et lueur activables\n- Si le jeu rame, la qualité adaptative coupe d'abord l'occlusion ambiante"
+    },
+    {
       "version": "1.4.0",
       "name": "Nouveau visuel",
       "date": "2026-12-27",

@@ -148,7 +148,7 @@ function vegMesh(t){if(t[0]==="H"||t[0]==="L"||t[0]==="P")return upload(cityGeo(
   return upload(g)}
 let VEG=[];
 function buildVeg(){VEG=[];for(const t in VEGT){const m=vmesh(t),chunks=[];for(const[k,a]of VEGT[t]){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);
-    const[ci,cj]=k.split(",").map(Number);chunks.push({x:(ci+.5)*VI,z:(cj+.5)*VI,buf:b,n:a.length/5})}
+    const[ci,cj]=k.split(",").map(Number);chunks.push({x:(ci+.5)*VI,z:(cj+.5)*VI,buf:b,n:a.length/5,arr:a})}
     VEG.push({t,m,lod:t[0]==="H"?vmesh("L"+t.slice(1)):null,prop:t[0]==="P",small:SMALL(t),tree:!SMALL(t)&&!t.startsWith("rock")&&!t.startsWith("bush"),chunks})}}
 function fence(x0,z0,x1,z1){const L2=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.floor(L2/2.5));const a=Math.atan2(z1-z0,x1-x0);
   for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n;box(CG(x,z),T({x,y:gy(x,z),z}),.18,1.1,.18,"#7a5a3a")}

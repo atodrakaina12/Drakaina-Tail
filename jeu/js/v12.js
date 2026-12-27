@@ -3,7 +3,7 @@
    heure et évènements communs à tous les joueurs, corrections Alt+Tab
    ===================================================================== */
 const V12={ret:null,userClose:false,force:null,svT:0,evDone:{},trkT:0};
-try{if(OPT.qmax==null)OPT.qmax=3;if(OPT.npcvrm==null)OPT.npcvrm=true;for(const k of["gmus","voices","dodge"])if(OPT[k]==null)OPT[k]=true}catch(e){}
+try{if(OPT.qmax==null)OPT.qmax=3;if(OPT.engine==null)OPT.engine="babylon";if(OPT.npcvrm==null)OPT.npcvrm=true;for(const k of["gmus","voices","dodge"])if(OPT[k]==null)OPT[k]=true}catch(e){}
 const v12hm=t=>{const H=Math.floor(t*24)%24,M=Math.floor((t*24-Math.floor(t*24))*60);return(H<10?"0":"")+H+":"+(M<10?"0":"")+M};
 const v12dist=p=>{if(!p||INSIDE)return null;const A=areaAt(pl.x);if(areaAt(p[0])!==A)return -1;return Math.hypot(p[0]-pl.x,p[1]-pl.z)};
 const v12place=p=>{try{return RN(region(p[0],p[1]))||""}catch(e){return""}};

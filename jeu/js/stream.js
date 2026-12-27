@@ -18,7 +18,7 @@ function genChunk(ci,cj){const A=AREAS[0],n=CK/CS,gi0=Math.round((ci*CK-A.x0)/CS
   const ch={ci,cj,x:(ci+.5)*CK,z:(cj+.5)*CK,m:upload(g),w:upload(W),veg:[]};
   const x0=ci*CK,z0=cj*CK;if(!(x0>=X0&&x0+CK<=X1&&z0>=Z0&&z0+CK<=Z1)){const key=ci+","+cj,ss=seed;seed=(Math.abs(ci*73856093^cj*19349663)%2147483646)+1;NOCOL=TCOLD.has(key);INSTT={};
     try{outerVeg(x0,z0)}finally{TCOLD.add(key);NOCOL=false;const G=INSTT;INSTT=null;seed=ss;
-      for(const t in G){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(G[t]),gl.STATIC_DRAW);ch.veg.push({t,m:vmesh(t),buf:b,n:G[t].length/5,small:SMALL(t),tree:!SMALL(t)&&!t.startsWith("rock")&&!t.startsWith("bush")})}}}
+      for(const t in G){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(G[t]),gl.STATIC_DRAW);ch.veg.push({t,m:vmesh(t),buf:b,arr:G[t],n:G[t].length/5,small:SMALL(t),tree:!SMALL(t)&&!t.startsWith("rock")&&!t.startsWith("bush")})}}}
   return ch}
 function dropChunk(ch){if(ch.m)gl.deleteBuffer(ch.m.b);if(ch.w)gl.deleteBuffer(ch.w.b);for(const v of ch.veg)gl.deleteBuffer(v.buf)}
 
