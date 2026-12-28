@@ -1,6 +1,12 @@
 {
   "history": [
     {
+      "version": "2.1.0",
+      "name": "Le royaume de Fiora en entier",
+      "date": "2026-12-28",
+      "notes": "- Tout le monde de la 1.5.0 revient, en mieux : les 74 villes et villages à leur vraie place (Magnélia et ses canaux, Hargane, Crocéa, Onibra, Éras, Givrelune, Sablor, Kharzem, Port-Corail, Edoria…), avec leurs rues, leurs places, leurs marchés, leurs ponts et leurs quais\n- Plus de 1 000 maisons reconstruites en détail : soubassement de pierre, colombages, fenêtres encadrées avec volets et jardinières, portes et lanternes, toits de tuiles, cheminées, balcons, tourelles et devantures de boutiques avec enseignes\n- Le grand océan de l'ouest, les îles, les lacs et les rivières ; un voilier à chaque quai (E pour monter à bord, ZQSD pour naviguer)\n- Ton cheval de Magnélia dès le début (X pour monter en selle) et les écuries pour acheter d'autres montures\n- Les 404 habitants de la 1.5.0 à leur place : épiciers, aubergistes (repos), cochers (diligence de ville en ville), armuriers, passeurs, écuries\n- PV et PM, faim et soif, mini-carte, grande carte du royaume (M), inventaire (I) avec objets, montures et équipement\n- Tous les réglages de la 1.5.0 : graphismes, son, caméra et contrôles, interface, sauvegarde (exporter, importer, effacer)\n- Corrections : la souris reste libre pendant la création du personnage, plus de bruits de pas ni de voix synthétiques, plus de vent ni de sons d'ambiance, on ne traverse plus les maisons, les arbres ni les habitants, plus de vide au bord du monde, textures nettes de loin, course plus naturelle\n\nLes combats, les 155 quêtes de la 1.5.0, les comptes, les demandes d'amis, le jeu à plusieurs et le chat reviennent dans les prochaines mises à jour."
+    },
+    {
       "version": "2.0.0",
       "name": "Le grand passage à Godot",
       "date": "2026-12-28",
