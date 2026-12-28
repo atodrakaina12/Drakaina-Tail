@@ -1,0 +1,59 @@
+config_version=5
+
+[application]
+
+config/name="Drakaina Tail"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+config/icon="res://assets/ui/logo.png"
+config/version="0.1.0"
+boot_splash/bg_color=Color(0.05, 0.04, 0.08, 1)
+boot_splash/show_image=false
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/size/mode=0
+window/stretch/aspect="expand"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/Godot-MToon-Shader/plugin.cfg", "res://addons/vrm/plugin.cfg")
+
+[input]
+
+[physics]
+
+common/physics_ticks_per_second=60
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+anti_aliasing/quality/msaa_3d=2
+anti_aliasing/quality/screen_space_aa=0
+anti_aliasing/quality/use_taa=true
+lights_and_shadows/directional_shadow/size=8192
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=4
+lights_and_shadows/positional_shadow/soft_shadow_filter_quality=3
+textures/default_filters/anisotropic_filtering_level=4
+environment/ssao/quality=3
+environment/ssil/quality=2
+textures/decals/filter=5
+quality/skinning/software_skinning_fallback=false
+
+[shader_globals]
+
+night={
+"type": "float",
+"value": 0.0
+}
+wind_strength={
+"type": "float",
+"value": 1.0
+}
+player_pos={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
