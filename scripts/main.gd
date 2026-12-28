@@ -994,6 +994,11 @@ func _notification(what: int) -> void:
 
 ## ---------- tests automatiques (captures) ----------
 func _test_social() -> void:
+	queue.clear(); _end_dialogue(); _update_mouse()
+	_set_menu(true, "inventaire")
+	ui.menu.inv_sel = "potion"; ui.menu.refresh()
+	await _shot("inventaire", 4)
+	_set_menu(false)
 	# quelques faux amis pour voir la page Amis et le groupe (rien n'est envoyé au serveur)
 	compte.s = {"access_token": "x", "refresh_token": "x", "expires_at": 9e9, "user": {"id": "moi", "email": "test@exemple.fr"}}
 	compte.prof = {"id": "moi", "pseudo": "Ato", "tag": 4821, "lvl": 3}
@@ -1001,7 +1006,7 @@ func _test_social() -> void:
 		{"f": {"id": 2, "status": "ami"}, "p": {"id": "a2", "pseudo": "Kael", "tag": 77, "lvl": 4}}]
 	social.req_in = [{"f": {"id": 3, "status": "attente"}, "p": {"id": "a3", "pseudo": "Mira", "tag": 5150, "lvl": 2}}]
 	for e in social.friends + social.req_in: social.prof[e.p.id] = e.p
-	social.ghosts["a1"] = {"x": player.global_position.x + 2.0, "y": player.global_position.y, "z": player.global_position.z + 1.5, "r": 0.0, "t": Time.get_unix_time_from_system(), "m": false, "lv": 7, "bub": "Salut Ato ! On va à Crocéa ?", "bub_t": Time.get_unix_time_from_system(), "hp": [180, 210], "mp": [40, 60]}
+	social.ghosts["a1"] = {"x": player.global_position.x + 2.0, "y": player.global_position.y, "z": player.global_position.z + 1.5, "r": 0.0, "t": Time.get_unix_time_from_system() + 3600.0, "m": false, "lv": 7, "bub": "Salut Ato ! On va à Crocéa ?", "bub_t": Time.get_unix_time_from_system() + 3600.0, "hp": [180, 210], "mp": [40, 60]}
 	social.party = {"leader": "moi", "members": ["moi", "a1"]}
 	social.msgs["general"] = [{"id": 1, "chan": "general", "sender": "a1", "body": "Quelqu'un pour la quête du cristal noir ?"}, {"id": 2, "chan": "general", "sender": "moi", "body": "J'arrive, je suis sur la place du marché !"}]
 	social.set_process(false)          # aucun envoi vers le serveur pendant le test
@@ -1015,7 +1020,8 @@ func _test_social() -> void:
 	_set_menu(false)
 	ui.chat.visible = true; ui.chat.open_chan("general")
 	for k in 3: await get_tree().process_frame
-	print("amis visibles dans le monde : ", ghosts.keys())
+	var g0: Dictionary = social.ghosts.get("a1", {})
+	print("amis visibles dans le monde : ", ghosts.keys(), " état ", st, " started ", social.started, " âge ", Time.get_unix_time_from_system() - float(g0.get("t", 0.0)), " dist ", Vector2(float(g0.get("x", 0.0)) - player.global_position.x, float(g0.get("z", 0.0)) - player.global_position.z).length())
 	await _wait(10)
 	await _shot("chat_et_ami", 6)
 	ui.chat.close()
