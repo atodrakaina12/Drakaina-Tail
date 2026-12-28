@@ -64,7 +64,7 @@ func _make_mats():
 	mats["palm"] = palm
 	for k in [["rock", Color(1, 1, 1)], ["rockSnow", Color(1.25, 1.3, 1.35)], ["rockEdo", Color(0.85, 0.7, 1.15)], ["rockRuin", Color(0.82, 0.78, 0.74)], ["rockRed", Color(1.25, 0.72, 0.5)], ["rockSand", Color(1.2, 1.05, 0.8)]]:
 		var m := nat.rock_mat.duplicate() as StandardMaterial3D; m.albedo_color = k[1]; mats[k[0]] = m
-	var mush := StandardMaterial3D.new(); mush.vertex_color_use_as_albedo = true; mush.roughness = 0.55
+	var mush := StandardMaterial3D.new(); mush.vertex_color_use_as_albedo = true; mush.roughness = 0.55; mush.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mush.emission_enabled = true; mush.emission = Color(0.25, 0.1, 0.3); mush.emission_energy_multiplier = 0.6
 	mats["mush"] = mush
 
@@ -113,6 +113,14 @@ func _make_meshes():
 			lst.append([c, c])
 		meshes[k] = lst
 	meshes["edoMush"] = _pair(func(s, l): return mushroom(s, l), 3, 1001)
+	for kind in ["reed", "cattail", "tallgrass"]:
+		var kk: String = kind
+		meshes[kind] = _pair(func(s, l): return reeds(s, kk, l), 3, 1301 + kind.length() * 7)
+	var lv := []
+	for i in 3:
+		var lily_m := lily(1501 + i)
+		lv.append([lily_m, lily_m])
+	meshes["lily"] = lv
 	for i in 5:
 		var f := flowers(1100 + i, FLC[i])
 		meshes["flower%d" % i] = [[f, f]]
@@ -201,6 +209,59 @@ func mushroom(seed: int, lod: int) -> ArrayMesh:
 			st.set_color(cap.darkened(0.4)); st.set_normal(Vector3.DOWN); st.add_vertex(v)
 	var mesh := st.commit(); mesh.surface_set_material(0, mats["mush"])
 	return mesh
+
+## roseaux / massettes / hautes herbes : touffes de longues feuilles fines qui ondulent au vent
+func reeds(seed: int, kind: String, lod: int) -> ArrayMesh:
+	var r := RandomNumberGenerator.new(); r.seed = seed
+	var k := Kit.new()
+	var n = {"reed": 18, "cattail": 14, "tallgrass": 26}[kind] / (2 if lod == 1 else 1)
+	var base := Color(0.16, 0.30, 0.08) if kind != "tallgrass" else Color(0.20, 0.34, 0.09)
+	var tip := Color(0.52, 0.56, 0.22) if kind == "reed" else (Color(0.36, 0.48, 0.14) if kind == "cattail" else Color(0.62, 0.62, 0.28))
+	for i in n:
+		var a := r.randf() * TAU; var rad := sqrt(r.randf()) * (0.32 if kind != "tallgrass" else 0.45)
+		var p := Vector3(cos(a) * rad, 0.0, sin(a) * rad)
+		var h := r.randf_range(1.1, 1.9) if kind != "tallgrass" else r.randf_range(0.55, 1.05)
+		var lean := Vector3(cos(a), 0.0, sin(a)) * r.randf_range(0.05, 0.35) * h + Vector3(r.randf_range(-0.08, 0.08), 0, r.randf_range(-0.08, 0.08))
+		var side := Vector3(-sin(a + 1.3), 0.0, cos(a + 1.3))
+		var w := r.randf_range(0.018, 0.03) if kind == "reed" else r.randf_range(0.025, 0.045)
+		var segs := 4
+		var prev_l := p - side * w; var prev_r := p + side * w
+		for sgi in segs:
+			var t1 := float(sgi + 1) / segs
+			var c := p + Vector3(0, h * t1, 0) + lean * t1 * t1
+			var ww := w * (1.0 - t1 * 0.85)
+			var nl := c - side * ww; var nr := c + side * ww
+			var c0 := base.lerp(tip, float(sgi) / segs).srgb_to_linear(); var c1 := base.lerp(tip, t1).srgb_to_linear()
+			var sway := clampf(t1 * 0.9, 0.0, 1.0)
+			k.tri("leaf", prev_l, prev_r, nr, Color(c0.r, c0.g, c0.b, sway * 0.8))
+			k.tri("leaf", prev_l, nr, nl, Color(c1.r, c1.g, c1.b, sway))
+			prev_l = nl; prev_r = nr
+		if kind == "cattail" and i % 3 == 0:
+			var top := p + Vector3(0, h * 0.92, 0) + lean * 0.85
+			var bc := Color(0.30, 0.17, 0.08).srgb_to_linear()
+			k.box("paint", top + Vector3(0, -0.12, 0), Vector3(0.035, 0.12, 0.035), Basis(Vector3.UP, a), Color(bc.r, bc.g, bc.b))
+	return k.commit_mesh({"leaf": mats["leaf"], "paint": mats["paint"]})
+
+## nénuphars : feuilles rondes posées sur l'eau, parfois une fleur rose ou blanche
+func lily(seed: int) -> ArrayMesh:
+	var r := RandomNumberGenerator.new(); r.seed = seed
+	var k := Kit.new()
+	for i in r.randi_range(3, 6):
+		var c := Vector3(r.randf_range(-0.7, 0.7), 0.0, r.randf_range(-0.7, 0.7))
+		var rad := r.randf_range(0.14, 0.3)
+		var notch := r.randf() * TAU
+		var col := Color(0.12, 0.30, 0.10).lerp(Color(0.24, 0.40, 0.12), r.randf()).srgb_to_linear()
+		var seg := 12
+		for sgi in seg:
+			var a0 := notch + 0.35 + (TAU - 0.7) * float(sgi) / seg; var a1 := notch + 0.35 + (TAU - 0.7) * float(sgi + 1) / seg
+			k.tri("leaf", c, c + Vector3(cos(a1), 0, sin(a1)) * rad, c + Vector3(cos(a0), 0, sin(a0)) * rad, Color(col.r, col.g, col.b, 0.0))
+		if r.randf() < 0.3:
+			var fc := (Color(1.0, 0.72, 0.85) if r.randf() < 0.6 else Color(1.0, 0.98, 0.94)).srgb_to_linear()
+			for pi in 6:
+				var a := TAU * pi / 6.0
+				k.box("paint", c + Vector3(cos(a) * 0.05, 0.05, sin(a) * 0.05), Vector3(0.035, 0.02, 0.06), Basis(Vector3.UP, -a), fc)
+			k.box("glow", c + Vector3(0, 0.07, 0), Vector3(0.025, 0.02, 0.025), Basis.IDENTITY, Color(1.0, 0.85, 0.3))
+	return k.commit_mesh({"leaf": mats["leaf"], "paint": mats["paint"], "glow": mats["paint"]})
 
 func flowers(seed: int, col: Color) -> ArrayMesh:
 	var r := RandomNumberGenerator.new(); r.seed = seed
@@ -416,6 +477,42 @@ func _gen_tile(key: Vector2i) -> Dictionary:
 				elif rock != "":
 					add.call(rock, x, h - 0.2 * sc, z, sc, ry)
 					if sc > 0.8: circles.append([x, z, sc * 0.9])
+			# berges des rivières et des lacs : roseaux, massettes, hautes herbes, nénuphars
+			var lo_h := 1e9; var hi_h := -1e9
+			for q in [Vector2(0.1, 0.1), Vector2(0.9, 0.1), Vector2(0.1, 0.9), Vector2(0.9, 0.9), Vector2(0.5, 0.5), Vector2(0.5, 0.1), Vector2(0.1, 0.5), Vector2(0.9, 0.5), Vector2(0.5, 0.9)]:
+				var hq := WD.h0(x0 + q.x * SUB, z0 + q.y * SUB)
+				lo_h = minf(lo_h, hq); hi_h = maxf(hi_h, hq)
+			if lo_h < WD.SEA + 0.4 and hi_h > WD.SEA - 0.9:
+				var stp := 1.6 / sqrt(maxf(density, 0.3))
+				var bx := x0
+				while bx < x0 + SUB:
+					var bz := z0
+					while bz < z0 + SUB:
+						var x := bx + rng.randf() * stp; var z := bz + rng.randf() * stp
+						bz += stp
+						var h := WD.h0(x, z)
+						if h < WD.SEA - 0.75 or h > WD.SEA + 1.4: continue
+						var busy := false
+						for t in tw:
+							if Vector2(x - t.x, z - t.z).length() < t.r + 4.0: busy = true; break
+						if busy or WD.road_dist(x, z) < 3.5: continue
+						# berges herbeuses seulement (pas les plages de sable ni la neige)
+						var grassy := false; var bad := false
+						for o in [Vector2(0, 0), Vector2(8, 0), Vector2(-8, 0), Vector2(0, 8), Vector2(0, -8)]:
+							var sc := WD.sol_at(x + o.x, z + o.y)
+							if sc == WD.Sol.HERBE or sc == WD.Sol.EDOLAS: grassy = true
+							elif sc == WD.Sol.NEIGE or sc == WD.Sol.PAVES: bad = true
+						if not grassy or bad: continue
+						var clump := sin(x * 0.19 + z * 0.07) * cos(z * 0.23 - x * 0.05) + 0.4 * sin(x * 0.61 + z * 0.47)
+						var q := rng.randf()
+						if h < WD.SEA - 0.2:
+							if q < 0.07 and clump > 0.1: add.call("lily", x, WD.SEA + 0.015, z, rng.randf_range(0.8, 1.3), rng.randf() * TAU)
+						elif h < WD.SEA + 0.6:
+							if clump > -0.45 and q < 0.6:
+								add.call("cattail" if rng.randf() < 0.3 else "reed", x, h, z, rng.randf_range(0.75, 1.25), rng.randf() * TAU)
+						elif q < 0.18 and clump > -0.6:
+							add.call("tallgrass", x, h, z, rng.randf_range(0.8, 1.3), rng.randf() * TAU)
+					bx += stp
 			# fleurs le long des prés
 			for k in int(round(26.0 * density)):
 				var x := x0 + rng.randf() * SUB; var z := z0 + rng.randf() * SUB
@@ -488,7 +585,7 @@ func _build_tile(key: Vector2i) -> Array:
 	for sp in lists:
 		var lst: Array = lists[sp]
 		var variants: Array = meshes[sp]
-		var small: bool = sp.begins_with("flower") or sp == "bush" or sp.begins_with("P_") or sp.begins_with("rock")
+		var small: bool = sp.begins_with("flower") or sp == "bush" or sp.begins_with("P_") or sp.begins_with("rock") or sp in ["reed", "cattail", "tallgrass", "lily"]
 		var near := hi_r * (0.45 if sp.begins_with("flower") else (0.6 if small else 1.0))
 		var far := 0.0 if sp.begins_with("flower") else (lo_r * 0.45 if small else lo_r)
 		var scale := 0.62 if sp in ["oak", "dark", "birch", "edo", "pine", "pineSnow"] else 1.0
@@ -506,7 +603,7 @@ func _build_tile(key: Vector2i) -> Array:
 				if not lo.has(v): lo[v] = []
 				lo[v].append(t)
 		for kh in hi:
-			nodes.append(_mmi(variants[kh.z][0], hi[kh], 0.0, near, not sp.begins_with("flower")))
+			nodes.append(_mmi(variants[kh.z][0], hi[kh], 0.0, near, not sp.begins_with("flower") and sp != "lily"))
 		for v in lo:
 			nodes.append(_mmi(variants[v][1], lo[v], near - 8.0, far, false))
 	return nodes

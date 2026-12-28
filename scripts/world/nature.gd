@@ -49,7 +49,7 @@ func _tube(st: SurfaceTool, pts: Array, radii: Array, f0: float, f1: float, side
 	for i in n - 1:
 		var fa := lerpf(f0, f1, float(i) / (n - 1)); var fb := lerpf(f0, f1, float(i + 1) / (n - 1))
 		for s in sides:
-			var q := [[rings[i][s], fa], [rings[i + 1][s + 1], fb], [rings[i][s + 1], fa], [rings[i][s], fa], [rings[i + 1][s], fb], [rings[i + 1][s + 1], fb]]
+			var q := [[rings[i][s], fa], [rings[i][s + 1], fa], [rings[i + 1][s + 1], fb], [rings[i][s], fa], [rings[i + 1][s + 1], fb], [rings[i + 1][s], fb]]
 			for v in q:
 				var r: Array = v[0]
 				st.set_color(Color(col.r, col.g, col.b, v[1])); st.set_normal(r[1]); st.set_uv(r[2]); st.add_vertex(r[0])

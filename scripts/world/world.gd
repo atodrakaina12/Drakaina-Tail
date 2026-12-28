@@ -5,6 +5,8 @@ class_name World extends Node3D
 var sky: SkyCycle
 var terrain: TerrainLOD
 var geo: StaticGeo
+var rues: Rues
+var ponts: Ponts
 var houses: Houses
 var flora: Flora
 var colliders: Colliders
@@ -29,7 +31,7 @@ func build_async() -> void:
 	await get_tree().process_frame
 	sky = SkyCycle.new(); sky.name = "Cycle"; add_child(sky)
 	sky.setup(self, quality)
-	sky.env.fog_density = 0.00042
+	sky.env.fog_density = 0.0003
 	sky.env.fog_height = 60.0
 	sky.env.fog_height_density = 0.0016
 	progress.emit("Relief, mers et rivières…", 0.14)
@@ -42,6 +44,10 @@ func build_async() -> void:
 	await get_tree().process_frame
 	geo = StaticGeo.new(); geo.name = "Constructions"; add_child(geo)
 	geo.setup(quality)
+	rues = Rues.new(); rues.name = "Rues et chemins"; add_child(rues)
+	rues.setup(terrain, quality)
+	ponts = Ponts.new(); ponts.name = "Ponts"; add_child(ponts)
+	ponts.build(geo)
 	print("constructions ", Time.get_ticks_msec() - t0, " ms"); t0 = Time.get_ticks_msec()
 	progress.emit("Obstacles…", 0.4)
 	await get_tree().process_frame
@@ -92,6 +98,7 @@ func set_quality(q: int):
 	quality = q
 	if sky: sky.apply_quality(q)
 	if terrain: terrain.set_quality(q)
+	if rues: rues.set_quality(q)
 	if grass: grass.set_quality(q)
 
 ## à appeler chaque image : caméra (affichage) et joueur (sol, obstacles)

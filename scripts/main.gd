@@ -32,6 +32,10 @@ var place_t := 0.0
 var beam: MeshInstance3D
 var target_cache: Variant = null
 var test := ""
+var compte: Compte
+var social: Social
+var ghosts := {}            # id -> Ghost
+var look_cache := {}
 var fade: ColorRect
 const MODELS := [["fille", "Lyra"], ["violette", "Violette"], ["homme", "Kael"], ["ato", "Ato"]]
 const SPAWN := Vector2(-1287.0, 8.0)          # place du marché de Magnélia, face à la guilde
@@ -49,12 +53,14 @@ func _setup_inputs():
 		"cam_gauche": [KEY_LEFT], "cam_droite": [KEY_RIGHT], "cam_haut": [KEY_PAGEUP], "cam_bas": [KEY_PAGEDOWN],
 		"menu": [KEY_ESCAPE], "plein_ecran": [KEY_F11], "fps": [KEY_F3], "interagir": [KEY_E, KEY_ENTER], "journal": [KEY_J], "suivi": [KEY_TAB],
 		"monture": [KEY_X], "carte": [KEY_M], "inventaire": [KEY_I],
+		"objet1": [KEY_1, KEY_KP_1], "objet2": [KEY_2, KEY_KP_2], "objet3": [KEY_3, KEY_KP_3], "objet4": [KEY_4, KEY_KP_4],
+		"amis": [KEY_O], "discuter": [KEY_T], "oui": [KEY_Y], "non": [KEY_N],
 	}
 	for a in keys:
 		if not InputMap.has_action(a): InputMap.add_action(a, 0.2)
 		for k in keys[a]:
 			var e := InputEventKey.new()
-			if k in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_V, KEY_E, KEY_J, KEY_X, KEY_M, KEY_I]: e.physical_keycode = k
+			if k in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_V, KEY_E, KEY_J, KEY_X, KEY_M, KEY_I, KEY_O, KEY_T, KEY_Y, KEY_N, KEY_1, KEY_2, KEY_3, KEY_4]: e.physical_keycode = k
 			else: e.keycode = k
 			InputMap.action_add_event(a, e)
 	var pads := {"gauche": [JOY_AXIS_LEFT_X, -1.0], "droite": [JOY_AXIS_LEFT_X, 1.0], "avancer": [JOY_AXIS_LEFT_Y, -1.0], "reculer": [JOY_AXIS_LEFT_Y, 1.0],
@@ -76,6 +82,25 @@ func _ready():
 	sound = Sound.new(); sound.name = "Son"; sound.add_to_group("son"); add_child(sound)
 	quests = Quests.new(); quests.name = "Quetes"; add_child(quests)
 	ui = GameUI.new(); add_child(ui)
+	compte = Compte.new(); compte.name = "Compte"; add_child(compte)
+	social = Social.new(); social.name = "Social"; social.C = compte; add_child(social)
+	social.me_info = _me_info
+	social.note.connect(func(t, k): ui.toast(t, k))
+	social.party_changed.connect(_on_party)
+	social.changed.connect(func(): ui.menu.soft_refresh())
+	social.invited.connect(_on_invited)
+	compte.session_changed.connect(_on_session)
+	compte.cloud_changed.connect(func(): ui.menu.soft_refresh())
+	Partie.on_saved = _on_saved
+	ui.menu.C = compte; ui.menu.S = social; ui.menu.quests = quests
+	ui.menu.place_func = func(): return WD.place_name(player.global_position.x, player.global_position.z) if player else "Fiora"
+	ui.menu.join_friend.connect(_join_friend)
+	ui.menu.chat_open.connect(_open_chat)
+	ui.menu.save_now.connect(_save_now)
+	ui.menu.cloud_restore.connect(_cloud_restore)
+	ui.resume_menu_req.connect(_menu_button)
+	ui.chat = ChatBox.new(); ui.hud.add_child(ui.chat); ui.chat.setup(social, compte)
+	ui.chat.closed.connect(_update_mouse)
 	fade = ColorRect.new(); fade.color = Color(0, 0, 0, 0); fade.set_anchors_preset(Control.PRESET_FULL_RECT); fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var fl := CanvasLayer.new(); fl.layer = 20; add_child(fl); fl.add_child(fade)
 	sound.menu_music = bool(ui.cfg.musique_menu); sound.game_music = bool(ui.cfg.musique_jeu)
@@ -87,6 +112,8 @@ func _ready():
 	await world.build_async()
 	Partie.init_items()
 	ui.sky = world.sky
+	ui.menu.sky = world.sky
+	if test == "": compte.boot()
 	quests.hour_func = func(): return world.sky.hour
 	ui.set_progress("Les habitants sortent dans les rues…", 0.94)
 	await get_tree().process_frame
@@ -637,6 +664,11 @@ func _play_update(delta: float):
 	if place_t <= 0.0:
 		place_t = 0.5
 		ui.place.text = WD.place_name(pp.x, pp.z)
+		var safe := not WD.town_at(pp.x, pp.z).is_empty()
+		ui.zone_lbl.text = "Zone sûre" if safe else "Nature"
+		ui.zone_lbl.get_parent().visible = true
+	ui.heading = -rig.yaw
+	_update_ghosts(delta)
 	# PV/PM, faim, soif
 	regen_t += delta
 	if regen_t > 3.0:
@@ -701,6 +733,138 @@ func _store_pos():
 	P.facing = player.facing; P.hour = world.sky.hour
 	P.riding = player.mount != null
 
+## ---------- comptes, amis, groupe ----------
+func _on_saved(d: Dictionary) -> void:
+	if compte.logged() and not compte.offline: compte.cloud_put(d)
+
+func _save_now() -> void:
+	if P == null: return
+	_store_pos(); P.save()
+
+func _menu_button() -> void:
+	if st == St.PLAY and not ui.blocking(): _set_menu(true)
+
+func _open_chat(ch: String) -> void:
+	if not compte.logged() or compte.offline:
+		ui.toast("Connecte-toi à ton compte (menu → Compte) pour discuter avec les autres mages.", ""); return
+	if ui.menu.visible: _set_menu(false)
+	ui.chat.open_chan(ch)
+	_update_mouse()
+
+func _on_party() -> void:
+	ui.set_party(social)
+	ui.menu.soft_refresh()
+
+func _on_session() -> void:
+	if compte.logged() and not compte.offline:
+		social.start()
+		ui.toast("Connecté : " + compte.tag_text(), "gold")
+		await _cloud_check()
+	else:
+		social.stop()
+		for id in ghosts: (ghosts[id] as Node).queue_free()
+		ghosts.clear()
+	ui.chat.refresh()
+	ui.menu.soft_refresh()
+	ui.update_acc_line()
+
+## partie en ligne plus récente que celle du PC ?
+func _cloud_check() -> void:
+	var c = await compte.cloud_get()
+	if not c.has("data") or not c.data is Dictionary or not (c.data as Dictionary).has("g2"): 
+		if P and st == St.PLAY: _store_pos(); P.save()
+		elif Partie.has_save():
+			var lp := Partie.load_save()
+			if lp: compte.cloud_put(lp.to_dict())
+		return
+	var g2: Dictionary = c.data.g2
+	var cloud_t := float(g2.get("_t", 0.0))
+	var local_t := 0.0
+	if P: local_t = P.saved_t
+	elif Partie.has_save():
+		var lp := Partie.load_save()
+		if lp: local_t = lp.saved_t
+	if cloud_t <= local_t + 2.0:
+		if P and st == St.PLAY: compte.cloud_put(P.to_dict())
+		return
+	if st == St.PLAY:
+		ui.toast("Une partie plus récente existe en ligne : menu → Compte → « Reprendre la partie en ligne ».", "gold")
+	else:
+		var f := FileAccess.open(Partie.SAVE, FileAccess.WRITE)
+		if f: f.store_string(JSON.stringify(g2, "  "))
+		f = null
+		ui.toast("Partie en ligne récupérée : %s, niveau %d." % [g2.get("name", "Mage"), int(g2.get("lvl", 1))], "gold")
+		if st == St.TITLE: ui.show_title(true)
+
+func _cloud_restore() -> void:
+	var c = await compte.cloud_get()
+	if not c.has("data") or not c.data is Dictionary or not (c.data as Dictionary).has("g2"):
+		ui.toast("Aucune partie de cette version n'est encore enregistrée en ligne.", ""); return
+	var g2: Dictionary = c.data.g2
+	var f := FileAccess.open(Partie.SAVE, FileAccess.WRITE)
+	if f: f.store_string(JSON.stringify(g2, "  "))
+	f = null
+	ui.toast("Partie en ligne reprise : %s, niveau %d." % [g2.get("name", "Mage"), int(g2.get("lvl", 1))], "gold")
+	if st == St.PLAY:
+		P = null
+		_quit_to_title_nosave()
+		await get_tree().process_frame
+		_on_continue()
+
+func _me_info() -> Dictionary:
+	if player == null or P == null or st != St.PLAY: return {}
+	if look_cache.is_empty(): look_cache = P.to_dict().look
+	var p := player.global_position
+	return {"x": p.x, "y": p.y, "z": p.z, "r": player.facing, "m": player.velocity.length() > 0.4, "lv": P.lvl,
+		"hp": [P.hp, P.max_hp()], "mp": [P.mp, P.max_mp()], "nm": P.name, "look": look_cache}
+
+func _on_invited(from: String) -> void:
+	ui.show_invite(Social.name_of(social.prof.get(from, {})), func(yes): social.answer_invite(from, yes))
+
+func _join_friend(id: String) -> void:
+	var pos = social.join_friend(id)
+	if pos == null or player == null: return
+	_set_menu(false)
+	await _fade_to(1.0)
+	player.dismount()
+	var sp := _free_spot(pos.x, pos.z, 0.8)
+	var dest := Vector3(sp.x, WD.h(sp.x, sp.y) + 0.4, sp.y)
+	player.global_position = dest; player.velocity = Vector3.ZERO
+	for k in 20:
+		world.focus(dest + Vector3(0, 3, 4), dest)
+		folk.update(dest, 0.6)
+		await get_tree().process_frame
+		if world.ready_near(dest) and k > 3: break
+	await _fade_to(0.0)
+	ui.toast("Tu rejoins " + Social.name_of(social.prof.get(id, {})), "gold")
+
+func _update_ghosts(delta: float) -> void:
+	if not social.started or player == null:
+		return
+	var now := Time.get_unix_time_from_system()
+	var pp := player.global_position
+	for id in social.ghosts:
+		var g: Dictionary = social.ghosts[id]
+		var vis: bool = now - float(g.t) < 9.0 and str(g.get("room", "")) == "" and Vector2(float(g.x) - pp.x, float(g.z) - pp.z).length() < 160.0
+		if vis and not ghosts.has(id):
+			var gh = Ghost.new(); gh.id = id; add_child(gh)
+			gh.global_position = Vector3(float(g.x), float(g.y), float(g.z))
+			ghosts[id] = gh
+		elif not vis and ghosts.has(id):
+			(ghosts[id] as Node).queue_free(); ghosts.erase(id)
+		if ghosts.has(id):
+			(ghosts[id] as Ghost).tick(delta, g, Social.name_of(social.prof.get(id, {})))
+	for id in ghosts.keys():
+		if not social.ghosts.has(id):
+			(ghosts[id] as Node).queue_free(); ghosts.erase(id)
+
+func _use_hot(k: int) -> void:
+	if P == null or k >= P.hotbar.size(): return
+	var id: String = P.hotbar[k]
+	if id == "" or P.count(id) <= 0:
+		ui.toast("Raccourci %d vide : choisis un objet dans l'inventaire (I)." % (k + 1), ""); return
+	_on_use_item(id)
+
 ## ---------- entrées ----------
 func _update_mouse():
 	if st != St.PLAY:
@@ -734,16 +898,33 @@ func _unhandled_input(e: InputEvent) -> void:
 	if ui.bigmap.visible:
 		if e.is_action_pressed("carte") or e.is_action_pressed("menu"): ui.close_map()
 		return
+	if ui.invite_box:
+		if e.is_action_pressed("oui"): ui.answer_invite(true); return
+		if e.is_action_pressed("non"): ui.answer_invite(false); return
+	if ui.chat.is_open():
+		if e.is_action_pressed("menu"): ui.chat.close(); _update_mouse()
+		return
 	if e.is_action_pressed("menu"):
 		if ui.panel: ui._close_panel(); return
 		if ui.journal: ui.toggle_journal(quests); _update_mouse(); return
 		if ui.settings_panel: ui.settings_panel.queue_free(); ui.settings_panel = null; _update_mouse(); return
 		_set_menu(not ui.menu.visible)
 	elif ui.menu.visible:
+		if e.is_action_pressed("inventaire") and ui.menu.page == "inventaire": _set_menu(false)
+		elif e.is_action_pressed("amis") and ui.menu.page == "amis": _set_menu(false)
+		elif e.is_action_pressed("journal") and ui.menu.page == "quetes": _set_menu(false)
 		return
 	elif e.is_action_pressed("inventaire"):
 		if ui.panel: ui._close_panel()
-		else: ui.show_inventory(); _update_mouse()
+		else: _set_menu(true, "inventaire")
+	elif e.is_action_pressed("amis") and not ui.panel and not ui.journal:
+		_set_menu(true, "amis")
+	elif e.is_action_pressed("discuter") and not ui.panel and not ui.journal:
+		_open_chat(ui.chat.chan)
+		get_viewport().set_input_as_handled()
+	elif not ui.panel and not ui.journal and (e.is_action_pressed("objet1") or e.is_action_pressed("objet2") or e.is_action_pressed("objet3") or e.is_action_pressed("objet4")):
+		for k in 4:
+			if e.is_action_pressed("objet%d" % (k + 1)): _use_hot(k)
 	elif ui.panel or ui.journal:
 		if e.is_action_pressed("journal") and ui.journal: ui.toggle_journal(quests); _update_mouse()
 		return
@@ -755,13 +936,16 @@ func _unhandled_input(e: InputEvent) -> void:
 		ui.open_map(player.global_position, player.facing, target_cache[0] if target_cache != null else null)
 		_update_mouse()
 	elif e.is_action_pressed("journal"):
-		ui.toggle_journal(quests)
-		_update_mouse()
+		_set_menu(true, "quetes")
 	elif e.is_action_pressed("suivi"):
 		hide_tracker = not hide_tracker; ui.set_tracker(quests, hide_tracker)
 
-func _set_menu(open: bool):
+func _set_menu(open: bool, page := ""):
+	if open and P:
+		ui.menu.P = P; ui.menu.hotbar_ref = P.hotbar
+		if page != "": ui.menu.page = page
 	ui.toggle_menu(open)
+	if not open and P: ui.set_hotbar(P)
 	_update_mouse()
 	if not open and ui.open_journal_req:
 		ui.open_journal_req = false
@@ -809,6 +993,38 @@ func _notification(what: int) -> void:
 		get_tree().quit()
 
 ## ---------- tests automatiques (captures) ----------
+func _test_social() -> void:
+	# quelques faux amis pour voir la page Amis et le groupe (rien n'est envoyé au serveur)
+	compte.s = {"access_token": "x", "refresh_token": "x", "expires_at": 9e9, "user": {"id": "moi", "email": "test@exemple.fr"}}
+	compte.prof = {"id": "moi", "pseudo": "Ato", "tag": 4821, "lvl": 3}
+	social.friends = [{"f": {"id": 1, "status": "ami"}, "p": {"id": "a1", "pseudo": "Lyra", "tag": 1203, "lvl": 7, "last_seen": Time.get_datetime_string_from_system(true)}},
+		{"f": {"id": 2, "status": "ami"}, "p": {"id": "a2", "pseudo": "Kael", "tag": 77, "lvl": 4}}]
+	social.req_in = [{"f": {"id": 3, "status": "attente"}, "p": {"id": "a3", "pseudo": "Mira", "tag": 5150, "lvl": 2}}]
+	for e in social.friends + social.req_in: social.prof[e.p.id] = e.p
+	social.ghosts["a1"] = {"x": player.global_position.x + 2.0, "y": player.global_position.y, "z": player.global_position.z + 1.5, "r": 0.0, "t": Time.get_unix_time_from_system(), "m": false, "lv": 7, "bub": "Salut Ato ! On va à Crocéa ?", "bub_t": Time.get_unix_time_from_system(), "hp": [180, 210], "mp": [40, 60]}
+	social.party = {"leader": "moi", "members": ["moi", "a1"]}
+	social.msgs["general"] = [{"id": 1, "chan": "general", "sender": "a1", "body": "Quelqu'un pour la quête du cristal noir ?"}, {"id": 2, "chan": "general", "sender": "moi", "body": "J'arrive, je suis sur la place du marché !"}]
+	social.set_process(false)          # aucun envoi vers le serveur pendant le test
+	compte.set_process(false)
+	social.started = true
+	ui.set_party(social)
+	_set_menu(true, "amis")
+	await _shot("menu_amis_connecte", 4)
+	ui.menu.soc_tab = "groupe"; ui.menu.refresh()
+	await _shot("menu_groupe", 4)
+	_set_menu(false)
+	ui.chat.visible = true; ui.chat.open_chan("general")
+	for k in 3: await get_tree().process_frame
+	print("amis visibles dans le monde : ", ghosts.keys())
+	await _wait(10)
+	await _shot("chat_et_ami", 6)
+	ui.chat.close()
+	ui.show_invite("Lyra#1203", func(yes): print("invitation : ", yes))
+	await _shot("invitation", 4)
+	ui.answer_invite(false)
+	social.started = false
+	compte.s = {}; compte.prof = {}
+
 func _shot(name_: String, frames := 6):
 	if DisplayServer.get_name() == "headless":
 		await get_tree().process_frame; return
@@ -836,6 +1052,18 @@ func _run_test():
 	await _wait(40)
 	world.sky.frozen = true; world.sky.hour = 10.0
 	if "accueil" in parts: await _shot("accueil", 6)
+	if "pont" in parts:
+		queue.clear(); _end_dialogue(); _update_mouse()
+		for pt in WD.ponts:
+			if pt.ville != "magnolia": continue
+			var mid: Vector2 = (pt.A as Vector2).lerp(pt.B, 0.5)
+			player.global_position = Vector3(mid.x, WD.pont_deck(pt, 0.5) + 1.5, mid.y); player.velocity = Vector3.ZERO
+			await _wait(90)
+			print("pont %s : joueur y=%.2f, tablier %.2f, sol %.2f, au sol %s, figé %s" % [str(pt.a), player.global_position.y, WD.pont_deck(pt, 0.5), WD.h0(mid.x, mid.y), player.is_on_floor(), player.frozen])
+		get_tree().quit(); return
+	if "social" in parts:
+		await _test_social()
+		get_tree().quit(); return
 	queue.clear(); _end_dialogue()
 	print("mémoire %d Mo, objets %d, nœuds %d" % [OS.get_static_memory_usage() / 1000000, Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
 	print("PV ", P.hp, "/", P.max_hp(), " PM ", P.mp, "/", P.max_mp(), " lieu : ", WD.place_name(player.global_position.x, player.global_position.z))
@@ -871,9 +1099,16 @@ func _run_test():
 		await _shot("carte", 4)
 		ui.close_map()
 	if "inventaire" in parts:
-		ui.show_inventory()
+		_set_menu(true, "inventaire")
+		ui.menu.inv_sel = "potion"; ui.menu.refresh()
 		await _shot("inventaire", 4)
-		ui._close_panel()
+		_set_menu(false)
+	if "menu" in parts:
+		for pg in ["aventure", "quetes", "amis", "compte"]:
+			_set_menu(true, pg)
+			await _shot("menu_" + pg, 4)
+		_set_menu(false)
+		await _test_social()
 	if "reglages" in parts:
 		ui.show_settings()
 		await _shot("reglages", 4)

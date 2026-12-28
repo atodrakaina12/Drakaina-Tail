@@ -18,6 +18,7 @@ const QUEST_ITEMS := {
 }
 static var ITEMS := {}
 static var cur: Partie
+static var on_saved: Callable      # sauvegarde en ligne (compte)
 
 var name := "Mage"
 var element := "feu"
@@ -43,6 +44,8 @@ var playtime := 0.0
 var fresh := true
 var riding := false
 var last_inn := Vector3.ZERO
+var hotbar := ["potion", "pain", "eau", "ether"]   # touches 1 à 4
+var saved_t := 0.0
 
 static func init_items():
 	if not ITEMS.is_empty(): return
@@ -128,11 +131,15 @@ func to_dict() -> Dictionary:
 	return {"v": 3, "name": name, "element": element, "look": lk, "lvl": lvl, "xp": xp, "jw": jw, "hp": hp, "mp": mp,
 		"faim": faim, "soif": soif, "q": q, "items": items, "mounts": mounts, "mount": mount, "gear": gear,
 		"visited": visited, "found": found, "pos": [pos.x, pos.y, pos.z], "facing": facing, "hour": hour,
-		"playtime": playtime, "riding": riding, "inn": [last_inn.x, last_inn.y, last_inn.z]}
+		"playtime": playtime, "riding": riding, "inn": [last_inn.x, last_inn.y, last_inn.z], "hotbar": hotbar,
+		"_t": saved_t}
 
 func save():
+	saved_t = Time.get_unix_time_from_system()
+	var d := to_dict()
 	var f := FileAccess.open(SAVE, FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify(to_dict(), "  "))
+	if f: f.store_string(JSON.stringify(d, "  "))
+	if on_saved.is_valid(): on_saved.call(d)
 
 static func from_dict(d: Dictionary) -> Partie:
 	var p := Partie.new()
@@ -152,6 +159,9 @@ static func from_dict(d: Dictionary) -> Partie:
 	p.last_inn = Vector3(inn[0], inn[1], inn[2])
 	p.facing = float(d.get("facing", 0.0)); p.hour = float(d.get("hour", 9.5)); p.playtime = float(d.get("playtime", 0.0))
 	p.riding = bool(d.get("riding", false))
+	var hb = d.get("hotbar", null)
+	if hb is Array and (hb as Array).size() == 4: p.hotbar = hb
+	p.saved_t = float(d.get("_t", 0.0))
 	# sauvegardes de la 2.0 (petite Magnélia) : on repart de la place de la nouvelle Magnélia
 	if int(d.get("v", 2)) < 3:
 		p.pos = Vector3.ZERO

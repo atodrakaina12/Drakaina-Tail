@@ -22,7 +22,7 @@ func setup(parent: Node3D, quality: int) -> WorldEnvironment:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.0
 	env.tonemap_white = 6.0
 	env.glow_enabled = true
@@ -33,13 +33,20 @@ func setup(parent: Node3D, quality: int) -> WorldEnvironment:
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	env.fog_density = 0.0011
-	env.fog_sky_affect = 0.12
+	env.fog_sky_affect = 0.06
 	env.fog_aerial_perspective = 0.4
 	env.fog_height = 30.0
 	env.fog_height_density = 0.004
+	env.fog_sun_scatter = 0.08
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.08
-	env.adjustment_contrast = 1.04
+	env.adjustment_saturation = 1.06
+	env.adjustment_contrast = 1.1
+	# étalonnage : ombres légèrement bleu-vert, lumières dorées (comme l'image de référence)
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.18, 0.5, 0.82, 1.0])
+	g.colors = PackedColorArray([Color(0.0, 0.004, 0.02), Color(0.168, 0.182, 0.205), Color(0.505, 0.5, 0.488), Color(0.84, 0.822, 0.775), Color(1.0, 0.985, 0.94)])
+	var gt := GradientTexture1D.new(); gt.gradient = g; gt.width = 256
+	env.adjustment_color_correction = gt
 	apply_quality(quality)
 	var we := WorldEnvironment.new(); we.environment = env; we.name = "Ambiance"
 	parent.add_child(we)
@@ -71,7 +78,8 @@ func apply_quality(q: int):
 	env.ssao_detail = 0.6
 	env.ssil_enabled = q >= 2
 	env.ssil_radius = 4.0; env.ssil_intensity = 0.7
-	env.ssr_enabled = false
+	env.ssr_enabled = q >= 2
+	env.ssr_max_steps = 48; env.ssr_fade_in = 0.15; env.ssr_fade_out = 2.0; env.ssr_depth_tolerance = 0.4
 	env.volumetric_fog_enabled = q >= 2
 	env.volumetric_fog_density = 0.0045
 	env.volumetric_fog_anisotropy = 0.65
@@ -109,7 +117,7 @@ func update_sky():
 	sun.look_at_from_position(Vector3.ZERO, -dir, Vector3.UP if absf(dir.y) < 0.99 else Vector3.FORWARD)
 	var day := smoothstep(-0.08, 0.22, e)
 	var dusk := (1.0 - smoothstep(0.05, 0.38, absf(e))) * smoothstep(-0.18, 0.0, e)
-	var warm := Color(1.0, 0.58, 0.32).lerp(Color(1.0, 0.95, 0.86), smoothstep(0.02, 0.45, e))
+	var warm := Color(1.0, 0.6, 0.34).lerp(Color(1.0, 0.93, 0.82), smoothstep(0.0, 0.38, e))
 	sun.light_color = warm
 	sun.light_energy = clampf(smoothstep(-0.04, 0.15, e) * 1.35, 0.0, 1.35)
 	sun.visible = e > -0.06
@@ -121,11 +129,11 @@ func update_sky():
 	sky_mat.set_shader_parameter("day", day)
 	sky_mat.set_shader_parameter("dusk", dusk)
 	sky_mat.set_shader_parameter("moon_dir", md.normalized())
-	env.ambient_light_energy = lerpf(0.35, 1.0, day)
+	env.ambient_light_energy = lerpf(0.32, 0.9, day) - dusk * 0.18
 	env.ambient_light_sky_contribution = 1.0
-	env.fog_light_color = Color(0.62, 0.7, 0.82).lerp(Color(0.95, 0.62, 0.42), dusk * 0.7).lerp(Color(0.05, 0.07, 0.12), 1.0 - day)
+	env.fog_light_color = Color(0.68, 0.73, 0.80).lerp(Color(1.0, 0.66, 0.44), dusk * 0.75).lerp(Color(0.05, 0.07, 0.12), 1.0 - day)
 	env.fog_light_energy = lerpf(0.4, 1.0, day)
 	env.volumetric_fog_albedo = Color(0.9, 0.88, 0.85).lerp(Color(1.0, 0.75, 0.55), dusk)
-	env.tonemap_exposure = lerpf(1.7, 1.0, day)
+	env.tonemap_exposure = lerpf(1.7, 0.95, day) + dusk * 0.1
 	RenderingServer.global_shader_parameter_set("night", night_factor())
 	RenderingServer.global_shader_parameter_set("wind_strength", 1.0)

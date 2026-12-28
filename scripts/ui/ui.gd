@@ -172,6 +172,7 @@ func _ready():
 	add_child(toasts)
 	bigmap = Maps.BigMap.new(); bigmap.visible = false; add_child(bigmap)
 	bigmap.closed.connect(func(): close_map())
+	move_child(menu, get_child_count() - 1)       # le menu plein écran passe devant les notifications
 
 func _build_loading():
 	loading = ColorRect.new(); (loading as ColorRect).color = Color(0.04, 0.03, 0.07)
@@ -222,8 +223,11 @@ func show_title(has_save: bool):
 	cont_btn = _btn("Continuer l'aventure", func(): continue_game.emit(), 24)
 	cont_btn.disabled = not has_save
 	vb.add_child(cont_btn)
+	vb.add_child(_btn("Mon compte et mes amis", func(): menu.open("compte"), 22))
 	vb.add_child(_btn("Comment jouer", func(): _show_how(), 22))
 	vb.add_child(_btn("Réglages", func(): show_settings(), 22))
+	acc_line = _label("", 16, Color(0.9, 0.95, 1.0), 4); vb.add_child(acc_line)
+	update_acc_line()
 	vb.add_child(_btn("Quitter le jeu", func(): quit_requested.emit(), 22))
 	var foot := _label("Jeu de fan non officiel, inspiré de Fairy Tail de Hiro Mashima.  ·  v" + str(ProjectSettings.get_setting("application/config/version")), 14, Color(1, 1, 1, 0.6), 4)
 	foot.anchor_top = 1.0; foot.anchor_bottom = 1.0; foot.offset_left = 90; foot.offset_top = -42
@@ -483,66 +487,207 @@ func _creator_ok():
 	creator_done.emit({"name": nm, "element": celement, "look": look.duplicate()})
 
 ## ---------- jeu : HUD ----------
+## barre de cap en haut (comme la 1.5) : N, NE, E… et les degrés
+class CompassStrip extends Control:
+	var heading := 0.0
+	func _ready():
+		custom_minimum_size = Vector2(380, 28); mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw():
+		var w := size.x; var c := w * 0.5
+		var bg := StyleBoxFlat.new(); bg.bg_color = Color(0.03, 0.04, 0.1, 0.62); bg.set_corner_radius_all(14); bg.anti_aliasing = true
+		draw_style_box(bg, Rect2(Vector2.ZERO, size))
+		var f = T15.font("caps")
+		var names := {0: "N", 45: "NE", 90: "E", 135: "SE", 180: "S", 225: "SO", 270: "O", 315: "NO"}
+		var deg := rad_to_deg(heading)
+		for k in range(-90, 91, 15):
+			var a := wrapi(int(round(deg / 15.0)) * 15 + k, 0, 360)
+			var off := wrapf(float(a) - deg, -180.0, 180.0)
+			if absf(off) > 75.0: continue
+			var x := c + off / 75.0 * (c - 16.0)
+			var al := 1.0 - absf(off) / 80.0
+			if names.has(a):
+				var t: String = names[a]
+				var col := Color(1.0, 0.84, 0.45, al) if a == 0 else Color(0.95, 0.94, 0.9, al)
+				draw_string(f, Vector2(x - (6 if t.length() == 1 else 10), 20), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, col)
+			else:
+				draw_string(T15.font("body"), Vector2(x - 9, 19), str(a), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.8, 0.8, 0.85, al * 0.8))
+		draw_colored_polygon(PackedVector2Array([Vector2(c - 5, size.y), Vector2(c + 5, size.y), Vector2(c, size.y - 7)]), T15.GOLD)
+
+var compass_strip: CompassStrip
+var zone_lbl: Label
+var season_lbl: Label
+var weather_lbl: Label
+var hot_slots := []
+var party_box: VBoxContainer
+var chat: Control
+var invite_box: PanelContainer
+var lvl_lbl: Label
+var heading := 0.0
+
+func _pill(bg: Color, border := Color(1, 1, 1, 0.16)) -> PanelContainer:
+	var p := PanelContainer.new(); p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb = T15.box(bg, border, 999, 1, 12); sb.content_margin_top = 3; sb.content_margin_bottom = 3
+	p.add_theme_stylebox_override("panel", sb)
+	return p
+
+func _pillbar(col: Color, w: float) -> Array:
+	var b = T15.bar(col, w, 19, Color(0.02, 0.02, 0.06, 0.7))
+	var t = T15.label("", 12, "bold", Color.WHITE, 3)
+	t.set_anchors_preset(Control.PRESET_FULL_RECT); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	b.add_child(t)
+	return [b, t]
+
 func _build_hud():
+	get_tree().root.theme = T15.make_theme()
 	hud = Control.new(); hud.set_anchors_preset(Control.PRESET_FULL_RECT); hud.mouse_filter = Control.MOUSE_FILTER_IGNORE; hud.visible = false
 	add_child(hud)
-	# portrait : nom, niveau, PV, PM, XP, joyaux
-	var pf := PanelContainer.new(); var ps := _panel_style(0.6)
-	ps.content_margin_left = 14; ps.content_margin_right = 14; ps.content_margin_top = 10; ps.content_margin_bottom = 10
-	pf.add_theme_stylebox_override("panel", ps); pf.position = Vector2(20, 16); pf.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(pf)
-	var pv := VBoxContainer.new(); pv.add_theme_constant_override("separation", 4); pf.add_child(pv)
-	pname = _label("Mage", 21, GOLD, 6); pv.add_child(pname)
-	for row in [["PV", Color(0.86, 0.22, 0.22)], ["PM", Color(0.25, 0.52, 0.98)]]:
-		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 8); pv.add_child(h)
-		h.add_child(_label(row[0], 15, INK, 4))
-		var b := _bar(row[1], 210, 15); b.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h.add_child(b)
-		var tl := _label("", 14, INK, 4); tl.custom_minimum_size = Vector2(70, 0); h.add_child(tl)
-		if row[0] == "PV": hp_bar = b; hp_txt = tl
-		else: mp_bar = b; mp_txt = tl
-	var xh := HBoxContainer.new(); xh.add_theme_constant_override("separation", 8); pv.add_child(xh)
-	xh.add_child(_label("XP", 13, DIM, 4))
-	xp_bar = _bar(Color(0.95, 0.78, 0.3), 210, 7); xp_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER; xh.add_child(xp_bar)
-	jw_lbl = _label("", 15, Color(0.75, 0.92, 1.0), 4); pv.add_child(jw_lbl)
-	var nb := HBoxContainer.new(); nb.add_theme_constant_override("separation", 8); pv.add_child(nb)
-	needs_box = nb
-	nb.add_child(_label("Faim", 12, DIM, 3))
-	faim_bar = _bar(Color(0.9, 0.6, 0.25), 70, 6); faim_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER; nb.add_child(faim_bar)
-	nb.add_child(_label("Soif", 12, DIM, 3))
-	soif_bar = _bar(Color(0.35, 0.75, 0.95), 70, 6); soif_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER; nb.add_child(soif_bar)
-	# lieu et heure (en haut, au centre)
-	var top := VBoxContainer.new(); top.anchor_left = 0.5; top.anchor_right = 0.5; top.offset_left = -330; top.offset_right = 330
-	top.offset_top = 12; top.mouse_filter = Control.MOUSE_FILTER_IGNORE; top.add_theme_constant_override("separation", 0)
+	# en haut à gauche : PV, PM, niveau, joyaux, faim, soif
+	var tl := VBoxContainer.new(); tl.position = Vector2(14, 10); tl.add_theme_constant_override("separation", 6); tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(tl)
+	pname = T15.label("Mage", 15, "bold", T15.GOLD, 4); tl.add_child(pname)
+	var bars := HBoxContainer.new(); bars.add_theme_constant_override("separation", 6); tl.add_child(bars)
+	var hb := _pillbar(Color(0.86, 0.2, 0.22), 150); bars.add_child(hb[0]); hp_bar = hb[0]; hp_txt = hb[1]
+	var mb := _pillbar(Color(0.25, 0.5, 0.96), 150); bars.add_child(mb[0]); mp_bar = mb[0]; mp_txt = mb[1]
+	var lc := _pill(Color(0.03, 0.04, 0.1, 0.72)); tl.add_child(lc)
+	var lh := HBoxContainer.new(); lh.add_theme_constant_override("separation", 10); lc.add_child(lh)
+	lvl_lbl = T15.label("Niv. 1", 16, "bold"); lh.add_child(lvl_lbl)
+	xp_bar = T15.bar(T15.GOLD, 120, 6); xp_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER; lh.add_child(xp_bar)
+	jw_lbl = T15.label("💎 200", 16, "bold", Color(0.75, 0.92, 1.0)); lh.add_child(jw_lbl)
+	var nc := _pill(Color(0.03, 0.04, 0.1, 0.72)); tl.add_child(nc)
+	var nb := HBoxContainer.new(); nb.add_theme_constant_override("separation", 8); nc.add_child(nb)
+	needs_box = nc
+	nb.add_child(T15.label("🍖", 14))
+	faim_bar = T15.bar(Color(0.95, 0.62, 0.25), 92, 7); faim_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER; nb.add_child(faim_bar)
+	nb.add_child(T15.label("💧", 14))
+	soif_bar = T15.bar(Color(0.35, 0.72, 1.0), 92, 7); soif_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER; nb.add_child(soif_bar)
+	# barre de raccourcis 1 à 4
+	var hot := VBoxContainer.new(); hot.position = Vector2(14, 168); hot.add_theme_constant_override("separation", 8); hot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(hot)
+	for k in 4:
+		var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 8); row.mouse_filter = Control.MOUSE_FILTER_IGNORE; hot.add_child(row)
+		var sq := PanelContainer.new(); sq.custom_minimum_size = Vector2(52, 52); sq.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sq.add_theme_stylebox_override("panel", T15.box(Color(0.03, 0.04, 0.1, 0.78), Color(1, 1, 1, 0.22), 10, 1, 2))
+		row.add_child(sq)
+		var ic = T15.label("", 24); ic.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; ic.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; sq.add_child(ic)
+		var key = T15.label(str(k + 1), 11, "bold", T15.GOLD, 3); key.position = Vector2(4, 1); sq.add_child(key)
+		var cnt = T15.label("", 13, "bold", Color.WHITE, 3); cnt.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; cnt.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		sq.add_child(cnt)
+		var nm := _pill(Color(0.03, 0.04, 0.1, 0.6)); nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER; row.add_child(nm)
+		var nl = T15.label("", 13, "bold"); nm.add_child(nl)
+		hot_slots.append([ic, cnt, nl, nm, sq])
+	party_box = VBoxContainer.new(); party_box.position = Vector2(14, 420); party_box.add_theme_constant_override("separation", 6); party_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(party_box)
+	# en haut au centre : cap, lieu, cible suivie
+	var top := VBoxContainer.new(); top.anchor_left = 0.5; top.anchor_right = 0.5; top.offset_left = -260; top.offset_right = 260
+	top.offset_top = 8; top.mouse_filter = Control.MOUSE_FILTER_IGNORE; top.add_theme_constant_override("separation", 6); top.alignment = BoxContainer.ALIGNMENT_BEGIN
 	hud.add_child(top)
-	place = _label("Magnélia", 26, GOLD, 8); place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; top.add_child(place)
-	clock = _label("09:30", 16); clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; top.add_child(clock)
-	compass = _label("", 19, GOLD, 7); compass.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; top.add_child(compass)
-	# mini-carte et suivi (à droite)
-	var right := VBoxContainer.new(); right.anchor_left = 1.0; right.anchor_right = 1.0; right.offset_left = -400; right.offset_right = -20
-	right.offset_top = 16; right.add_theme_constant_override("separation", 8); right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	compass_strip = CompassStrip.new(); compass_strip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; top.add_child(compass_strip)
+	var pp := _pill(Color(0.03, 0.04, 0.1, 0.74), Color(1, 1, 1, 0.2)); pp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; top.add_child(pp)
+	var ph := HBoxContainer.new(); ph.add_theme_constant_override("separation", 10); pp.add_child(ph)
+	place = T15.label("Magnélia", 17, "bold"); ph.add_child(place)
+	var zp := PanelContainer.new(); zp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var zsb = T15.box(Color(0.2, 0.42, 0.85, 0.85), Color(0.6, 0.8, 1.0, 0.5), 999, 1, 8); zsb.content_margin_top = 1; zsb.content_margin_bottom = 1
+	zp.add_theme_stylebox_override("panel", zsb); ph.add_child(zp)
+	zone_lbl = T15.label("Zone sûre", 12, "bold", Color.WHITE); zp.add_child(zone_lbl)
+	compass = T15.label("", 16, "bold", T15.GOLD, 5); compass.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; top.add_child(compass)
+	# en haut à droite : heure, mini-carte, quête suivie
+	var right := VBoxContainer.new(); right.anchor_left = 1.0; right.anchor_right = 1.0; right.offset_left = -390; right.offset_right = -14
+	right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	right.offset_top = 8; right.add_theme_constant_override("separation", 6); right.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(right)
+	var ch := HBoxContainer.new(); ch.alignment = BoxContainer.ALIGNMENT_END; ch.add_theme_constant_override("separation", 8); ch.mouse_filter = Control.MOUSE_FILTER_IGNORE; right.add_child(ch)
+	weather_lbl = T15.label("☀ Ciel dégagé", 13, "body", T15.INK, 3); ch.add_child(weather_lbl)
+	clock = T15.label("09:30", 18, "bold", T15.INK, 4); ch.add_child(clock)
 	minimap = Maps.MiniMap.new(); minimap.size_flags_horizontal = Control.SIZE_SHRINK_END
 	right.add_child(minimap)
 	tracker = VBoxContainer.new(); tracker.add_theme_constant_override("separation", 4); tracker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	right.add_child(tracker)
-	fps = _label("", 15); fps.anchor_top = 1.0; fps.anchor_bottom = 1.0; fps.offset_left = 20; fps.offset_top = -34; fps.visible = false; hud.add_child(fps)
-	prompt = _label("", 22, INK, 8); prompt.anchor_left = 0.5; prompt.anchor_right = 0.5; prompt.anchor_top = 1.0; prompt.anchor_bottom = 1.0
-	prompt.offset_left = -400; prompt.offset_right = 400; prompt.offset_top = -190; prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# en bas à gauche : saison et bouton du menu
+	var bl := HBoxContainer.new(); bl.anchor_top = 1.0; bl.anchor_bottom = 1.0; bl.offset_left = 14; bl.offset_top = -58; bl.offset_bottom = -12
+	bl.add_theme_constant_override("separation", 8); hud.add_child(bl)
+	var mbtn = T15.dark_btn("☰", func(): resume_menu_req.emit(), 20, "bold"); mbtn.custom_minimum_size = Vector2(46, 46); bl.add_child(mbtn)
+	var sp := _pill(Color(0.03, 0.04, 0.1, 0.7)); sp.size_flags_vertical = Control.SIZE_SHRINK_CENTER; bl.add_child(sp)
+	season_lbl = T15.label("🌸 Printemps · jour 1/7", 13, "bold"); sp.add_child(season_lbl)
+	fps = _label("", 15); fps.anchor_top = 1.0; fps.anchor_bottom = 1.0; fps.offset_left = 250; fps.offset_top = -40; fps.visible = false; hud.add_child(fps)
+	prompt = T15.label("", 18, "bold", T15.INK, 5); prompt.anchor_left = 0.5; prompt.anchor_right = 0.5; prompt.anchor_top = 1.0; prompt.anchor_bottom = 1.0
+	prompt.offset_left = -400; prompt.offset_right = 400; prompt.offset_top = -150; prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud.add_child(prompt)
-	hint = _label("ZQSD : se déplacer · Souris : caméra · Maj : sprint · E : parler · X : cheval · M : carte · I : inventaire · J : quêtes · Échap : menu", 16)
+	hint = T15.label("ZQSD : se déplacer · Souris : caméra · Maj : sprint · E : parler · 1-4 : objets · X : cheval · M : carte · I : inventaire · O : amis · T : discuter · Échap : menu", 15, "body", T15.INK, 4)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.anchor_left = 0.1; hint.anchor_right = 0.9; hint.anchor_top = 1.0; hint.anchor_bottom = 1.0; hint.offset_top = -64; hint.offset_bottom = -16
+	hint.anchor_left = 0.15; hint.anchor_right = 0.85; hint.anchor_top = 1.0; hint.anchor_bottom = 1.0; hint.offset_top = -64; hint.offset_bottom = -16
 	hud.add_child(hint)
-	menu = _center_panel(460); menu.visible = false; add_child(menu)
-	var mv := VBoxContainer.new(); mv.add_theme_constant_override("separation", 12); menu.add_child(mv)
-	var mt := _label("Menu", 34, GOLD); mt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; mv.add_child(mt)
-	mv.add_child(_btn("Reprendre", func(): resume.emit(), 22, true))
-	mv.add_child(_btn("Inventaire (I)", func(): resume.emit(); show_inventory(), 20))
-	mv.add_child(_btn("Carte du monde (M)", func(): resume.emit(); open_map_req = true, 20))
-	mv.add_child(_btn("Journal de quêtes (J)", func(): open_journal_req = true; resume.emit(), 20))
-	mv.add_child(_btn("Réglages", func(): show_settings(), 20))
-	mv.add_child(_btn("Comment jouer", func(): _show_how(), 20))
-	mv.add_child(_btn("Sauvegarder et quitter", func(): quit_requested.emit(), 20))
+	menu = GameMenu.new(); add_child(menu)
+	menu.resume.connect(func(): resume.emit())
+	menu.quit.connect(func(): quit_requested.emit())
+	menu.open_map.connect(func(): open_map_req = true; resume.emit())
+	menu.settings.connect(func(): show_settings())
+	menu.use_item.connect(func(id): use_item.emit(id))
+	menu.mount_request.connect(func(k): mount_request.emit(k); resume.emit())
+	menu.save_export.connect(func(): _export_save())
+	menu.save_import.connect(func(t): save_import.emit(t))
+	menu.save_delete.connect(func(): save_delete.emit())
+
+signal resume_menu_req
+
+var acc_line: Label
+func update_acc_line() -> void:
+	if acc_line == null or not is_instance_valid(acc_line): return
+	var c: Compte = menu.C
+	if c and c.logged(): acc_line.text = ("🔴 Hors ligne · " if c.offline else "🟢 Connecté : ") + c.tag_text()
+	else: acc_line.text = "Pas connecté : ta partie reste sur ce PC (compte facultatif)."
+
+var invite_cb: Callable
+func show_invite(nm: String, cb: Callable) -> void:
+	if invite_box: invite_box.queue_free()
+	invite_cb = cb
+	invite_box = PanelContainer.new()
+	invite_box.anchor_left = 0.5; invite_box.anchor_right = 0.5; invite_box.offset_left = -250; invite_box.offset_right = 250; invite_box.offset_top = 124
+	invite_box.add_theme_stylebox_override("panel", T15.box(Color(0.16, 0.06, 0.19, 0.95), Color(T15.GOLD, 0.8), 14, 1, 14))
+	add_child(invite_box)
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); invite_box.add_child(h)
+	h.add_child(T15.avatar(nm, nm, 40))
+	var v := VBoxContainer.new(); v.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(v)
+	v.add_child(T15.label(nm, 17, "bold", T15.GOLD))
+	v.add_child(T15.label("t'invite dans son groupe", 14, "body", T15.INK))
+	h.add_child(T15.gold_btn("Rejoindre (Y)", func(): answer_invite(true), 13))
+	h.add_child(T15.dark_btn("Refuser (N)", func(): answer_invite(false), 13))
+	var box := invite_box
+	get_tree().create_timer(30.0).timeout.connect(func(): _invite_timeout(box))
+
+func _invite_timeout(box: Control) -> void:
+	if invite_box == box and invite_box != null:
+		invite_box.queue_free(); invite_box = null
+
+func answer_invite(yes: bool) -> void:
+	if invite_box == null: return
+	invite_box.queue_free(); invite_box = null
+	if invite_cb.is_valid(): invite_cb.call(yes)
+
+func set_hotbar(p: Partie) -> void:
+	for k in 4:
+		var id: String = p.hotbar[k] if p.hotbar.size() > k else ""
+		var s: Array = hot_slots[k]
+		var n := p.count(id) if id != "" else 0
+		(s[0] as Label).text = T15.icon(id) if id != "" else ""
+		(s[1] as Label).text = str(n) if id != "" else ""
+		(s[2] as Label).text = String(Partie.ITEMS.get(id, {"n": ""}).n) if id != "" else ""
+		(s[3] as Control).visible = id != ""
+		(s[4] as Control).modulate.a = 1.0 if n > 0 else 0.45
+
+func set_party(S: Social) -> void:
+	for c in party_box.get_children(): c.queue_free()
+	if S == null or not S.in_party(): return
+	party_box.add_child(T15.caps("👥 Groupe", 12, T15.GOLD))
+	for id in S.party.members:
+		if id == S.me(): continue
+		var g: Dictionary = S.ghosts.get(id, {})
+		var p: Dictionary = S.prof.get(id, {})
+		var c := _pill(Color(0.03, 0.04, 0.1, 0.72)); c.custom_minimum_size = Vector2(200, 0); party_box.add_child(c)
+		var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 2); c.add_child(v)
+		v.add_child(T15.label(("👑 " if S.party.leader == id else "") + str(p.get("pseudo", "?")) + "  niv. %d" % int(g.get("lv", p.get("lvl", 1))), 13, "bold"))
+		for r in [[g.get("hp", [0, 1]), T15.RED], [g.get("mp", [0, 1]), T15.BLUE]]:
+			var a: Array = r[0] if r[0] is Array and (r[0] as Array).size() >= 2 else [0, 1]
+			var b = T15.bar(r[1], 170, 5); b.max_value = maxf(1.0, float(a[1])); b.value = float(a[0]); v.add_child(b)
 
 var open_map_req := false
 
@@ -565,14 +710,16 @@ func apply_cfg_ui():
 
 func set_stats(p: Partie):
 	P = p
-	pname.text = "%s  ·  Niv. %d  ·  mage %s" % [p.name, p.lvl, _el_adj(p.element)]
+	pname.text = "%s  ·  mage %s" % [p.name, _el_adj(p.element)]
+	lvl_lbl.text = "Niv. %d" % p.lvl
 	hp_bar.max_value = p.max_hp(); hp_bar.value = p.hp
 	mp_bar.max_value = p.max_mp(); mp_bar.value = p.mp
-	hp_txt.text = "%d/%d" % [p.hp, p.max_hp()]
-	mp_txt.text = "%d/%d" % [p.mp, p.max_mp()]
+	hp_txt.text = "PV %d / %d" % [p.hp, p.max_hp()]
+	mp_txt.text = "PM %d / %d" % [p.mp, p.max_mp()]
 	xp_bar.max_value = p.need_xp(); xp_bar.value = p.xp
-	jw_lbl.text = "◆ %s joyaux" % _num(p.jw)
+	jw_lbl.text = "💎 %s" % _num(p.jw)
 	faim_bar.value = p.faim; soif_bar.value = p.soif
+	set_hotbar(p)
 
 func _el_adj(e: String) -> String:
 	return {"feu": "de feu", "glace": "de glace", "foudre": "de foudre", "celeste": "céleste", "tenebres": "des ténèbres"}.get(e, "")
@@ -758,13 +905,13 @@ func show_stable():
 ## ---------- dialogue ----------
 func _build_dialogue():
 	dlg = PanelContainer.new(); (dlg as PanelContainer).add_theme_stylebox_override("panel", _panel_style(0.9))
-	dlg.anchor_left = 0.5; dlg.anchor_right = 0.5; dlg.anchor_top = 1.0; dlg.anchor_bottom = 1.0
-	dlg.offset_left = -520; dlg.offset_right = 520; dlg.offset_top = -200; dlg.offset_bottom = -26
+	dlg.anchor_left = 0.12; dlg.anchor_right = 0.88; dlg.anchor_top = 1.0; dlg.anchor_bottom = 1.0
+	dlg.offset_left = 0; dlg.offset_right = 0; dlg.offset_top = -200; dlg.offset_bottom = -26
 	dlg.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	dlg.visible = false; add_child(dlg)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 8); dlg.add_child(v)
 	dlg_name = _label("", 24, GOLD, 6); v.add_child(dlg_name)
-	dlg_text = RichTextLabel.new(); dlg_text.bbcode_enabled = false; dlg_text.fit_content = true; dlg_text.custom_minimum_size = Vector2(960, 52)
+	dlg_text = RichTextLabel.new(); dlg_text.bbcode_enabled = false; dlg_text.fit_content = true; dlg_text.custom_minimum_size = Vector2(300, 52)
 	dlg_text.add_theme_font_size_override("normal_font_size", 21); dlg_text.add_theme_color_override("default_color", INK)
 	dlg_text.scroll_active = false
 	v.add_child(dlg_text)
@@ -823,7 +970,8 @@ func toggle_journal(qs: Quests):
 	v.add_child(_btn("Fermer (J)", func(): journal.queue_free(); journal = null; panel_closed.emit(), 18))
 
 func toggle_menu(open: bool):
-	menu.visible = open
+	if open: menu.open()
+	else: menu.visible = false
 	if not open:
 		if settings_panel: settings_panel.queue_free(); settings_panel = null
 		if how_panel: how_panel.queue_free(); how_panel = null
@@ -837,12 +985,18 @@ func toggle_fullscreen():
 
 ## un panneau qui a besoin de la souris est-il ouvert ?
 func blocking() -> bool:
-	return menu.visible or panel != null or journal != null or settings_panel != null or how_panel != null or bigmap.visible or dlg.visible
+	return menu.visible or (chat != null and chat.has_method("is_open") and chat.is_open()) or panel != null or journal != null or settings_panel != null or how_panel != null or bigmap.visible or dlg.visible
 
 func _process(delta: float) -> void:
 	if sky and hud.visible:
 		var h := int(sky.hour); var mi := int((sky.hour - h) * 60.0)
-		clock.text = "%02d:%02d  ·  %s" % [h, mi, "Jour" if sky.night_factor() < 0.5 else "Nuit"]
+		clock.text = "%02d:%02d" % [h, mi]
+		weather_lbl.text = "☀ Ciel dégagé" if sky.night_factor() < 0.5 else "🌙 Nuit claire"
+		if P:
+			var d := int(P.playtime / 1440.0) % 28
+			season_lbl.text = "%s %s · jour %d/7" % [["🌸", "☀️", "🍂", "❄️"][d / 7], GameMenu.SEASONS[d / 7], d % 7 + 1]
+		compass_strip.heading = heading
+		compass_strip.queue_redraw()
 	if fps.visible: fps.text = "%d i/s" % Engine.get_frames_per_second()
 	if hud.visible and hint_t > 0.0:
 		hint_t -= delta

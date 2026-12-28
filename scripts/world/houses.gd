@@ -360,7 +360,7 @@ func _tower(k: Kit, X: float, Z: float, wh: float, fl: int, lod: int, r: RandomN
 	k.cyl("stone", Vector3(cx, -1.4, cz), Vector3(cx, Y0, cz), 1.85, 1.85, seg, sl(STONE), true)
 	k.cyl("plaster", Vector3(cx, Y0, cz), Vector3(cx, th, cz), 1.7, 1.7, seg, sl(WALL), false)
 	k.cyl("wood", Vector3(cx, th, cz), Vector3(cx, th + 0.25, cz), 1.95, 1.95, seg, sl(WOOD), true)
-	k.cyl("roof", Vector3(cx, th + 0.2, cz), Vector3(cx, th + 4.0, cz), 2.15, 0.02, seg, sl(ROOF), false)
+	k.cyl("roof", Vector3(cx, th + 0.2, cz), Vector3(cx, th + 4.0, cz), 2.15, 0.02, seg, sl(ROOF), false, true)
 	k.cyl("metal", Vector3(cx, th + 3.9, cz), Vector3(cx, th + 4.6, cz), 0.04, 0.02, 4, Color(0.95, 0.78, 0.3), false)
 	for f in fl:
 		for a in [PI / 4.0, PI * 0.75, -PI / 4.0]:

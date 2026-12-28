@@ -29,7 +29,50 @@ static func load_all() -> void:
 	d = JSON.parse_string(FileAccess.get_file_as_string("res://assets/world/monde.json"))
 	towns = d.towns
 	for t in towns: town_by_id[t.id] = t
+	if FileAccess.file_exists("res://assets/world/ponts.json"):
+		ponts = JSON.parse_string(FileAccess.get_file_as_string("res://assets/world/ponts.json"))
+		for p in ponts: _pont_prep(p)
 	loaded = true
+
+## ---------- petits ponts (rues et chemins au-dessus de l'eau) ----------
+static var ponts := []
+
+static func _pont_prep(p: Dictionary) -> void:
+	var a := Vector2(p.a[0], p.a[1]); var b := Vector2(p.b[0], p.b[1])
+	p.A = a; p.B = b; p.L = a.distance_to(b); p.U = (b - a) / maxf(p.L, 0.01)
+	var y0: float = p.y0; var y1: float = p.y1; var eau: float = p.eau
+	if p.type == "pierre":
+		var rise := clampf(p.L * 0.1, 0.55, 1.6)
+		rise = maxf(rise, eau + 0.75 - ((y0 + y1) * 0.5 + 0.08))
+		p.rise = rise
+	else:
+		p.flat = maxf(maxf(y0, y1) + 0.1, eau + 0.9)
+		p.ramp = minf(0.3, 3.5 / maxf(p.L, 1.0))
+	var lo := a.min(b) - Vector2.ONE * (float(p.w) + 1.0); var hi := a.max(b) + Vector2.ONE * (float(p.w) + 1.0)
+	p.box = Rect2(lo, hi - lo)
+
+## hauteur du tablier au point t (0 -> 1) du pont
+static func pont_deck(p: Dictionary, t: float) -> float:
+	var y0: float = p.y0; var y1: float = p.y1
+	if p.type == "pierre":
+		return lerpf(y0, y1, t) + 0.08 + float(p.rise) * sin(PI * clampf(t, 0.0, 1.0))
+	var r: float = p.ramp
+	var f: float = p.flat
+	if t < r: return lerpf(y0 + 0.08, f, smoothstep(0.0, r, t))
+	if t > 1.0 - r: return lerpf(y1 + 0.08, f, smoothstep(0.0, r, 1.0 - t))
+	return f
+
+## tablier d'un pont sous (x, z), ou -INF
+static func pont_h(x: float, z: float) -> float:
+	var q := Vector2(x, z)
+	for p in ponts:
+		if not (p.box as Rect2).has_point(q): continue
+		var rel: Vector2 = q - (p.A as Vector2)
+		var t: float = rel.dot(p.U) / float(p.L)
+		if t < 0.0 or t > 1.0: continue
+		var lat := absf(rel.dot(Vector2(-p.U.y, p.U.x)))
+		if lat <= float(p.w) * 0.5 + 0.1: return pont_deck(p, t)
+	return -INF
 
 ## ---------- relief ----------
 static func hs(i: int, j: int) -> float:
@@ -56,6 +99,8 @@ static func h(x: float, z: float) -> float:
 			var t := clampf(((x - w[0]) * dx + (z - w[1]) * dz) / maxf(L, 0.001), 0.0, 1.0)
 			if Vector2(x - w[0] - dx * t, z - w[1] - dz * t).length() < float(w[4]):
 				g = maxf(g, float(w[5]))
+	if not ponts.is_empty():
+		g = maxf(g, pont_h(x, z))
 	return g
 
 static func normal(x: float, z: float) -> Vector3:

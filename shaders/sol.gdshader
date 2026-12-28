@@ -22,7 +22,8 @@ uniform vec2 h_cells = vec2(4100.0, 4450.0);
 uniform float h_step = 4.0;
 uniform float split_k = 2.0;
 uniform float grid_n = 32.0;
-uniform float saturation = 0.86;
+uniform float saturation = 0.95;
+uniform vec3 lush = vec3(0.60, 0.58, 0.37);
 uniform float sea = -0.55;
 const vec3 LUM = vec3(0.2126, 0.7152, 0.0722);
 const vec3 A_GRASS = vec3(0.075, 0.131, 0.023);
@@ -119,6 +120,12 @@ void fragment() {
 	dd = mix(dd, dco, w_pave);
 	dd = mix(vec3(1.0), dd, near * 0.85 + 0.15);
 	vec3 col = base * dd;
+	// prairies : verts plus profonds et plus vivants, reflets jaunes au soleil
+	float wg = (1.0 - w_road) * (1.0 - w_sand) * (1.0 - w_rock) * (1.0 - w_snow) * (1.0 - w_pave);
+	float isg = smoothstep(0.015, 0.09, base.g - max(base.r, base.b));
+	vec3 lc = col * lush;
+	lc = mix(vec3(dot(lc, LUM)), lc, 0.88);
+	col = mix(col, lc, wg * isg);
 	// roche : on garde la teinte de la roche sur les fortes pentes
 	col = mix(col, tr * (lb / dot(A_ROCK, LUM)) * 0.9, w_rock * 0.35 * (1.0 - w_snow));
 	// normales de détail

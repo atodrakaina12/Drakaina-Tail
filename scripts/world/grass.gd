@@ -117,7 +117,7 @@ func _build_patch(k: Vector2i) -> Array:
 			var hh := WD.h0(px, pz)
 			if hh < WD.SEA + 0.9: continue
 			var rd := WD.road_dist(px, pz)
-			if rd < 1.5 + r.randf() * 1.5: continue
+			if rd < 2.5 + r.randf() * 1.2: continue
 			var n := WD.normal(px, pz)
 			if n.y < 0.8: continue
 			var sc := r.randf_range(0.7, 1.25) * clampf((rd - 1.0) / 3.0, 0.4, 1.0)

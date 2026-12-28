@@ -13,6 +13,8 @@ uniform sampler2D col_map : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec2 h_origin = vec2(-12400.0, -8800.0);
 uniform vec2 h_cells = vec2(4100.0, 4450.0);
 uniform vec3 ref_col = vec3(0.122, 0.434, 0.084);
+uniform vec3 lush = vec3(0.70, 0.68, 0.44);
+uniform vec3 tip_lush = vec3(0.66, 0.9, 0.55);
 varying float vh;
 varying vec3 vcol;
 varying vec3 base_tint;
@@ -36,12 +38,12 @@ void vertex() {
 	vec3 off = (wind + push) * h * h;
 	off.y = -length(off) * 0.35;
 	VERTEX += inverse(mat3(MODEL_MATRIX)) * off * shrink;
-	vcol = mix(tip_col, dry_col, smoothstep(0.45, 0.8, m) * 0.6) * COLOR.rgb;
+	vcol = mix(tip_col, dry_col, smoothstep(0.55, 0.85, m) * 0.3) * COLOR.rgb;
 	// teinte du sol de la 1.5.0 à cet endroit (prés, sous-bois, terres du nord…)
 	vec3 gc = textureLod(col_map, ((root.xz - h_origin) / 4.0 + 0.5) / h_cells, 0.0).rgb;
 	vec3 k = clamp(gc / ref_col, vec3(0.35), vec3(2.2));
-	vcol *= mix(vec3(1.0), k, 0.75);
-	base_tint = mix(vec3(1.0), k, 0.6);
+	vcol *= mix(vec3(1.0), k, 0.75) * tip_lush;
+	base_tint = mix(vec3(1.0), k, 0.6) * lush;
 }
 
 void fragment() {

@@ -26,7 +26,10 @@ func setup(quality: int) -> void:
 	mats["roof"] = _mat("roof", Vector3(0.482, 0.45, 0.42), 1.0 / 2.4, 0.82, 1.15)
 	mats["glow"] = _mat("plaster", Vector3(0.83, 0.803, 0.757), 0.5, 0.3, 1.0, 1, 0.0)
 	mats["leaf"] = _mat("grass", Vector3(0.075, 0.131, 0.023), 0.6, 0.9, 1.0, 2, 0.6)
-	mats["water"] = _mat("sand", Vector3(0.493, 0.405, 0.24), 0.3, 0.05, 1.0, 3, 0.0)
+	var eau := ShaderMaterial.new(); eau.shader = load("res://shaders/eau.gdshader")
+	eau.set_shader_parameter("nrm_tex", load("res://assets/tex/water_nrm.png"))
+	eau.set_shader_parameter("macro_tex", load("res://assets/tex/clouds.png"))
+	mats["water"] = eau
 	var mul = [0.6, 0.8, 1.0, 1.3][clampi(quality, 0, 3)]
 	var ps: PackedScene = load("res://assets/world/geo.scn")
 	root = ps.instantiate()

@@ -63,7 +63,7 @@ func box(mat: String, c: Vector3, he: Vector3, basis := Basis.IDENTITY, col := C
 		quad(mat, p.call(-1, -1, -1), p.call(1, -1, -1), p.call(1, -1, 1), p.call(-1, -1, 1), col, uvo, Vector2(W, D))
 
 ## cylindre (ou cône si r2 != r1) vertical ou le long de `axis`
-func cyl(mat: String, a: Vector3, b: Vector3, r1: float, r2: float, seg := 8, col := Color.WHITE, cap := true):
+func cyl(mat: String, a: Vector3, b: Vector3, r1: float, r2: float, seg := 8, col := Color.WHITE, cap := true, under := false):
 	var t := s(mat)
 	var ax := (b - a)
 	var L := ax.length()
@@ -78,10 +78,13 @@ func cyl(mat: String, a: Vector3, b: Vector3, r1: float, r2: float, seg := 8, co
 		var p00 := a + d0 * r1; var p01 := a + d1 * r1; var p10 := b + d0 * r2; var p11 := b + d1 * r2
 		var u0 := circ * i / seg * k; var u1 := circ * (i + 1) / seg * k
 		var tg := Plane((d1 - d0).normalized(), 1.0)
-		for q in [[p00, d0, Vector2(u0, 0)], [p11, d1, Vector2(u1, -L * k)], [p01, d1, Vector2(u1, 0)], [p00, d0, Vector2(u0, 0)], [p10, d0, Vector2(u0, -L * k)], [p11, d1, Vector2(u1, -L * k)]]:
+		# faces tournées vers l'extérieur (Godot : sens horaire vu de devant)
+		for q in [[p00, d0, Vector2(u0, 0)], [p01, d1, Vector2(u1, 0)], [p11, d1, Vector2(u1, -L * k)], [p00, d0, Vector2(u0, 0)], [p11, d1, Vector2(u1, -L * k)], [p10, d0, Vector2(u0, -L * k)]]:
 			t.set_color(col); t.set_normal(q[1]); t.set_uv(q[2]); t.set_tangent(tg); t.add_vertex(q[0])
 		if cap and r2 > 0.001:
-			tri(mat, b, p10, p11, col)
+			tri(mat, b, p11, p10, col)
+		if under and r1 > 0.001:
+			tri(mat, a, p00, p01, col.darkened(0.35))
 
 func commit_to(parent: Node3D, mats: Dictionary, name := "lot", shadows := true) -> MeshInstance3D:
 	var mesh := ArrayMesh.new()
