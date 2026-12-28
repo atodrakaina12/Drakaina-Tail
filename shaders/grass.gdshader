@@ -9,8 +9,13 @@ uniform vec3 tip_col : source_color = vec3(0.52, 0.62, 0.24);
 uniform vec3 dry_col : source_color = vec3(0.66, 0.62, 0.32);
 uniform float fade_start = 30.0;
 uniform float fade_end = 52.0;
+uniform sampler2D col_map : source_color, filter_linear_mipmap, repeat_disable;
+uniform vec2 h_origin = vec2(-12400.0, -8800.0);
+uniform vec2 h_cells = vec2(4100.0, 4450.0);
+uniform vec3 ref_col = vec3(0.122, 0.434, 0.084);
 varying float vh;
 varying vec3 vcol;
+varying vec3 base_tint;
 
 void vertex() {
 	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -32,10 +37,15 @@ void vertex() {
 	off.y = -length(off) * 0.35;
 	VERTEX += inverse(mat3(MODEL_MATRIX)) * off * shrink;
 	vcol = mix(tip_col, dry_col, smoothstep(0.45, 0.8, m) * 0.6) * COLOR.rgb;
+	// teinte du sol de la 1.5.0 à cet endroit (prés, sous-bois, terres du nord…)
+	vec3 gc = textureLod(col_map, ((root.xz - h_origin) / 4.0 + 0.5) / h_cells, 0.0).rgb;
+	vec3 k = clamp(gc / ref_col, vec3(0.35), vec3(2.2));
+	vcol *= mix(vec3(1.0), k, 0.75);
+	base_tint = mix(vec3(1.0), k, 0.6);
 }
 
 void fragment() {
-	vec3 c = mix(base_col, vcol, smoothstep(0.0, 0.9, vh));
+	vec3 c = mix(base_col * base_tint, vcol, smoothstep(0.0, 0.9, vh));
 	ALBEDO = c;
 	BACKLIGHT = c * 0.45;
 	ROUGHNESS = 0.85;

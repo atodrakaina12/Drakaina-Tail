@@ -1,31 +1,40 @@
 class_name GrassField extends Node3D
-## Herbe dense autour du joueur : des carrés de 10 m créés et retirés au fil des déplacements.
+## Herbe dense autour du joueur, seulement sur les prés (pas sur les rues, le sable, la roche ou la neige),
+## teintée par la couleur du sol de la 1.5.0 ; carrés de 10 m créés et retirés au fil des déplacements.
 
 const PATCH := 10.0
 var radius := 46.0
 var density := 1.9        # touffes par m²
-var g: Gen
 var mat: ShaderMaterial
 var fmat: ShaderMaterial
 var clump: ArrayMesh
 var flower: ArrayMesh
-var patches := {}         # Vector2i -> [MultiMeshInstance3D, MultiMeshInstance3D]
+var patches := {}         # Vector2i -> [MultiMeshInstance3D, …]
 var last := Vector2i(999999, 999999)
+var quality := 2
 
-func setup(gen: Gen, quality: int):
-	g = gen
-	density = [0.7, 1.2, 1.9, 2.6][quality]
-	radius = [28.0, 36.0, 46.0, 60.0][quality]
+func setup(q: int):
+	quality = q
+	density = [0.6, 1.1, 1.8, 2.5][q]
+	radius = [26.0, 34.0, 44.0, 58.0][q]
 	mat = ShaderMaterial.new(); mat.shader = load("res://shaders/grass.gdshader")
 	mat.set_shader_parameter("macro_tex", load("res://assets/tex/clouds.png"))
+	mat.set_shader_parameter("col_map", load("res://assets/world/sol_couleur.png"))
 	mat.set_shader_parameter("fade_start", radius * 0.6)
 	mat.set_shader_parameter("fade_end", radius - 2.0)
 	fmat = mat.duplicate()
 	fmat.set_shader_parameter("base_col", Color(0.2, 0.3, 0.1))
 	fmat.set_shader_parameter("tip_col", Color(1, 1, 1))
 	fmat.set_shader_parameter("dry_col", Color(1, 1, 1))
+	fmat.set_shader_parameter("ref_col", Vector3(1, 1, 1))
 	clump = _make_clump(false)
 	flower = _make_clump(true)
+
+func set_quality(q: int):
+	for k in patches.keys():
+		for n in patches[k]: (n as Node).queue_free()
+	patches.clear(); last = Vector2i(999999, 999999)
+	setup(q)
 
 func _make_clump(flowers: bool) -> ArrayMesh:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -37,7 +46,7 @@ func _make_clump(flowers: bool) -> ArrayMesh:
 		var dir := r.randf() * TAU
 		var side := Vector3(cos(dir), 0, sin(dir))
 		var lean := Vector3(-sin(dir), 0, cos(dir)) * r.randf_range(0.05, 0.25)
-		var hgt := r.randf_range(0.28, 0.62)
+		var hgt := r.randf_range(0.26, 0.56)
 		var wid := r.randf_range(0.035, 0.06)
 		var tint := (Color(0.42, 0.62, 0.24) if flowers else Color(1, 1, 1)) * r.randf_range(0.8, 1.15)
 		var segs := 3
@@ -78,37 +87,46 @@ func update_center(p: Vector3):
 		if not need.has(k):
 			for n in patches[k]: (n as Node).queue_free()
 			patches.erase(k)
+	var built := 0
 	for k in need:
-		if not patches.has(k): patches[k] = _build_patch(k)
+		if not patches.has(k):
+			patches[k] = _build_patch(k)
+			built += 1
+			if built > 24: last = Vector2i(999999, 999999); break
 
 func _build_patch(k: Vector2i) -> Array:
+	var x0 := k.x * PATCH; var z0 := k.y * PATCH
+	var out := []
+	# carré entièrement hors des prés : rien à faire
+	var any := false
+	for c in [Vector2(x0 + 2, z0 + 2), Vector2(x0 + 8, z0 + 2), Vector2(x0 + 2, z0 + 8), Vector2(x0 + 8, z0 + 8), Vector2(x0 + 5, z0 + 5)]:
+		var s := WD.sol_at(c.x, c.y)
+		if s == WD.Sol.HERBE or s == WD.Sol.EDOLAS: any = true; break
+	if not any: return out
 	var r := RandomNumberGenerator.new(); r.seed = hash(k)
 	var ts := []; var fs := []
 	var step := 1.0 / sqrt(density)
-	var x0 := k.x * PATCH; var z0 := k.y * PATCH
 	var x := x0
 	while x < x0 + PATCH:
 		var z := z0
 		while z < z0 + PATCH:
 			var px := x + r.randf() * step; var pz := z + r.randf() * step
 			z += step
-			var m := g.mask_at(px, pz)
-			var bare := maxf(m.r, maxf(m.g * 1.2, m.b * 1.2))
-			if bare > 0.35 + r.randf() * 0.2: continue
-			var hh := g.h(px, pz)
-			if hh < 0.45: continue
-			var n := g.normal(px, pz)
+			var s := WD.sol_at(px, pz)
+			if s != WD.Sol.HERBE and s != WD.Sol.EDOLAS: continue
+			var hh := WD.h0(px, pz)
+			if hh < WD.SEA + 0.9: continue
+			var rd := WD.road_dist(px, pz)
+			if rd < 1.5 + r.randf() * 1.5: continue
+			var n := WD.normal(px, pz)
 			if n.y < 0.8: continue
-			var s := r.randf_range(0.7, 1.25) * (1.0 - bare)
-			if g.town_f(px, pz) > 0.5: s *= 0.75
-			var b := Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3(s, s * r.randf_range(0.8, 1.3), s))
-			# légère inclinaison selon la pente
+			var sc := r.randf_range(0.7, 1.25) * clampf((rd - 1.0) / 3.0, 0.4, 1.0)
+			var b := Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3(sc, sc * r.randf_range(0.8, 1.3), sc))
 			b = Basis(Quaternion(Vector3.UP, n)) * b
 			var t := Transform3D(b, Vector3(px, hh - 0.03, pz))
-			if r.randf() < 0.05 + m.a * 0.25: fs.append(t)
+			if r.randf() < 0.06: fs.append(t)
 			else: ts.append(t)
 		x += step
-	var out := []
 	for pair in [[ts, clump, mat], [fs, flower, fmat]]:
 		var list: Array = pair[0]
 		if list.is_empty(): continue

@@ -1,0 +1,1 @@
+(()=>{const o={};for(const k in VEGT){if(/^H[A-E]\d$/.test(k))continue;const out=[];for(const a of VEGT[k].values())for(let i=0;i<a.length;i+=5){if(a[i]>INX)continue;out.push(Math.round(a[i]*10)/10,Math.round(a[i+1]*10)/10,Math.round(a[i+2]*10)/10,Math.round(a[i+3]*100)/100,Math.round(a[i+4]*100)/100)}o[k]=out}return JSON.stringify(o)})()

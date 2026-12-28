@@ -1,0 +1,1 @@
+(()=>{const R=v=>Math.round(v*100)/100;const bx=BX.filter(b=>b[0]<INX).map(b=>b.map(R));const S=new Set();for(const L of CGR.values())for(const o of L)S.add(o);const cs=[...S].filter(o=>o.x<INX).map(o=>[R(o.x),R(o.z),R(o.r)]);return JSON.stringify({boxes:bx,circles:cs})})()

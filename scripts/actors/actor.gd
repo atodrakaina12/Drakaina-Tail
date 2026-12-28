@@ -96,7 +96,8 @@ func drive(delta: float, spd: float, turn: float, accel: float, in_air: bool):
 	var pos := clampf(spd, 0.0, run_speed)
 	tree.set("parameters/loco/blend_position", pos)
 	var sc := 1.0
-	if spd > run_speed: sc = spd / run_speed
+	# au-delà de la course naturelle : on allonge la foulée plutôt que d'accélérer les jambes
+	if spd > run_speed: sc = pow(spd / run_speed, 0.5)
 	elif spd > walk_speed * 0.5 and spd < walk_speed: sc = lerpf(0.85, 1.0, (spd - walk_speed * 0.5) / (walk_speed * 0.5))
 	air = move_toward(air, 1.0 if in_air else 0.0, delta * 6.0)
 	if air > 0.0: sc = lerpf(sc, 0.25, air)

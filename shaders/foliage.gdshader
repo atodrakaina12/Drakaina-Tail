@@ -6,6 +6,7 @@ uniform sampler2D leaf_tex : source_color, filter_linear_mipmap_anisotropic;
 uniform float alpha_cut = 0.45;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float translucency = 0.55;
+uniform float snow = 0.0;
 varying float vleaf;
 
 void vertex() {
@@ -29,6 +30,8 @@ void fragment() {
 	vec4 tx = texture(leaf_tex, UV);
 	if (tx.a < alpha_cut) discard;
 	ALBEDO = tx.rgb * COLOR.rgb * tint;
+	float sn = snow * step(0.35, fract(sin(dot(floor(UV * 9.0), vec2(12.9898, 78.233))) * 43758.5453));
+	ALBEDO = mix(ALBEDO, vec3(0.86, 0.9, 0.95), sn);
 	BACKLIGHT = ALBEDO * translucency;
 	ROUGHNESS = 0.75;
 	SPECULAR = 0.25;

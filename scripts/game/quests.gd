@@ -1,39 +1,24 @@
 class_name Quests extends Node
-## Habitants de Magnélia, quêtes (principale et secondaires) et leur déroulement.
+## Quêtes de Magnélia (principale et secondaires) et leur déroulement.
 
 signal toast(text: String, kind: String)
 signal changed
 
-## id : nom, modèle, position, regard (angle), voix (f/m), hauteur de voix, couleurs, phrases
-const NPCS := {
-	"recept": {"n": "Réceptionniste de la guilde", "m": "fille", "p": Vector2(139.0, -5.0), "a": -1.57, "v": "f", "pitch": 1.12, "tenue": "#c0392b", "acc": "#f3d36b",
-		"say": ["Bienvenue à la guilde Drakaina Tail ! Le tableau des missions est juste à l'intérieur.", "Le doyen Albéric est à côté de moi, si tu le cherches."]},
-	"doyen": {"n": "Doyen Albéric", "m": "homme", "p": Vector2(139.0, -13.0), "a": -1.57, "v": "m", "pitch": 0.78, "tenue": "#5a3a7a", "cheveux": "#e8e8e8",
-		"say": ["Le maître est au Conseil de la magie. En attendant, c'est moi qui veille sur la guilde.", "Une guilde, c'est une famille. N'oublie jamais ça."]},
-	"barman": {"n": "Barman de la guilde", "m": "ato", "p": Vector2(143.5, 7.5), "a": -2.4, "v": "m", "pitch": 0.92, "tenue": "#333333",
-		"say": ["Un jus de fruit ? La maison offre la première tournée aux nouveaux.", "La dernière fois que deux mages se sont disputés ici, il a fallu refaire le toit."]},
-	"shopM": {"n": "Épicier de Magnélia", "m": "homme", "p": Vector2(90.5, -29.6), "a": 0.0, "v": "m", "pitch": 1.0, "tenue": "#2f8f7a",
-		"say": ["Potions, éthers, plumes de phénix… Tout ce qu'il faut pour une mission !", "Les mages de la guilde sont mes meilleurs clients. Et les plus bruyants."]},
-	"gearM": {"n": "Armurier de Magnélia", "m": "ato", "p": Vector2(113.5, -29.6), "a": 0.0, "v": "m", "pitch": 0.85, "tenue": "#6a4a3a",
-		"say": ["Une bonne tenue, ça peut te sauver la vie. Reviens me voir quand tu auras des joyaux à dépenser."]},
-	"ambulante": {"n": "Marchande ambulante", "m": "violette", "p": Vector2(94.5, 11.4), "a": 3.14, "v": "f", "pitch": 1.0, "tenue": "#b0702f",
-		"say": ["Des tissus de Hargane, des épices d'Onibra… Je parcours tout le royaume !", "On dit que la cathédrale Kardéa sonne toute seule les soirs de pleine lune."]},
-	"cuisine": {"n": "Cuisinière Margot", "m": "violette", "p": Vector2(76.0, 16.0), "a": 2.4, "v": "f", "pitch": 0.95, "tenue": "#e8e0d0", "acc": "#c04040",
-		"say": ["Ma soupe aux herbes est la meilleure de Magnélia. Demande à n'importe qui !"]},
-	"lisa": {"n": "Petite Lisa", "m": "fille", "p": Vector2(97.0, -1.0), "a": 2.6, "v": "f", "pitch": 1.45, "tenue": "#f0a0c0", "cheveux": "#e8c060", "taille": 0.78,
-		"say": ["Quand je serai grande, je serai une mage de Drakaina Tail !", "Tu sais faire de la magie ? Montre-moi !"]},
-	"coachM": {"n": "Cocher de Magnélia", "m": "homme", "p": Vector2(-2.0, 7.5), "a": 3.14, "v": "m", "pitch": 0.9, "tenue": "#3a5a3a",
-		"say": ["Mes chevaux se reposent. Bientôt, je pourrai t'emmener dans tout le royaume."]},
-	"bucheron": {"n": "Bûcheron Bran", "m": "homme", "p": Vector2(268.0, -12.0), "a": 0.4, "v": "m", "pitch": 0.72, "tenue": "#6a8f3a",
-		"say": ["La forêt de l'Est est belle, mais depuis quelque temps, elle est trop silencieuse."]},
-	"gaspard": {"n": "Fermier Gaspard", "m": "ato", "p": Vector2(198.0, 176.0), "a": 3.6, "v": "m", "pitch": 0.82, "tenue": "#8a7a3a",
-		"say": ["Les champs au sud de Magnélia donnent les meilleures pommes de terre du royaume."]},
-	"pecheur": {"n": "Pêcheur Marius", "m": "homme", "p": Vector2(38.5, 13.0), "a": -1.57, "v": "m", "pitch": 0.88, "tenue": "#2f5f8f",
-		"say": ["Le fleuve est généreux, ce matin. Enfin… pour les autres pêcheurs."]},
-	"habitante": {"n": "Habitante", "m": "violette", "p": Vector2(112.0, 9.0), "a": 2.0, "v": "f", "pitch": 1.08, "tenue": "#d97aa0",
-		"say": ["La guilde a encore abîmé la place du marché… comme chaque semaine !", "Tu es nouvelle, toi ? Bienvenue à Magnélia !"]},
-	"vieil": {"n": "Vieil homme", "m": "homme", "p": Vector2(-44.0, -45.0), "a": -1.57, "v": "m", "pitch": 0.68, "tenue": "#7a6a5a", "cheveux": "#dddddd",
-		"say": ["De mon temps, on racontait que la guilde avait été fondée par une certaine Mavis Vermillion.", "Le mont Hakoré est au nord. Il y neige toute l'année, même en plein été !"]},
+## répliques des habitants de Magnélia (les autres parlent selon leur métier, voir Folk)
+const LINES := {
+	"recept": ["Bienvenue à la guilde Drakaina Tail ! Le tableau des missions est juste à l'intérieur.", "Le doyen Albéric est à côté de moi, si tu le cherches."],
+	"doyen": ["Le maître est au Conseil de la magie. En attendant, c'est moi qui veille sur la guilde.", "Une guilde, c'est une famille. N'oublie jamais ça."],
+	"barman": ["Un jus de fruit ? La maison offre la première tournée aux nouveaux.", "La dernière fois que deux mages se sont disputés ici, il a fallu refaire le toit."],
+	"shopM": ["Potions, éthers, plumes de phénix… Tout ce qu'il faut pour une mission !", "Les mages de la guilde sont mes meilleurs clients. Et les plus bruyants."],
+	"gearM": ["Une bonne tenue, ça peut te sauver la vie. Reviens me voir quand tu auras des joyaux à dépenser."],
+	"ambulante": ["Des tissus de Hargane, des épices d'Onibra… Je parcours tout le royaume !", "On dit que la cathédrale Kardéa sonne toute seule les soirs de pleine lune."],
+	"cuisine": ["Ma soupe aux herbes est la meilleure de Magnélia. Demande à n'importe qui !"],
+	"lisa": ["Quand je serai grande, je serai une mage de Drakaina Tail !", "Tu sais faire de la magie ? Montre-moi !"],
+	"coachM": ["Mes chevaux t'emmènent dans toutes les villes du royaume, pour quelques joyaux."],
+	"bucheron": ["La forêt de l'Est est belle, mais depuis quelque temps, elle est trop silencieuse."],
+	"gaspard": ["Les champs autour de Magnélia donnent les meilleures pommes de terre du royaume."],
+	"pecheurLac": ["Le lac est généreux, ce matin. Enfin… pour les autres pêcheurs."],
+	"ecurie_magnolia": ["Ton cheval est le plus brave de l'écurie. Prends-en soin !"],
 }
 
 const Q := {
@@ -43,10 +28,10 @@ const Q := {
 			"say": ["Ah, te voilà, {nom}. Bienvenue dans la famille.", "Écoute bien : des lacrimas sacrées disparaissent dans tout Fiora.", "Les voleurs laissent derrière eux un emblème noir : une lune barrée. Une guilde clandestine, l'Ombre de Minuit, serait derrière tout ça."]}],
 		"xp": 80, "jw": 200, "items": {"potion": 3}},
 	"m2": {"main": true, "ch": 1, "t": "L'emblème noir", "g": "doyen", "req": ["m1"],
-		"offer": ["Le bûcheron Bran, à la sortie est de la ville, a vu cet emblème dans la forêt.", "Va le voir. Suis la grande rue vers l'est, au-delà de la place."],
+		"offer": ["Le bûcheron Bran a vu cet emblème dans la forêt de l'Est.", "Il est sur la place, côté est. Va le voir."],
 		"steps": [
-			{"k": "talk", "npc": "bucheron", "o": "Rejoins le bûcheron Bran, à la sortie est de Magnélia",
-				"say": ["Un mage de la guilde ? Enfin !", "Hier soir, un homme en noir a brisé un cristal dans la forêt, juste derrière moi.", "Les éclats brillent encore entre les arbres. Ramasse-les, je n'ose pas y toucher."]},
+			{"k": "talk", "npc": "bucheron", "o": "Rejoins le bûcheron Bran, à l'est de la place de Magnélia",
+				"say": ["Un mage de la guilde ? Enfin !", "Hier soir, un homme en noir a brisé un cristal dans la forêt de l'Est, à l'est de la ville.", "Les éclats brillent encore entre les arbres. Ramasse-les, je n'ose pas y toucher."]},
 			{"k": "collect", "item": "eclat_noir", "n": 3, "o": "Ramasse 3 éclats de cristal noir dans la forêt de l'Est"},
 			{"k": "talk", "npc": "bucheron", "o": "Rapporte les éclats au bûcheron Bran",
 				"say": ["C'est bien ça : la lune barrée est gravée sur chaque éclat.", "Apporte-les au doyen. Il saura quoi en faire."]},
@@ -54,14 +39,14 @@ const Q := {
 				"say": ["Ces éclats… ils transforment les lacrimas volées en catalyseurs.", "Tu as fait du bon travail, {nom}. L'Ombre de Minuit ne nous échappera pas.", "Repose-toi un peu. La suite de l'enquête t'attend : le port de Hargane, à l'ouest."]}],
 		"xp": 260, "jw": 600, "items": {"potion": 2, "ether": 2}},
 	"s1": {"main": false, "t": "Les herbes de Margot", "g": "cuisine", "req": [],
-		"offer": ["Ma soupe manque d'herbes aromatiques… Il en pousse sur les berges du fleuve, au sud de la ville.", "Tu m'en rapportes cinq ? Je te paierai, promis !"],
+		"offer": ["Ma soupe manque d'herbes aromatiques… Il en pousse sur les rives du lac, au sud-est de la ville.", "Tu m'en rapportes cinq ? Je te paierai, promis !"],
 		"steps": [
-			{"k": "collect", "item": "herbe", "n": 5, "o": "Cueille 5 herbes aromatiques sur les berges, au sud de Magnélia"},
+			{"k": "collect", "item": "herbe", "n": 5, "o": "Cueille 5 herbes aromatiques sur les rives du lac, au sud-est de Magnélia"},
 			{"k": "talk", "npc": "cuisine", "o": "Rapporte les herbes à la cuisinière Margot", "take": {"herbe": 5},
 				"say": ["Elles sentent divinement bon ! Ce soir, toute la guilde mangera de la soupe.", "Tiens, pour ta peine."]}],
 		"xp": 90, "jw": 250},
 	"s2": {"main": false, "t": "Le chat de Lisa", "g": "lisa", "req": [],
-		"offer": ["Mon chat Moka a disparu ! Il adore se cacher près de la cathédrale, de l'autre côté du fleuve…", "Tu veux bien le chercher ?"],
+		"offer": ["Mon chat Moka a disparu ! Il adore se cacher près de la cathédrale Kardéa…", "Tu veux bien le chercher ?"],
 		"steps": [
 			{"k": "find", "obj": "moka", "o": "Retrouve Moka, le chat de Lisa, près de la cathédrale Kardéa"},
 			{"k": "talk", "npc": "lisa", "o": "Rassure la petite Lisa : Moka va bien",
@@ -70,39 +55,39 @@ const Q := {
 	"s3": {"main": false, "t": "Une livraison pour la guilde", "g": "shopM", "req": [],
 		"offer": ["Le barman de la guilde attend sa commande. Tu peux lui porter ce colis ?"], "give": {"colis": 1},
 		"steps": [
-			{"k": "talk", "npc": "barman", "o": "Porte le colis au barman, à côté de la guilde", "take": {"colis": 1},
+			{"k": "talk", "npc": "barman", "o": "Porte le colis au barman, devant la guilde", "take": {"colis": 1},
 				"say": ["Ah, mes fruits de Hargane ! Juste à temps pour les cocktails de ce soir.", "Dis merci à l'épicier de ma part. Et voilà pour toi."]}],
 		"xp": 60, "jw": 180},
-	"s4": {"main": false, "t": "Le carillon de minuit", "g": "vieil", "req": [],
-		"offer": ["On raconte que les cloches de la cathédrale Kardéa sonnent toutes seules, la nuit.", "Va voir sur le parvis après la tombée de la nuit, et reviens me raconter."],
+	"s4": {"main": false, "t": "Le carillon de minuit", "g": "p2", "req": [],
+		"offer": ["On raconte que les cloches de la cathédrale Kardéa sonnent toutes seules, la nuit.", "Va voir devant la cathédrale après la tombée de la nuit, et reviens me raconter."],
 		"steps": [
-			{"k": "go", "at": Vector2(-62.0, -52.0), "r": 14.0, "night": true, "o": "Rends-toi sur le parvis de la cathédrale, la nuit (après 21 h)",
+			{"k": "go", "at": Vector2(-1250.0, -14.0), "r": 16.0, "night": true, "o": "Rends-toi devant la cathédrale Kardéa, la nuit (après 21 h)",
 				"say": ["(Les cloches sonnent doucement… alors que personne n'est dans le clocher.)"]},
-			{"k": "talk", "npc": "vieil", "o": "Raconte au vieil homme ce que tu as entendu",
+			{"k": "talk", "npc": "p2", "o": "Raconte au vieil homme ce que tu as entendu",
 				"say": ["Alors c'est vrai ! Je le savais.", "Ma grand-mère disait que c'est l'esprit de la fondatrice qui veille sur la ville."]}],
 		"xp": 110, "jw": 300},
 	"s5": {"main": false, "t": "Le tour de Magnélia", "g": "coachM", "req": [],
-		"offer": ["Un nouveau mage doit connaître sa ville ! Va voir le Grand Pont, le pont de bois, la cathédrale et la fontaine de la place."],
+		"offer": ["Un nouveau mage doit connaître sa ville ! Va voir le quai des Fraises, le canal, la cathédrale et le marché de la place."],
 		"steps": [
-			{"k": "visit", "places": ["grand_pont", "pont_bois", "cathedrale", "fontaine"], "o": "Visite le Grand Pont, le pont de bois, la cathédrale et la fontaine"},
-			{"k": "talk", "npc": "coachM", "o": "Retourne voir le cocher, près du Grand Pont",
+			{"k": "visit", "places": ["quai", "canal", "cathedrale", "marche"], "o": "Visite le quai des Fraises, le canal, la cathédrale et le marché"},
+			{"k": "talk", "npc": "coachM", "o": "Retourne voir le cocher, à l'ouest de la place",
 				"say": ["Alors, elle est belle, notre Magnélia ?", "Maintenant, tu ne te perdras plus."]}],
 		"xp": 80, "jw": 200},
-	"s6": {"main": false, "t": "La pêche du jour", "g": "pecheur", "req": [],
-		"offer": ["Rien ne mord, aujourd'hui. Le fermier Gaspard, au sud, fabrique des appâts magiques…", "Tu irais lui en demander un pot ?"],
+	"s6": {"main": false, "t": "La pêche du jour", "g": "pecheurLac", "req": [],
+		"offer": ["Rien ne mord, aujourd'hui. Le fermier Gaspard, à Magnélia, fabrique des appâts magiques…", "Tu irais lui en demander un pot ?"],
 		"steps": [
-			{"k": "talk", "npc": "gaspard", "o": "Demande un pot d'appâts au fermier Gaspard, au sud de la ville", "give": {"appat": 1},
-				"say": ["Des appâts pour Marius ? Encore ! Il n'attrape jamais rien, celui-là.", "Tiens, et dis-lui de ne pas tout utiliser d'un coup."]},
-			{"k": "talk", "npc": "pecheur", "o": "Rapporte les appâts au pêcheur Marius, sur le quai", "take": {"appat": 1},
-				"say": ["Merveilleux ! Avec ça, le fleuve n'a qu'à bien se tenir.", "Si j'attrape quelque chose, je t'invite à dîner."]}],
+			{"k": "talk", "npc": "gaspard", "o": "Demande un pot d'appâts au fermier Gaspard, sur la place de Magnélia", "give": {"appat": 1},
+				"say": ["Des appâts pour le pêcheur du lac ? Encore ! Il n'attrape jamais rien, celui-là.", "Tiens, et dis-lui de ne pas tout utiliser d'un coup."]},
+			{"k": "talk", "npc": "pecheurLac", "o": "Rapporte les appâts au pêcheur, au bord du lac", "take": {"appat": 1},
+				"say": ["Merveilleux ! Avec ça, le lac n'a qu'à bien se tenir.", "Si j'attrape quelque chose, je t'invite à dîner."]}],
 		"xp": 90, "jw": 220},
 }
 
 const PLACES := {
-	"grand_pont": {"n": "Grand Pont", "at": Vector2(22.8, 0.0), "r": 9.0},
-	"pont_bois": {"n": "Pont de bois", "at": Vector2(-6.5, 80.0), "r": 8.0},
-	"cathedrale": {"n": "Cathédrale Kardéa", "at": Vector2(-62.0, -52.0), "r": 14.0},
-	"fontaine": {"n": "Fontaine de la place", "at": Vector2(102.0, -9.0), "r": 9.0},
+	"quai": {"n": "Quai des Fraises", "at": Vector2(-1310.0, -10.0), "r": 10.0},
+	"canal": {"n": "Canal de Magnélia", "at": Vector2(-1324.0, 20.0), "r": 10.0},
+	"cathedrale": {"n": "Cathédrale Kardéa", "at": Vector2(-1250.0, -14.0), "r": 15.0},
+	"marche": {"n": "Marché de la place", "at": Vector2(-1280.0, 4.0), "r": 12.0},
 }
 
 var P: Partie
@@ -251,8 +236,10 @@ func on_position(p: Vector3) -> Array:
 	return out
 
 ## dialogue avec un habitant : renvoie {lines, choices}
-func talk(npc: String) -> Dictionary:
-	var d: Dictionary = NPCS[npc]
+func npc_name(id: String) -> String:
+	return Folk.name_of(id)
+
+func talk(npc: String, default_lines: Array) -> Dictionary:
 	for id in actives():
 		var s := step(id)
 		if s.k == "talk" and s.npc == npc:
@@ -270,7 +257,8 @@ func talk(npc: String) -> Dictionary:
 	for id in actives():
 		if Q[id].g == npc:
 			return {"lines": ["Tu t'en sors ? " + step_text(id) + "."], "choices": []}
-	var arr: Array = d.say
+	var arr: Array = LINES.get(npc, default_lines)
+	if arr.is_empty(): arr = ["Bonne journée !"]
 	return {"lines": [fmt(arr[randi() % arr.size()])], "choices": []}
 
 ## objectif suivi : position à montrer à l'écran (ou null)
@@ -297,5 +285,5 @@ func tracked_target(npc_pos: Callable, pickups: Callable) -> Variant:
 						return [Vector3(a.x, 0, a.y), Q[id].t, step_text(id)]
 	var nm := next_main()
 	if nm != "":
-		return [npc_pos.call(Q[nm].g), Q[nm].t, "Parle à %s (« ! » doré)" % NPCS[Q[nm].g].n]
+		return [npc_pos.call(Q[nm].g), Q[nm].t, "Parle à %s (« ! » doré)" % npc_name(Q[nm].g)]
 	return null

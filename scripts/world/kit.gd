@@ -97,3 +97,16 @@ func commit_to(parent: Node3D, mats: Dictionary, name := "lot", shadows := true)
 	parent.add_child(mi)
 	st.clear()
 	return mi
+
+## maillage seul (surfaces nommées d'après leur matériau), sans créer de nœud
+func commit_mesh(mats := {}) -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	for m in st:
+		var t: SurfaceTool = st[m]
+		t.index()
+		t.commit(mesh)
+		var si := mesh.get_surface_count() - 1
+		mesh.surface_set_name(si, m)
+		if mats.has(m): mesh.surface_set_material(si, mats[m])
+	st.clear()
+	return mesh
