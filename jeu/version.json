@@ -1,4 +1,6 @@
 {
+  "desc": "Un RPG d'aventure dans tout le royaume de Fiora, sur le moteur Godot : 74 villes et villages, plus de 1 000 maisons détaillées, l'océan et ses îles en voilier, ton cheval dès le début, 404 habitants, diligences, auberges, mini-carte, carte du royaume et inventaire.",
+  "image": "apercu.jpg",
   "history": [
     {
       "version": "2.1.0",
