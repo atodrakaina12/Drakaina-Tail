@@ -6,8 +6,8 @@ const RT = preload("res://scripts/anim/retarget.gd")
 const MODELS := {
 	"fille": "res://assets/chars/fille.vrm",
 	"homme": "res://assets/chars/homme.vrm",
-	"ato": "res://assets/chars/v242.vrm",
-	"violette": "res://assets/chars/v243.vrm",
+	"ato": "res://assets/chars/v243.vrm",
+	"violette": "res://assets/chars/v242.vrm",
 }
 static var _libs := {}        # modèle -> [AnimationLibrary, vitesses]
 static var _src := {}         # source -> Retarget.Src
@@ -110,6 +110,50 @@ func drive(delta: float, spd: float, turn: float, accel: float, in_air: bool):
 	var target_pitch := clampf(accel * 0.012, -0.06, 0.1)
 	pitch = lerpf(pitch, target_pitch, 1.0 - exp(-delta * 5.0))
 	pivot.rotation = Vector3(pitch, 0.0, lean)
+
+## couleurs et taille choisies dans la création du personnage
+const SKINS := [Color(1, 1, 1), Color(1.0, 0.93, 0.86), Color(0.93, 0.8, 0.68), Color(0.78, 0.6, 0.47), Color(0.56, 0.41, 0.31)]
+const HAIRS := [Color(1, 1, 1), Color(0.26, 0.22, 0.25), Color(0.58, 0.4, 0.27), Color(1.0, 0.86, 0.55), Color(0.92, 0.36, 0.26),
+	Color(1.0, 0.62, 0.82), Color(0.48, 0.62, 1.0), Color(0.52, 0.86, 0.58), Color(0.9, 0.92, 0.98), Color(0.72, 0.52, 1.0)]
+const EYES := [Color(1, 1, 1), Color(0.45, 0.65, 1.0), Color(0.45, 0.85, 0.5), Color(0.8, 0.5, 0.25), Color(0.95, 0.35, 0.35), Color(0.75, 0.5, 1.0), Color(1.0, 0.82, 0.3)]
+const CLOTHES := [Color(1, 1, 1), Color(0.75, 0.22, 0.2), Color(0.22, 0.4, 0.72), Color(0.25, 0.55, 0.32), Color(0.4, 0.26, 0.55),
+	Color(0.95, 0.78, 0.35), Color(0.2, 0.2, 0.24), Color(0.95, 0.95, 0.95), Color(0.9, 0.55, 0.7), Color(0.55, 0.38, 0.25)]
+
+func supports(part: String) -> bool:
+	if model_name == "fille" or model_name == "homme": return true
+	return part == "peau" or part == "tenue"
+
+func apply_look(look: Dictionary):
+	var hair: Color = look.get("cheveux", Color.WHITE)
+	var skin: Color = look.get("peau", Color.WHITE)
+	var eyes: Color = look.get("yeux", Color.WHITE)
+	var outfit: Color = look.get("tenue", Color.WHITE)
+	var acc: Color = look.get("accents", Color.WHITE)
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		var m: MeshInstance3D = mi
+		for i in m.mesh.get_surface_count():
+			var base: Material = m.mesh.surface_get_material(i)
+			if base == null: continue
+			var nm := base.resource_name.to_upper()
+			var c := Color.WHITE
+			if nm.contains("_HAIR"): c = hair
+			elif nm.contains("_SKIN") or nm.begins_with("BODY_"): c = skin
+			elif nm.contains("EYEIRIS"): c = eyes
+			elif nm.contains("TOPS") or nm.contains("ONEPIECE") or nm.begins_with("CLOTHING"): c = outfit
+			elif nm.contains("BOTTOMS") or nm.contains("SHOES"): c = acc
+			else: continue
+			var mat: Material = base.duplicate()
+			if mat is ShaderMaterial:
+				var sm := mat as ShaderMaterial
+				var oc = sm.get_shader_parameter("_Color")
+				var os = sm.get_shader_parameter("_ShadeColor")
+				if oc is Color: sm.set_shader_parameter("_Color", (oc as Color) * c)
+				if os is Color: sm.set_shader_parameter("_ShadeColor", (os as Color) * c)
+			elif mat is StandardMaterial3D:
+				(mat as StandardMaterial3D).albedo_color = (mat as StandardMaterial3D).albedo_color * c
+			m.set_surface_override_material(i, mat)
+	var hgt: float = look.get("taille", 1.0)
+	pivot.scale = Vector3.ONE * hgt
 
 func set_lod(near: bool):
 	if secondary: secondary.process_mode = Node.PROCESS_MODE_INHERIT if near else Node.PROCESS_MODE_DISABLED
