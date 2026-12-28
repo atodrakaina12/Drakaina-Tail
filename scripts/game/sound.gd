@@ -8,6 +8,33 @@ var _music_name := ""
 var menu_music := true
 var game_music := true
 
+## sifflet pour appeler sa monture : deux notes claires (« fuî-fuiiou »), un léger souffle
+static func whistle_stream() -> AudioStreamWAV:
+	var rate := 22050
+	var notes := [[0.0, 0.22, 1750.0, 2500.0], [0.3, 0.62, 2550.0, 1950.0]]
+	var n := int(rate * 0.98)
+	var data := PackedByteArray(); data.resize(n * 2)
+	var ph := 0.0
+	var seed := 12345
+	for i in n:
+		var t := float(i) / rate
+		var v := 0.0
+		for nt in notes:
+			var t0: float = nt[0]; var t1: float = nt[1]
+			if t < t0 or t > t1: continue
+			var u := (t - t0) / (t1 - t0)
+			var f: float = lerpf(nt[2], nt[3], u * u * (3.0 - 2.0 * u)) * (1.0 + 0.012 * sin(TAU * 6.0 * t) * u)
+			ph += TAU * f / rate
+			var env := smoothstep(0.0, 0.03, t - t0) * (1.0 - smoothstep(t1 - t0 - 0.06, t1 - t0, t - t0))
+			seed = (seed * 1103515245 + 12345) & 0x7fffffff
+			var breath := (float(seed % 2000) / 1000.0 - 1.0) * 0.05
+			v += (sin(ph) * 0.85 + sin(ph * 2.0) * 0.08 + breath) * env
+		var s16 := int(clampf(v * 0.6, -1.0, 1.0) * 32000.0)
+		data.encode_s16(i * 2, s16)
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS; w.mix_rate = rate; w.stereo = false; w.data = data
+	return w
+
 static func make_buses():
 	for b in ["Musique", "Effets"]:
 		if AudioServer.get_bus_index(b) < 0:

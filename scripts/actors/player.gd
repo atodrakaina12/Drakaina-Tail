@@ -27,6 +27,15 @@ const GRAV := 22.0
 const JUMP := 6.8
 const MOUNT_SP := {"cheval": 1.75, "loup": 1.9, "chameau": 1.6, "lezard": 2.0, "licorne": 2.2, "griffon": 2.4, "destrier": 2.1}
 signal dismounted(reason: String)
+signal parked(h: Monture)          # monture laissée là où l'on descend
+var hip_h := 0.87
+var ride_t := 0.0                  # > 0 : on monte ou on descend
+var ride_dur := 0.8
+var ride_kind := ""
+var ride_from := Vector3.ZERO
+var ride_to := Vector3.ZERO
+var whistle_pose: Monture.WhistlePose
+var whistle_t := -1.0
 
 func setup(model: String, cam_rig: CameraRig):
 	col = CollisionShape3D.new()
@@ -41,11 +50,19 @@ func setup(model: String, cam_rig: CameraRig):
 	cam.target = self
 
 ## ---------- monture ----------
-func mount_up(kind: String) -> bool:
-	if mount or boat or swimming: return false
+func _hips() -> float:
+	var hb := actor.skel.find_bone("Hips")
+	if hb < 0: return 0.87
+	return (actor.skel.global_transform * actor.skel.get_bone_global_rest(hb)).origin.y - actor.global_position.y
+
+## place du cavalier sur la selle : elle suit le dos pendant le galop
+func _seat() -> Vector3:
+	var y := 1.54
+	if mount: y = mount.back_y0 + (mount.back_height() - mount.back_y0) * 0.85
+	return Basis(Vector3.UP, facing) * Vector3(0.0, y + 0.03 - hip_h, Monture.SEAT_Z)
+
+func _ride_on(kind: String) -> void:
 	mount_kind = kind
-	mount = Monture.new(); mount.name = "Monture"; add_child(mount)
-	mount.setup(kind)
 	rider_pose = Monture.RiderPose.new(); rider_pose.name = "PoseCavalier"
 	actor.skel.add_child(rider_pose)
 	actor.tree.active = false
@@ -53,18 +70,107 @@ func mount_up(kind: String) -> bool:
 	cap.radius = 0.6; cap.height = 2.2; col.position = Vector3(0, 1.1, 0)
 	cam.extra_height = 1.1
 	cam.want_dist = maxf(cam.want_dist, 6.0)
+
+## en selle tout de suite (chargement d'une partie, tests)
+func mount_up(kind: String) -> bool:
+	if mount or boat or swimming: return false
+	actor.position = Vector3.ZERO
+	hip_h = _hips()
+	mount = Monture.new(); mount.name = "Monture"; add_child(mount)
+	mount.setup(kind)
+	_ride_on(kind)
 	return true
 
+## monter sur la monture qui attend à côté : on prend appui et on saute en selle
+func mount_from(h: Monture) -> bool:
+	if mount or boat or swimming or h == null or ride_t > 0.0: return false
+	actor.position = Vector3.ZERO
+	hip_h = _hips()
+	var start := global_position
+	var hp := h.global_position
+	var fy := h.rotation.y
+	h.set_solid(false); h.state = ""
+	h.get_parent().remove_child(h); add_child(h)
+	global_position = hp + Vector3(0, 0.05, 0)
+	h.global_position = hp; h.rotation = Vector3(0, fy, 0)
+	mount = h
+	facing = fy; spd = 0.0; velocity = Vector3.ZERO
+	_ride_on(h.kind)
+	rider_pose.influence = 0.0
+	ride_from = start - global_position
+	ride_kind = "monte"; ride_t = 0.0001; ride_dur = 0.85
+	return true
+
+## descendre (avec le geste) : la monture reste là et attend
+func dismount_anim() -> bool:
+	if mount == null or ride_t > 0.0: return false
+	var left := Vector3(cos(facing), 0.0, -sin(facing))
+	var spot := global_position + left * 1.2
+	var cl: Colliders = get_tree().get_first_node_in_group("obstacles") as Colliders
+	if cl and not cl.is_free(spot.x, spot.z, 0.35): spot = global_position - left * 1.2
+	ride_to = spot - global_position
+	ride_to.y = WD.h(spot.x, spot.z) - global_position.y
+	ride_kind = "descend"; ride_t = 0.0001; ride_dur = 0.75
+	spd = 0.0
+	return true
+
+## descendre tout de suite (eau trop profonde, bateau…)
 func dismount(reason := ""):
 	if mount == null: return
-	mount.queue_free(); mount = null
+	var h := mount
+	mount = null
+	if h.get_parent() == self:
+		var gt := h.global_transform
+		remove_child(h); get_parent().add_child(h); h.global_transform = gt
+	h.state = "attend"; h.face = facing; h.set_solid(true); h.drive(0.0, 0.016)
+	parked.emit(h)
 	if rider_pose: rider_pose.queue_free(); rider_pose = null
 	actor.position = Vector3.ZERO
 	actor.tree.active = true
 	cap.radius = 0.32; cap.height = 1.65; col.position = Vector3(0, 0.83, 0)
 	cam.extra_height = 0.0
 	cam.want_dist = cam.base_dist
+	ride_t = 0.0
 	dismounted.emit(reason)
+
+func _ride_step(delta: float) -> void:
+	ride_t += delta
+	var t := clampf(ride_t / ride_dur, 0.0, 1.0)
+	var e := t * t * (3.0 - 2.0 * t)
+	var seat := _seat()
+	var a := ride_from if ride_kind == "monte" else seat
+	var b := seat if ride_kind == "monte" else ride_to
+	actor.position = a.lerp(b, e) + Vector3(0, sin(PI * t) * 0.42, 0)
+	actor.rotation.y = lerp_angle(actor.rotation.y, facing, 1.0 - exp(-delta * 12.0))
+	if rider_pose:
+		rider_pose.influence = clampf((t - 0.2) / 0.6, 0.0, 1.0) if ride_kind == "monte" else clampf(1.0 - t / 0.55, 0.0, 1.0)
+	if mount: mount.drive(0.0, delta); mount.rotation.y = facing
+	velocity = Vector3.ZERO
+	if t >= 1.0:
+		ride_t = 0.0
+		if ride_kind == "monte":
+			if rider_pose: rider_pose.influence = 1.0
+		else:
+			var dest := global_position + ride_to
+			dismount("")
+			global_position = dest + Vector3(0, 0.05, 0)
+
+## siffler sa monture : main à la bouche un instant
+func whistle() -> void:
+	if whistle_pose == null:
+		whistle_pose = Monture.WhistlePose.new(); whistle_pose.name = "Sifflet"
+		actor.skel.add_child(whistle_pose)
+	whistle_t = 0.0
+	whistle_pose.influence = 0.0
+
+func _whistle_step(delta: float) -> void:
+	if whistle_t < 0.0 or whistle_pose == null: return
+	whistle_t += delta
+	var k := smoothstep(0.0, 0.25, whistle_t) * (1.0 - smoothstep(1.05, 1.4, whistle_t))
+	whistle_pose.influence = k
+	if whistle_t > 1.45:
+		whistle_t = -1.0
+		whistle_pose.queue_free(); whistle_pose = null
 
 ## ---------- bateau ----------
 func board(b: Barque):
@@ -106,6 +212,10 @@ func _physics_process(delta: float) -> void:
 		actor.rotation.y = facing
 		actor.position = Vector3.ZERO
 		velocity = Vector3.ZERO
+		return
+	_whistle_step(delta)
+	if ride_t > 0.0:
+		_ride_step(delta)
 		return
 	if frozen:
 		if mount: mount.drive(0.0, delta)
@@ -163,7 +273,7 @@ func _physics_process(delta: float) -> void:
 	if mount:
 		mount.rotation.y = facing
 		mount.drive(real, delta)
-		actor.position = Basis(Vector3.UP, facing) * Monture.SADDLE + Vector3(0, sin(Time.get_ticks_msec() * 0.012) * 0.04 * clampf(real / 6.0, 0.0, 1.0), 0)
+		actor.position = _seat()
 	else:
 		actor.position = Vector3(0, -0.85 if swimming else 0.0, 0)
 		actor.drive(delta, real if not swimming else minf(real, actor.walk_speed), turn_rate, accel, not is_on_floor() and not swimming)

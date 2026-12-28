@@ -36,6 +36,8 @@ var compte: Compte
 var social: Social
 var ghosts := {}            # id -> Ghost
 var look_cache := {}
+var horse: Monture           # monture laissée dans le monde (elle attend, ou accourt quand on la siffle)
+var whistle_snd: AudioStreamPlayer
 var fade: ColorRect
 const MODELS := [["fille", "Lyra"], ["violette", "Violette"], ["homme", "Kael"], ["ato", "Ato"]]
 const SPAWN := Vector2(-1287.0, 8.0)          # place du marché de Magnélia, face à la guilde
@@ -137,7 +139,7 @@ func _ready():
 	ui.choice_made.connect(_on_choice)
 	ui.resume.connect(func(): _set_menu(false))
 	ui.use_item.connect(_on_use_item)
-	ui.mount_request.connect(func(k): P.mount = k; _toggle_mount(true))
+	ui.mount_request.connect(_on_mount_request)
 	ui.buy.connect(_on_buy)
 	ui.travel.connect(_on_travel)
 	ui.buy_gear.connect(_on_buy_gear)
@@ -286,7 +288,8 @@ func _start_play():
 	player.setup(String(P.look.get("model", "fille")), rig)
 	player.actor.apply_look(P.look)
 	player.facing = P.facing if not P.fresh else PI
-	player.dismounted.connect(func(r): if r != "": ui.toast(r, ""))
+	player.dismounted.connect(_on_dismounted)
+	player.parked.connect(_on_parked)
 	rig.yaw = player.facing + PI
 	rig.enabled = true
 	rig.cam.current = true
@@ -457,6 +460,8 @@ func _interact():
 	var near := _nearest()
 	if near.is_empty(): return
 	match near[0]:
+		"horse":
+			_mount_horse()
 		"npc":
 			var f: Folk.Habitant = near[1]
 			f.talk_to(player.global_position)
@@ -496,6 +501,9 @@ func _nearest() -> Array:
 		var p: Pickup = pickups[key]
 		var d := p.global_position.distance_to(pp)
 		if d < minf(bd, 2.4): bd = d; best = ["obj", p]
+	if horse and horse.state == "attend" and player.mount == null:
+		var dh := horse.global_position.distance_to(pp)
+		if dh < 3.4 and dh < bd + 0.6: best = ["horse", horse]; bd = dh
 	if best.is_empty():
 		for b in boats:
 			var d := (b as Node3D).global_position.distance_to(pp)
@@ -622,6 +630,95 @@ func _toggle_mount(force_on := false):
 		P.riding = true
 		ui.toast("En selle : %s" % String(WD.d.mounts[k].n), "")
 
+## ---------- monture : siffler, monter, descendre ----------
+func _on_dismounted(r: String) -> void:
+	P.riding = false
+	if r != "": ui.toast(r, "")
+
+func _on_parked(h: Monture) -> void:
+	if horse and horse != h: horse.queue_free()
+	horse = h
+
+func _on_mount_request(k: String) -> void:
+	P.mount = k
+	if player.mount and player.mount_kind != k:
+		player.dismount()
+	if horse and horse.kind != k:
+		horse.queue_free(); horse = null
+	_call_horse()
+
+func _horse_name() -> String:
+	var k := P.mount if P.mounts.has(P.mount) else "cheval"
+	return String(WD.d.mounts[k].n) if WD.d.mounts.has(k) else "ta monture"
+
+## X : descendre si l'on est en selle ; monter si la monture attend tout près ; sinon la siffler
+func _mount_key() -> void:
+	if player == null or player.ride_t > 0.0: return
+	if player.mount:
+		if player.dismount_anim(): P.riding = false
+		return
+	if player.boat: return
+	if player.swimming:
+		ui.toast("Impossible de monter à cheval dans l'eau.", ""); return
+	if horse and horse.state == "attend" and horse.global_position.distance_to(player.global_position) < 4.0:
+		_mount_horse(); return
+	_call_horse()
+
+func _mount_horse() -> void:
+	if horse == null: return
+	var h := horse
+	horse = null
+	if player.mount_from(h):
+		P.riding = true
+	else:
+		horse = h
+
+func _whistle_sound() -> void:
+	if whistle_snd == null:
+		whistle_snd = AudioStreamPlayer.new(); whistle_snd.bus = "Effets"; add_child(whistle_snd)
+		whistle_snd.stream = Sound.whistle_stream()
+	whistle_snd.volume_db = -9.0
+	whistle_snd.play()
+
+## on siffle : la monture accourt depuis les environs et s'arrête à côté de nous
+func _call_horse() -> void:
+	if player.boat or player.mount: return
+	player.whistle()
+	_whistle_sound()
+	var k := P.mount if P.mounts.has(P.mount) else "cheval"
+	var pp := player.global_position
+	var side := Vector3(-cos(player.facing), 0.0, sin(player.facing))       # à notre droite
+	var stop := pp + side * 1.9
+	var sp := _free_spot(stop.x, stop.z, 0.9)
+	stop = Vector3(sp.x, WD.h(sp.x, sp.y), sp.y)
+	if horse == null or horse.kind != k or horse.global_position.distance_to(pp) > 140.0:
+		if horse: horse.queue_free()
+		horse = Monture.new(); horse.name = "MontureLibre"; add_child(horse)
+		horse.setup(k)
+		var from := _horse_start(pp, player.facing)
+		horse.global_position = from
+		var d := stop - from
+		horse.rotation.y = atan2(d.x, d.z)
+	horse.come_to(stop, player.facing)
+	if horse.global_position.distance_to(pp) > 6.0: ui.toast("Tu siffles ta monture : %s arrive au galop !" % _horse_name(), "")
+	else: ui.toast("%s est déjà là." % _horse_name(), "")
+
+## point de départ de la monture : à 25-35 m, de préférence derrière nous, avec un chemin dégagé
+func _horse_start(pp: Vector3, face: float) -> Vector3:
+	for dist in [32.0, 24.0, 16.0, 9.0]:
+		for da in [PI, PI * 0.8, PI * 1.2, PI * 0.6, PI * 1.4, PI * 0.4, PI * 1.6, 0.0]:
+			var a: float = face + da
+			var p = pp + Vector3(sin(a), 0.0, cos(a)) * dist
+			if WD.h0(p.x, p.z) < WD.SEA + 0.3 or not world.colliders.is_free(p.x, p.z, 1.0): continue
+			var ok := true
+			var n := int(dist / 2.0)
+			for i in range(1, n):
+				var q = p.lerp(pp, float(i) / n)
+				if WD.h0(q.x, q.z) < WD.SEA + 0.2 or not world.colliders.is_free(q.x, q.z, 0.7): ok = false; break
+			if ok: return Vector3(p.x, WD.h(p.x, p.z), p.z)
+	var b := pp - Vector3(sin(face), 0.0, cos(face)) * 3.0
+	return Vector3(b.x, WD.h(b.x, b.z), b.z)
+
 ## ---------- boucle ----------
 func _process(delta: float) -> void:
 	match st:
@@ -669,6 +766,10 @@ func _play_update(delta: float):
 		ui.zone_lbl.get_parent().visible = true
 	ui.heading = -rig.yaw
 	_update_ghosts(delta)
+	if horse:
+		horse.tick(delta)
+		if horse.global_position.distance_to(pp) > 170.0:
+			horse.queue_free(); horse = null
 	# PV/PM, faim, soif
 	regen_t += delta
 	if regen_t > 3.0:
@@ -687,7 +788,8 @@ func _play_update(delta: float):
 			ui.prompt.text = "E : accoster" if player.boat.landing_point() != Vector3.INF else ""
 		else:
 			var near := _nearest()
-			if near.is_empty(): ui.prompt.text = ""
+			if near.is_empty(): ui.prompt.text = "X : descendre de selle" if player.mount and player.ride_t <= 0.0 else ""
+			elif near[0] == "horse": ui.prompt.text = "E : monter en selle (%s)" % _horse_name()
 			elif near[0] == "npc": ui.prompt.text = "E : parler à " + String((near[1] as Folk.Habitant).d.n)
 			elif near[0] == "boat": ui.prompt.text = "E : monter à bord du voilier"
 			else:
@@ -931,7 +1033,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e.is_action_pressed("interagir"):
 		_interact()
 	elif e.is_action_pressed("monture"):
-		_toggle_mount()
+		_mount_key()
 	elif e.is_action_pressed("carte"):
 		ui.open_map(player.global_position, player.facing, target_cache[0] if target_cache != null else null)
 		_update_mouse()
@@ -1058,6 +1160,26 @@ func _run_test():
 	await _wait(40)
 	world.sky.frozen = true; world.sky.hour = 10.0
 	if "accueil" in parts: await _shot("accueil", 6)
+	if "siffle" in parts:
+		queue.clear(); _end_dialogue(); _update_mouse()
+		if player.mount: player.dismount()
+		if horse: horse.queue_free(); horse = null
+		await _wait(5)
+		_call_horse()
+		var d0 := horse.global_position.distance_to(player.global_position)
+		var t0 := Time.get_ticks_msec()
+		while horse.state != "attend" and Time.get_ticks_msec() - t0 < 20000: await get_tree().process_frame
+		print("monture : partie de %.1f m, état %s, à %.2f m du joueur, en %.1f s" % [d0, horse.state, horse.global_position.distance_to(player.global_position), (Time.get_ticks_msec() - t0) / 1000.0])
+		print("invite : ", ui.prompt.text)
+		_mount_key()
+		t0 = Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t0 < 1500: await get_tree().process_frame
+		print("en selle : ", player.mount != null, " sauvegarde à cheval ", P.riding, " pose ", player.rider_pose.influence if player.rider_pose else -1.0, " invite : ", ui.prompt.text)
+		_mount_key()
+		t0 = Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t0 < 1500: await get_tree().process_frame
+		print("descendu : ", player.mount == null, " monture qui attend ", horse != null and horse.state == "attend", " écart %.2f m" % (horse.global_position.distance_to(player.global_position) if horse else -1.0))
+		get_tree().quit(); return
 	if "pont" in parts:
 		queue.clear(); _end_dialogue(); _update_mouse()
 		for pt in WD.ponts:

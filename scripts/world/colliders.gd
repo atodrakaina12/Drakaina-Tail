@@ -13,6 +13,9 @@ var space: RID
 var center := Vector2i(999999, 999999)
 var dirty := {}
 
+func setup_group() -> void:
+	add_to_group("obstacles")
+
 func setup(world_node: Node3D) -> void:
 	space = world_node.get_world_3d().space
 	var c: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/world/collisions.json"))

@@ -18,18 +18,32 @@ func _ready():
 	var cam := Camera3D.new(); add_child(cam); cam.current = true
 	cam.fov = 40
 	var horse: Monture
-	if mode == "cheval":
+	if mode == "cheval" or mode == "cheval_face":
 		horse = Monture.new(); add_child(horse); horse.setup("cheval"); horse.rotation.y = PI * 0.5
 		act.tree.active = false; act.ap.play("m/idle")
 		var pose := Monture.RiderPose.new(); act.skel.add_child(pose)
-		act.position = Basis(Vector3.UP, PI * 0.5) * Monture.SADDLE
+		act.position = Basis(Vector3.UP, PI * 0.5) * Vector3(0, 0.7, Monture.SEAT_Z)
 		cam.position = Vector3(0, 1.8, 7.5); cam.look_at(Vector3(0, 1.4, 0))
+		if mode == "cheval_face":
+			cam.position = Vector3(5.5, 2.2, 3.0); cam.look_at(Vector3(0, 1.5, 0))
+	elif mode == "siffle":
+		act.tree.active = false; act.ap.play("m/idle")
+		var wp := Monture.WhistlePose.new(); act.skel.add_child(wp)
+		act.rotation.y = 0.6
+		cam.position = Vector3(0, 1.4, 3.0); cam.look_at(Vector3(0, 1.2, 0))
 	else:
 		cam.position = Vector3(0, 1.0, 4.2); cam.look_at(Vector3(0, 0.95, 0))
 	var spd := 4.7 if mode == "run" else (1.4 if mode == "walk" else 6.7)
 	var imgs := []
 	for k in 60:
-		if mode == "cheval": horse.drive(9.0, 1.0 / 60.0)
+		if mode.begins_with("cheval"):
+			horse.drive(9.0 if mode == "cheval" else 0.0, 1.0 / 60.0)
+			var hb := act.skel.find_bone("Hips")
+			var hip: float = (act.skel.global_transform * act.skel.get_bone_global_rest(hb)).origin.y - act.global_position.y if k == 0 else act.get_meta("hip", 0.87)
+			if k == 0: act.set_meta("hip", hip)
+			var y := horse.back_y0 + (horse.back_height() - horse.back_y0) * 0.85 + 0.03 - float(act.get_meta("hip", 0.87))
+			act.position = Basis(Vector3.UP, PI * 0.5) * Vector3(0, y, Monture.SEAT_Z)
+		elif mode == "siffle": pass
 		else: act.drive(1.0 / 60.0, spd, 0.0, 0.0, false)
 		await get_tree().process_frame
 		if k >= 30 and k % 5 == 0:

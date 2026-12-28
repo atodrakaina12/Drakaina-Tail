@@ -423,6 +423,31 @@ for b in bridges:
     sel = in_bridge(cen[:, 0], cen[:, 2], b, 0.25) & (ymax < 1.7) & ~blue & ~drop
     drop |= sel
 print('ponts des canaux : %d obstacles retirés' % (nc0 - len(coll['circles'])))
+# obstacles invisibles : la 1.5.0 avait aussi exporté les arbres, cabanes et clôtures qu'elle
+# semait elle-même autour du joueur ; la version Godot sème les siens (avec leurs obstacles).
+# On ne garde que les obstacles adossés à quelque chose de visible.
+from scipy.spatial import cKDTree
+veg0 = json.load(open(A('tools/data/orig_vegetation.json')))
+vp = [np.array(a, np.float64).reshape(-1, 5)[:, [0, 2]] for k, a in veg0.items() if not k.startswith('g') and not k.startswith('flower') and len(a)]
+vt = cKDTree(np.concatenate(vp))
+hs_ = np.array([[hh[0], hh[2]] for hh in D['houses']]); ht = cKDTree(hs_)
+gsel = (~drop) & (ab > 0.1) & (ymax - (cen[:, 1] - ab) < 9.0)
+gpts = cen[gsel][:, [0, 2]]; gt = cKDTree(gpts)
+ci = np.array(coll['circles'], np.float64)
+dv, _ = vt.query(ci[:, :2]); dh_, _ = ht.query(ci[:, :2])
+keep = (dv < 1.0) | (dh_ < 9.0)
+for i in np.where(~keep)[0]:
+    if gt.query_ball_point(ci[i, :2], ci[i, 2] + 0.5, return_length=True) > 0: keep[i] = True
+coll['circles'] = [c for c, k_ in zip(coll['circles'], keep) if k_]
+kb = []
+for b in coll['boxes']:
+    x0, z0, x1, z1 = b[:4]
+    idx = gt.query_ball_point([(x0 + x1) / 2, (z0 + z1) / 2], math.hypot(x1 - x0, z1 - z0) / 2 + 0.3)
+    inside = any(x0 - 0.3 <= gpts[i, 0] <= x1 + 0.3 and z0 - 0.3 <= gpts[i, 1] <= z1 + 0.3 for i in idx)
+    hin = bool(((hs_[:, 0] >= x0 - 1) & (hs_[:, 0] <= x1 + 1) & (hs_[:, 1] >= z0 - 1) & (hs_[:, 1] <= z1 + 1)).any())
+    if inside or hin: kb.append(b)
+print('obstacles invisibles retirés : %d cercles, %d boîtes' % ((~keep).sum() - 0, len(coll['boxes']) - len(kb)))
+coll['boxes'] = kb
 json.dump(coll, open(A('assets/world/collisions.json'), 'w'), separators=(',', ':'))
 
 # ---------------------------------------------------------------- écriture des décalques

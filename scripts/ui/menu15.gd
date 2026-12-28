@@ -362,7 +362,7 @@ func _inv_mounts() -> void:
 		v.add_child(T15.wrap("%s · vitesse ×%.2f" % [m.get("d", ""), float(m.get("sp", 1.75))], 14))
 		var kk: String = k
 		if owned:
-			h.add_child(T15.gold_btn("Monter (X)", func(): mount_request.emit(kk), 14))
+			h.add_child(T15.gold_btn("Siffler (X)", func(): mount_request.emit(kk), 14))
 		else:
 			var where := String(m.get("shop", ""))
 			h.add_child(T15.label("Écurie : " + (WD.town_by_id[where].n if WD.town_by_id.has(where) else "?"), 14, "body", T15.DIM))

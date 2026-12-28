@@ -53,6 +53,7 @@ func build_async() -> void:
 	await get_tree().process_frame
 	colliders = Colliders.new(); colliders.name = "Obstacles"; add_child(colliders)
 	colliders.setup(self)
+	colliders.setup_group()
 	progress.emit("Les maisons des villes et des villages…", 0.5)
 	await get_tree().process_frame
 	houses = Houses.new(); houses.name = "Maisons"; add_child(houses)

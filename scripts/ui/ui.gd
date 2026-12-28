@@ -247,7 +247,7 @@ func _show_how():
 	v.add_child(_label("Comment jouer", 34, GOLD))
 	var txt := RichTextLabel.new(); txt.bbcode_enabled = true; txt.fit_content = true; txt.custom_minimum_size = Vector2(740, 0)
 	txt.add_theme_font_size_override("normal_font_size", 18); txt.add_theme_font_size_override("bold_font_size", 18)
-	txt.text = "[b]Se déplacer :[/b] ZQSD (ou WASD), la souris tourne la caméra, molette pour le zoom.\n[b]Courir :[/b] tu cours par défaut. [b]Maj[/b] pour sprinter, [b]Ctrl[/b] pour marcher (V pour basculer).\n[b]Sauter :[/b] Espace.   [b]Parler, ramasser, monter en bateau :[/b] E.\n[b]Monture :[/b] X pour monter à cheval ou descendre.\n[b]Carte :[/b] M.   [b]Inventaire :[/b] I.   [b]Journal de quêtes :[/b] J.   [b]Masquer le suivi :[/b] Tab.   [b]Menu :[/b] Échap.\n[b]« ! » doré :[/b] quête principale · [b]« ! » argenté :[/b] quête secondaire · [b]« ? » :[/b] quelqu'un t'attend.\n[b]Souris libre en jeu :[/b] garde Alt appuyé.   [b]Plein écran :[/b] F11.   [b]Images par seconde :[/b] F3.\nLes cochers t'emmènent de ville en ville, les aubergistes te rendent tes PV et PM, les épiciers vendent potions et repas.\nL'étoile dorée de la mini-carte et la colonne de lumière montrent ton objectif.\nLa partie se sauvegarde toute seule : à chaque quête et toutes les minutes."
+	txt.text = "[b]Se déplacer :[/b] ZQSD (ou WASD), la souris tourne la caméra, molette pour le zoom.\n[b]Courir :[/b] tu cours par défaut. [b]Maj[/b] pour sprinter, [b]Ctrl[/b] pour marcher (V pour basculer).\n[b]Sauter :[/b] Espace.   [b]Parler, ramasser, monter en bateau :[/b] E.\n[b]Monture :[/b] X pour la siffler (elle accourt), E à côté d'elle pour monter en selle, X pour descendre.\n[b]Carte :[/b] M.   [b]Inventaire :[/b] I.   [b]Journal de quêtes :[/b] J.   [b]Masquer le suivi :[/b] Tab.   [b]Menu :[/b] Échap.\n[b]« ! » doré :[/b] quête principale · [b]« ! » argenté :[/b] quête secondaire · [b]« ? » :[/b] quelqu'un t'attend.\n[b]Souris libre en jeu :[/b] garde Alt appuyé.   [b]Plein écran :[/b] F11.   [b]Images par seconde :[/b] F3.\nLes cochers t'emmènent de ville en ville, les aubergistes te rendent tes PV et PM, les épiciers vendent potions et repas.\nL'étoile dorée de la mini-carte et la colonne de lumière montrent ton objectif.\nLa partie se sauvegarde toute seule : à chaque quête et toutes les minutes."
 	v.add_child(txt)
 	v.add_child(_btn("Fermer", func(): how_panel.queue_free(); how_panel = null, 20))
 
@@ -345,7 +345,7 @@ func show_settings():
 	_row_slider(c, "Réactivité de la caméra", "reactivite", 4.0, 24.0, 0.5, "%.1f")
 	_row_slider(c, "Distance de la caméra", "distance_cam", 2.5, 10.0, 0.1, "%.1f m")
 	_row_check(c, "Tourner la caméra avec les flèches", "rotation_clavier")
-	c.add_child(_wrap("Touches : ZQSD se déplacer · Maj sprint · Ctrl marcher · Espace sauter · E parler · X monture · M carte · I inventaire · J journal · Tab suivi · Alt souris libre · F11 plein écran · F3 images/s.", 15, 720))
+	c.add_child(_wrap("Touches : ZQSD se déplacer · Maj sprint · Ctrl marcher · Espace sauter · E parler · X siffler la monture / descendre · M carte · I inventaire · J journal · Tab suivi · Alt souris libre · F11 plein écran · F3 images/s.", 15, 720))
 	# interface
 	var u: VBoxContainer = mk.call("Interface")
 	_row_check(u, "Mini-carte et horloge", "minicarte")
@@ -612,7 +612,7 @@ func _build_hud():
 	prompt = T15.label("", 18, "bold", T15.INK, 5); prompt.anchor_left = 0.5; prompt.anchor_right = 0.5; prompt.anchor_top = 1.0; prompt.anchor_bottom = 1.0
 	prompt.offset_left = -400; prompt.offset_right = 400; prompt.offset_top = -150; prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud.add_child(prompt)
-	hint = T15.label("ZQSD : se déplacer · Souris : caméra · Maj : sprint · E : parler · 1-4 : objets · X : cheval · M : carte · I : inventaire · O : amis · T : discuter · Échap : menu", 15, "body", T15.INK, 4)
+	hint = T15.label("ZQSD : se déplacer · Souris : caméra · Maj : sprint · E : parler · 1-4 : objets · X : siffler ta monture · M : carte · I : inventaire · O : amis · T : discuter · Échap : menu", 15, "body", T15.INK, 4)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.anchor_left = 0.15; hint.anchor_right = 0.85; hint.anchor_top = 1.0; hint.anchor_bottom = 1.0; hint.offset_top = -64; hint.offset_bottom = -16
 	hud.add_child(hint)
