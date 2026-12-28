@@ -1,7 +1,13 @@
 {
-  "desc": "Un RPG d'aventure dans tout le royaume de Fiora, sur le moteur Godot : 74 villes et villages, plus de 1 000 maisons détaillées, l'océan et ses îles en voilier, ton cheval dès le début, 404 habitants, diligences, auberges, mini-carte, carte du royaume et inventaire.",
+  "desc": "Un RPG d'aventure dans tout le royaume de Fiora, sur le moteur Godot : 74 villes et villages, plus de 1 000 maisons, l'océan en voilier, ton cheval, 404 habitants. Avec ton compte Drakaina Tail : amis, groupes, discussion et classement, comme dans la 1.5.",
   "image": "apercu.jpg",
   "history": [
+    {
+      "version": "2.2.0",
+      "name": "Amis, groupes et la vie de la 1.5",
+      "date": "2026-12-28",
+      "notes": "- Comptes de retour, les mêmes que dans la 1.5 : connexion, création de compte, mot de passe oublié, « rester connecté », pseudo Pseudo#1234 et sauvegarde en ligne (la partie de la 1.5 n'est pas effacée)\n- Amis : demandes d'amis, acceptation, refus, amis en ligne, on voit ses amis dans le monde avec leur nom et leurs messages en bulle, bouton « Rejoindre » pour aller jouer à côté d'eux\n- Groupe : invitations (Y pour rejoindre, N pour refuser), chef de groupe, expulsion, barre du groupe avec les PV et PM\n- Discussion en bas à gauche (T) : canal général, messages privés entre amis, groupes de discussion\n- Le menu de la 1.5 revient en plein écran (Échap) : Aventure, Inventaire, Quêtes, Carte, Amis, Compte, Classement, Sauvegarde, Réglages\n- Inventaire comme dans la 1.5 : onglets Objets, Montures, Équipement, filtres Soins, Nourriture, Boissons, Objets clés, et barre de raccourcis 1 à 4\n- Nouvelle interface en jeu : barres de PV et PM, boussole, lieu et zone sûre, heure, météo, saison, bouton du menu\n- Rues des villes refaites : pavés propres pierre par pierre, plus de bordures en escalier ni de raccords aux carrefours, pelouses entre les rues\n- Vrais chemins de terre dans la campagne, avec ornières, cailloux et bords d'herbe\n- Petits ponts de pierre sur les canaux de Magnélia, Crocéa, Margaret et Edoria, et sur les rivières traversées par les chemins\n- Eau des canaux et des rivières plus réaliste (reflets, rides, couleur profonde), roseaux, massettes, hautes herbes et nénuphars au bord de l'eau\n- Couleurs et lumière inspirées de ton image : ciel bleu et couchers de soleil dorés, verts plus riches, ombres bleutées\n- Corrigé : les tourelles et leurs toits pointus s'affichaient à l'envers (disque noir sous le toit, rebords de fenêtres dans le vide), les troncs des arbres aussi"
+    },
     {
       "version": "2.1.0",
       "name": "Le royaume de Fiora en entier",
