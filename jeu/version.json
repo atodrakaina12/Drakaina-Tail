@@ -3,6 +3,12 @@
   "image": "apercu.jpg",
   "history": [
     {
+      "version": "2.2.1",
+      "name": "Monture sifflée et plus de blocs invisibles",
+      "date": "2026-12-28",
+      "notes": "- Plus de blocs invisibles dans les plaines : environ 15 000 obstacles fantômes de la 1.5 (arbres, cabanes et clôtures que l'ancienne version semait elle-même) ont été retirés. Seuls les obstacles qu'on voit bloquent encore\n- Siffle ta monture avec X : ton personnage porte la main à la bouche, un sifflet retentit et ta monture accourt au galop depuis les environs pour s'arrêter à côté de toi\n- Monter en selle : approche-toi et appuie sur E (ou X), ton personnage saute en selle\n- Descendre : X, ton personnage descend par le côté et ta monture t'attend sur place\n- Cavalier bien assis : hanches sur la selle, jambes de part et d'autre du cheval, mains aux rênes, et il suit maintenant les mouvements du galop au lieu de flotter ou de s'enfoncer\n- Le bouton « Siffler (X) » de l'inventaire (onglet Montures) appelle la monture choisie"
+    },
+    {
       "version": "2.2.0",
       "name": "Amis, groupes et la vie de la 1.5",
       "date": "2026-12-28",
