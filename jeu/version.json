@@ -1,0 +1,10 @@
+{
+  "history": [
+    {
+      "version": "0.1.0",
+      "name": "Aperçu Godot : Magnélia",
+      "date": "2026-12-28",
+      "notes": "- Le jeu passe au moteur Godot 4.8 : lumière, ombres douces, brume du matin, jour et nuit\n- Magnélia refaite : plus de 190 maisons détaillées (colombages, volets, jardinières, lucarnes, cheminées), la guilde Drakaina, la cathédrale, la grande place avec sa fontaine et son marché\n- Le fleuve traverse la ville entre deux quais en pierre, avec trois ponts : le Grand Pont à arches, un pont de pierre et un pont de bois\n- Forêts de chênes, sapins, bouleaux et tilleuls, buissons fleuris, rochers, herbe dense qui ondule au vent et s'écarte sous tes pas\n- Personnages animés par de vraies captures de mouvement : attente, marche, course, sprint, avec virages en douceur et inclinaison\n- Cheveux et vêtements qui bougent, habitants qui se promènent et discutent sur la place\n- Caméra libre à la souris, zoom à la molette, manette reconnue, réglage de qualité Basse à Ultra\n\nAperçu : les quêtes, combats, comptes et amis arrivent dans les prochaines versions."
+    }
+  ]
+}
