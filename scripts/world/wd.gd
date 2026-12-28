@@ -29,10 +29,36 @@ static func load_all() -> void:
 	d = JSON.parse_string(FileAccess.get_file_as_string("res://assets/world/monde.json"))
 	towns = d.towns
 	for t in towns: town_by_id[t.id] = t
+	_build_seg_grid()
 	if FileAccess.file_exists("res://assets/world/ponts.json"):
 		ponts = JSON.parse_string(FileAccess.get_file_as_string("res://assets/world/ponts.json"))
 		for p in ponts: _pont_prep(p)
 	loaded = true
+
+## ---------- distance exacte aux chemins (herbe, arbres) ----------
+static var seg_grid := {}      # Vector2i (cases de 64 m) -> [[ax, az, bx, bz], …]
+
+static func _build_seg_grid() -> void:
+	for r in d.roads:
+		for i in (r as Array).size() - 1:
+			var a := Vector2(r[i][0], r[i][1]); var b := Vector2(r[i + 1][0], r[i + 1][1])
+			var lo := a.min(b) - Vector2(10, 10); var hi := a.max(b) + Vector2(10, 10)
+			for cx in range(floori(lo.x / 64.0), floori(hi.x / 64.0) + 1):
+				for cz in range(floori(lo.y / 64.0), floori(hi.y / 64.0) + 1):
+					var k := Vector2i(cx, cz)
+					if not seg_grid.has(k): seg_grid[k] = []
+					seg_grid[k].append([a, b])
+
+static func road_dist_exact(x: float, z: float, maxd := 10.0) -> float:
+	var segs = seg_grid.get(Vector2i(floori(x / 64.0), floori(z / 64.0)), null)
+	if segs == null: return maxd
+	var p := Vector2(x, z); var best := maxd
+	for sg in segs:
+		var a: Vector2 = sg[0]; var b: Vector2 = sg[1]
+		var ab := b - a; var L2 := ab.length_squared()
+		var t := clampf((p - a).dot(ab) / maxf(L2, 0.0001), 0.0, 1.0)
+		best = minf(best, p.distance_to(a + ab * t))
+	return best
 
 ## ---------- petits ponts (rues et chemins au-dessus de l'eau) ----------
 static var ponts := []

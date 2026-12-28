@@ -407,7 +407,7 @@ func _gen_tile(key: Vector2i) -> Dictionary:
 				if busy: continue
 				var h := WD.h0(x, z)
 				if h < 0.4: continue
-				if WD.road_dist(x, z) < 4.5: continue
+				if WD.road_dist(x, z) < 4.5 or WD.road_dist_exact(x, z) < 4.5: continue
 				var r := WD.region_at(x, z)
 				var n := sin(x * 0.021) * cos(z * 0.019) + 0.5 * sin(x * 0.07 + z * 0.05)
 				var q := rng.randf()
@@ -495,7 +495,7 @@ func _gen_tile(key: Vector2i) -> Dictionary:
 						var busy := false
 						for t in tw:
 							if Vector2(x - t.x, z - t.z).length() < t.r + 4.0: busy = true; break
-						if busy or WD.road_dist(x, z) < 3.5: continue
+						if busy or WD.road_dist_exact(x, z) < 3.5: continue
 						# berges herbeuses seulement (pas les plages de sable ni la neige)
 						var grassy := false; var bad := false
 						for o in [Vector2(0, 0), Vector2(8, 0), Vector2(-8, 0), Vector2(0, 8), Vector2(0, -8)]:
@@ -519,7 +519,7 @@ func _gen_tile(key: Vector2i) -> Dictionary:
 				var c := rng.randi() % 5
 				if WD.sol_at(x, z) != WD.Sol.HERBE: continue
 				var h := WD.h0(x, z)
-				if h < 0.4 or h > 22.0 or WD.road_dist(x, z) < 3.0: continue
+				if h < 0.4 or h > 22.0 or WD.road_dist(x, z) < 3.0 or WD.road_dist_exact(x, z) < 3.0: continue
 				var busy := false
 				for t in tw:
 					if Vector2(x - t.x, z - t.z).length() < t.r + 1.0: busy = true; break

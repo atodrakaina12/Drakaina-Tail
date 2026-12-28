@@ -116,7 +116,7 @@ func _build_patch(k: Vector2i) -> Array:
 			if s != WD.Sol.HERBE and s != WD.Sol.EDOLAS: continue
 			var hh := WD.h0(px, pz)
 			if hh < WD.SEA + 0.9: continue
-			var rd := WD.road_dist(px, pz)
+			var rd := minf(WD.road_dist(px, pz), WD.road_dist_exact(px, pz))
 			if rd < 2.5 + r.randf() * 1.2: continue
 			var n := WD.normal(px, pz)
 			if n.y < 0.8: continue
