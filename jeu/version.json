@@ -1,6 +1,12 @@
 {
   "history": [
     {
+      "version": "2.0.0",
+      "name": "Le grand passage à Godot",
+      "date": "2026-12-28",
+      "notes": "- Drakaina Tail passe au moteur Godot : lumière, ombres douces, brume, jour et nuit, forêts et herbe qui bougent au vent\n- Nouveau menu principal : Nouvelle aventure, Continuer l'aventure, Comment jouer, Réglages\n- Création de ton mage : nom, élément magique (feu, glace, foudre, céleste, ténèbres), personnage, couleur des cheveux, des yeux, de la peau, de la tenue et des accessoires, taille\n- Quêtes : le chapitre 1 « L'emblème noir » et 6 quêtes secondaires à Magnélia, avec « ! » et « ? » au-dessus des habitants, suivi à droite, journal (J) et flèche vers l'objectif\n- 14 habitants nommés qui parlent avec une voix (voix françaises de Windows), dialogues en bas de l'écran\n- Sons : musique, vent, oiseaux le jour, grillons et chouette la nuit, fleuve, fontaine, rumeur de la ville, pas sur la pierre, l'herbe et le bois\n- Niveau, expérience, joyaux et sac ; sauvegarde automatique\n- Réglages : qualité graphique, musique, ambiance, effets, voix, sensibilité de la souris\n\nLes combats, les autres villes, les comptes et les amis reviennent dans les prochaines mises à jour."
+    },
+    {
       "version": "0.1.0",
       "name": "Aperçu Godot : Magnélia",
       "date": "2026-12-28",
