@@ -1,0 +1,361 @@
+extends Node3D
+## Drakaina Tail · Refonte (test) — le nouveau royaume de Fiora, étape 2 : le sol réaliste.
+## On s'y promène à pied, on peut voler (F) et se téléporter en cliquant sur la carte (M).
+## Arguments de test : --vue=<nom> [--out=fichier.png] [--frames=N] [--heure=H] [--q=0..3]
+
+var terrain: Terrain
+var eaux: Eaux
+var sky: SkyCycle
+var rig: CameraRig
+var player: Player
+var flying := false
+var fly_cam: Camera3D
+var fly_speed := 80.0
+var fly_yaw := 0.0
+var fly_pitch := -0.2
+var quality := 2
+var hud: Label
+var help: Label
+var map_ui: Control
+var map_tex: TextureRect
+var map_dot: Control
+var vue := ""
+var test := ""
+var out_path := ""
+var frames := 30
+var hud_t := 0.0
+
+const VUES := {
+	# nom : [u, v, hauteur au-dessus du sol, u visé, v visé, hauteur visée, heure]
+	"plaines": [0.3815, 0.5225, 2.0, 0.402, 0.404, 250.0, 16.5],
+	"magnelia": [0.366, 0.498, 14.0, 0.40, 0.47, 60.0, 17.2],
+	"montagne": [0.386, 0.432, 30.0, 0.402, 0.404, 500.0, 15.0],
+	"neige": [0.300, 0.205, 3.0, 0.42, 0.10, 1400.0, 15.5],
+	"desert": [0.352, 0.888, 2.0, 0.30, 0.92, 0.0, 17.5],
+	"canyon": [0.692, 0.872, 25.0, 0.672, 0.886, -80.0, 16.0],
+	"plage": [0.2935, 0.616, 2.0, 0.262, 0.626, 0.0, 18.0],
+	"foret": [0.441, 0.478, 1.8, 0.445, 0.474, 0.5, 14.5],
+	"lac": [0.535, 0.488, 6.0, 0.58, 0.47, 0.0, 17.8],
+	"aerien": [0.355, 0.575, 700.0, 0.47, 0.45, 0.0, 16.8],
+	"sol": [0.3815, 0.5225, 1.7, 0.3816, 0.5222, 0.0, 14.0],
+	"cote_haut": [0.305, 0.50, 300.0, 0.27, 0.50, 0.0, 15.0],
+	"cote": [0.3005, 0.488, 30.0, 0.235, 0.505, 0.0, 17.6],
+}
+
+func _setup_inputs():
+	var keys := {
+		"avancer": [KEY_W, KEY_UP], "reculer": [KEY_S, KEY_DOWN], "gauche": [KEY_A], "droite": [KEY_D],
+		"sprint": [KEY_SHIFT], "marcher": [KEY_CTRL], "marche_bascule": [KEY_V], "sauter": [KEY_SPACE],
+		"cam_gauche": [KEY_LEFT], "cam_droite": [KEY_RIGHT], "cam_haut": [KEY_PAGEUP], "cam_bas": [KEY_PAGEDOWN],
+		"voler": [KEY_F], "carte": [KEY_M], "plein_ecran": [KEY_F11], "qualite": [KEY_F2],
+		"heure_moins": [KEY_BRACKETLEFT, KEY_KP_SUBTRACT], "heure_plus": [KEY_BRACKETRIGHT, KEY_KP_ADD], "heure_pause": [KEY_P],
+		"menu": [KEY_ESCAPE],
+	}
+	for a in keys:
+		if not InputMap.has_action(a): InputMap.add_action(a, 0.2)
+		for k in keys[a]:
+			var e := InputEventKey.new()
+			if k in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_V, KEY_F, KEY_M, KEY_P]: e.physical_keycode = k
+			else: e.keycode = k
+			InputMap.action_add_event(a, e)
+	var pads := {"gauche": [JOY_AXIS_LEFT_X, -1.0], "droite": [JOY_AXIS_LEFT_X, 1.0], "avancer": [JOY_AXIS_LEFT_Y, -1.0], "reculer": [JOY_AXIS_LEFT_Y, 1.0],
+		"cam_gauche": [JOY_AXIS_RIGHT_X, -1.0], "cam_droite": [JOY_AXIS_RIGHT_X, 1.0], "cam_haut": [JOY_AXIS_RIGHT_Y, -1.0], "cam_bas": [JOY_AXIS_RIGHT_Y, 1.0]}
+	for a in pads:
+		var e := InputEventJoypadMotion.new(); e.axis = pads[a][0]; e.axis_value = pads[a][1]
+		InputMap.action_add_event(a, e)
+	for pair in [["sauter", JOY_BUTTON_A], ["sprint", JOY_BUTTON_LEFT_SHOULDER], ["carte", JOY_BUTTON_BACK], ["voler", JOY_BUTTON_Y]]:
+		var e := InputEventJoypadButton.new(); e.button_index = pair[1]
+		InputMap.action_add_event(pair[0], e)
+
+func _ready():
+	var heure := -1.0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--vue="): vue = a.substr(6)
+		elif a.begins_with("--out="): out_path = a.substr(6)
+		elif a.begins_with("--frames="): frames = int(a.substr(9))
+		elif a.begins_with("--heure="): heure = float(a.substr(8))
+		elif a.begins_with("--q="): quality = int(a.substr(4))
+		elif a.begins_with("--test="): test = a.substr(7)
+	if vue == "" and test == "": DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
+	_setup_inputs()
+	WD.load_all()
+	sky = SkyCycle.new(); sky.name = "Ciel"; add_child(sky)
+	sky.setup(self, quality)
+	_big_world_air()
+	terrain = Terrain.new(); terrain.name = "Sol"; add_child(terrain)
+	terrain.setup(quality)
+	eaux = Eaux.new(); eaux.name = "Eaux"; add_child(eaux)
+	eaux.setup()
+	rig = CameraRig.new(); rig.name = "CameraRig"; add_child(rig)
+	rig.cam.far = 40000.0
+	fly_cam = Camera3D.new(); fly_cam.name = "CameraVol"; fly_cam.fov = 64.0; fly_cam.near = 0.1; fly_cam.far = 40000.0
+	add_child(fly_cam)
+	player = Player.new(); player.name = "Joueur"
+	add_child(player)
+	player.setup("fille", rig)
+	var start: Dictionary = WD.lieu("magnolia")
+	teleport(float(start.get("x", -4000.0)), float(start.get("z", 0.0)))
+	rig.cam.current = true
+	_build_ui()
+	if heure >= 0.0: sky.hour = heure
+	if test != "":
+		_run_test()
+	elif vue != "":
+		_run_vue()
+	else:
+		sky.hour = 16.5
+		rig.enabled = true
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+## un monde de 32 km : brume légère et lointaine, on voit les montagnes à l'horizon
+func _big_world_air() -> void:
+	var env := sky.env
+	env.fog_density = 0.00006
+	env.fog_aerial_perspective = 0.3
+	env.fog_sky_affect = 0.2
+	env.fog_height = 250.0
+	env.fog_height_density = 0.0004
+	env.volumetric_fog_length = 160.0
+	env.volumetric_fog_density = 0.0007
+	env.fog_sky_affect = 0.2
+
+func teleport(x: float, z: float) -> void:
+	# si l'on vise la mer ou un lac, on cherche la terre ferme la plus proche
+	if _wet(x, z):
+		var best := Vector2(x, z); var found := false
+		for r in range(16, 2400, 16):
+			for k in 24:
+				var a := k * TAU / 24.0
+				var px := x + cos(a) * r; var pz := z + sin(a) * r
+				if not _wet(px, pz):
+					best = Vector2(px, pz); found = true; break
+			if found: break
+		x = best.x; z = best.y
+	var y := WD.h0(x, z)
+	player.global_position = Vector3(x, y + 0.2, z)
+	player.velocity = Vector3.ZERO
+	terrain.update_physics(player.global_position, true)
+	rig.focus = Vector3.ZERO
+	terrain.update_view(player.global_position + Vector3(0, 3, 0))
+
+func _wet(x: float, z: float) -> bool:
+	return WD.h0(x, z) < WD.SEA + 0.4 or (eaux != null and eaux.water_level(x, z) > -999.0)
+
+func _process(delta: float) -> void:
+	var cp: Vector3 = fly_cam.global_position if flying else rig.cam.global_position
+	if flying and vue == "": _fly(delta)
+	terrain.update_view(cp)
+	terrain.update_physics(player.global_position)
+	eaux.follow(cp)
+	RenderingServer.global_shader_parameter_set("player_pos", player.global_position)
+	RenderingServer.global_shader_parameter_set("lod_center", cp)
+	hud_t -= delta
+	if hud_t <= 0.0 and hud:
+		hud_t = 0.25
+		_update_hud(cp)
+	if map_ui and map_ui.visible: _place_dot()
+
+func _update_hud(cp: Vector3) -> void:
+	var p := player.global_position if not flying else cp
+	var r := WD.region_at(p.x, p.z)
+	var l := WD.lieu_proche(p.x, p.z, 700.0)
+	var t := "%s  (niv. %s)" % [r.get("n", "?"), r.get("lv", "?")]
+	if not l.is_empty(): t += "\nPrès de : %s" % l.n
+	t += "\nx %.0f  z %.0f  ·  altitude %.0f m" % [p.x, p.z, WD.h0(p.x, p.z)]
+	t += "\n%s  ·  %02d h %02d  ·  %d img/s" % ["en vol (%.0f m/s)" % fly_speed if flying else "à pied", int(sky.hour), int(fmod(sky.hour, 1.0) * 60.0), Engine.get_frames_per_second()]
+	hud.text = t
+
+func _unhandled_input(e: InputEvent) -> void:
+	if vue != "": return
+	if map_ui.visible:
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			_map_click(e.position)
+		elif e.is_action_pressed("carte") or e.is_action_pressed("menu"):
+			_toggle_map()
+		return
+	if e.is_action_pressed("carte"): _toggle_map()
+	elif e.is_action_pressed("voler"): set_flying(not flying)
+	elif e.is_action_pressed("plein_ecran"):
+		var fs := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED if fs else DisplayServer.WINDOW_MODE_FULLSCREEN)
+	elif e.is_action_pressed("qualite"):
+		quality = (quality + 1) % 4
+		terrain.set_quality(quality); sky.apply_quality(quality)
+		_toast("Qualité : %s" % ["basse", "moyenne", "haute", "ultra"][quality])
+	elif e.is_action_pressed("heure_moins"): sky.hour = fmod(sky.hour + 23.5, 24.0)
+	elif e.is_action_pressed("heure_plus"): sky.hour = fmod(sky.hour + 0.5, 24.0)
+	elif e.is_action_pressed("heure_pause"):
+		sky.frozen = not sky.frozen
+		_toast("Heure figée" if sky.frozen else "Le temps passe")
+	elif e.is_action_pressed("menu"):
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED: Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		else: get_tree().quit()
+	elif flying and e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		fly_yaw -= e.relative.x * 0.0026
+		fly_pitch = clampf(fly_pitch - e.relative.y * 0.0026, -1.5, 1.5)
+	elif flying and e is InputEventMouseButton and e.pressed:
+		if e.button_index == MOUSE_BUTTON_WHEEL_UP: fly_speed = clampf(fly_speed * 1.25, 5.0, 2500.0)
+		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN: fly_speed = clampf(fly_speed / 1.25, 5.0, 2500.0)
+		elif Input.mouse_mode != Input.MOUSE_MODE_CAPTURED: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+## vol libre : la caméra se détache, le personnage attend ; en reposant le pied on atterrit dessous
+func set_flying(on: bool) -> void:
+	if on == flying: return
+	flying = on
+	if on:
+		fly_cam.global_transform = rig.cam.global_transform
+		var f := -rig.cam.global_transform.basis.z
+		fly_yaw = atan2(-f.x, -f.z); fly_pitch = asin(clampf(f.y, -1.0, 1.0))
+		fly_cam.current = true
+		rig.enabled = false
+		player.frozen = true
+		_toast("Vol : ZQSD/WASD, Espace monte, Ctrl descend, Maj accélère, molette = vitesse. F pour atterrir.")
+	else:
+		var p := fly_cam.global_position
+		teleport(p.x, p.z)
+		player.frozen = false
+		rig.cam.current = true
+		rig.enabled = true
+
+func _fly(delta: float) -> void:
+	var b := Basis.from_euler(Vector3(fly_pitch, fly_yaw, 0.0))
+	var inp := Input.get_vector("gauche", "droite", "avancer", "reculer")
+	var mv := b * Vector3(inp.x, 0.0, inp.y)
+	if Input.is_action_pressed("sauter"): mv.y += 1.0
+	if Input.is_key_pressed(KEY_CTRL): mv.y -= 1.0
+	var sp := fly_speed * (4.0 if Input.is_action_pressed("sprint") else 1.0)
+	var p := fly_cam.global_position + mv * sp * delta
+	p.x = clampf(p.x, -WD.HALF, WD.HALF); p.z = clampf(p.z, -WD.HALF, WD.HALF)
+	p.y = clampf(p.y, maxf(WD.h0(p.x, p.z), WD.SEA) + 1.5, 6000.0)
+	fly_cam.global_transform = Transform3D(b, p)
+
+# ---------------------------------------------------------------- interface
+func _build_ui() -> void:
+	var cl := CanvasLayer.new(); cl.name = "Interface"; add_child(cl)
+	var font: Font = load("res://assets/fonts/AlegreyaSans-Medium.ttf")
+	var bold: Font = load("res://assets/fonts/AlegreyaSans-Bold.ttf")
+	hud = Label.new(); hud.position = Vector2(18, 14)
+	hud.add_theme_font_override("font", bold); hud.add_theme_font_size_override("font_size", 19)
+	hud.add_theme_color_override("font_color", Color(1, 0.97, 0.9))
+	hud.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75)); hud.add_theme_constant_override("outline_size", 6)
+	cl.add_child(hud)
+	help = Label.new()
+	help.text = "Refonte (test) · ZQSD / WASD : marcher · Maj : courir · Espace : sauter · F : voler · M : carte et téléportation · [ ] : heure · P : figer l'heure · F2 : qualité · F11 : plein écran · Échap : souris / quitter"
+	help.anchor_top = 1.0; help.anchor_bottom = 1.0; help.offset_top = -34; help.offset_left = 18
+	help.add_theme_font_override("font", font); help.add_theme_font_size_override("font_size", 16)
+	help.add_theme_color_override("font_color", Color(1, 1, 1, 0.92))
+	help.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7)); help.add_theme_constant_override("outline_size", 5)
+	cl.add_child(help)
+	map_ui = Control.new(); map_ui.set_anchors_preset(Control.PRESET_FULL_RECT); map_ui.visible = false
+	var bg := ColorRect.new(); bg.color = Color(0.02, 0.03, 0.06, 0.88); bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	map_ui.add_child(bg)
+	map_tex = TextureRect.new(); map_tex.texture = load("res://assets/ui/carte.jpg")
+	map_tex.set_anchors_preset(Control.PRESET_FULL_RECT)
+	map_tex.offset_top = 40; map_tex.offset_bottom = -40; map_tex.offset_left = 40; map_tex.offset_right = -40
+	map_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; map_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	map_ui.add_child(map_tex)
+	map_dot = ColorRect.new(); map_dot.color = Color(1.0, 0.2, 0.15); map_dot.size = Vector2(12, 12)
+	map_ui.add_child(map_dot)
+	var mt := Label.new(); mt.text = "Carte du royaume de Fiora — clique pour t'y rendre · M ou Échap pour fermer"
+	mt.position = Vector2(46, 8); mt.add_theme_font_override("font", bold); mt.add_theme_font_size_override("font_size", 20)
+	map_ui.add_child(mt)
+	cl.add_child(map_ui)
+	_toast_label = Label.new(); _toast_label.anchor_left = 0.5; _toast_label.anchor_right = 0.5; _toast_label.offset_top = 90
+	_toast_label.grow_horizontal = Control.GROW_DIRECTION_BOTH; _toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast_label.add_theme_font_override("font", bold); _toast_label.add_theme_font_size_override("font_size", 20)
+	_toast_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8)); _toast_label.add_theme_constant_override("outline_size", 6)
+	cl.add_child(_toast_label)
+
+var _toast_label: Label
+var _toast_id := 0
+
+func _toast(t: String) -> void:
+	_toast_label.text = t; _toast_label.visible = true
+	_toast_id += 1
+	var me := _toast_id
+	await get_tree().create_timer(4.0).timeout
+	if me == _toast_id: _toast_label.visible = false
+
+func _map_rect() -> Rect2:
+	var r := map_tex.get_global_rect()
+	var s := minf(r.size.x, r.size.y)
+	return Rect2(r.position + (r.size - Vector2(s, s)) * 0.5, Vector2(s, s))
+
+func _toggle_map() -> void:
+	map_ui.visible = not map_ui.visible
+	rig.menu_open = map_ui.visible
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if map_ui.visible else Input.MOUSE_MODE_CAPTURED
+	_place_dot()
+
+func _place_dot() -> void:
+	var r := _map_rect()
+	var p: Vector3 = fly_cam.global_position if flying else player.global_position
+	var uv := Vector2((p.x + WD.HALF) / WD.WORLD, (p.z + WD.HALF) / WD.WORLD)
+	map_dot.position = r.position + uv * r.size - map_dot.size * 0.5
+
+func _map_click(pos: Vector2) -> void:
+	var r := _map_rect()
+	if not r.has_point(pos): return
+	var uv := (pos - r.position) / r.size
+	if flying: set_flying(false)
+	teleport(uv.x * WD.WORLD - WD.HALF, uv.y * WD.WORLD - WD.HALF)
+	_toggle_map()
+	var l := WD.lieu_proche(player.global_position.x, player.global_position.z, 1500.0)
+	_toast("Téléporté%s" % ((" près de " + l.n) if not l.is_empty() else ""))
+
+# ---------------------------------------------------------------- vues de test (captures)
+func _run_vue() -> void:
+	hud.visible = false; help.visible = false
+	var names := vue.split(",")
+	for nm in names:
+		await _one_vue(nm, out_path if names.size() == 1 and out_path != "" else "/tmp/vue_%s.png" % nm)
+	get_tree().quit()
+
+func _one_vue(nm: String, path: String) -> void:
+	var v: Array = VUES.get(nm, VUES.plaines)
+	var x := float(v[0]) * WD.WORLD - WD.HALF; var z := float(v[1]) * WD.WORLD - WD.HALF
+	var tx := float(v[3]) * WD.WORLD - WD.HALF; var tz := float(v[4]) * WD.WORLD - WD.HALF
+	var y := maxf(WD.h0(x, z), WD.SEA) + float(v[2])
+	var ty := maxf(WD.h0(tx, tz), WD.SEA) + float(v[5])
+	sky.hour = float(v[6]); sky.frozen = true
+	player.global_position = Vector3(x, WD.h0(x, z), z) + Vector3(3, 0, 3)
+	player.frozen = true
+	fly_cam.global_transform = Transform3D(Basis.IDENTITY, Vector3(x, y, z)).looking_at(Vector3(tx, ty, tz), Vector3.UP)
+	fly_cam.current = true
+	flying = true
+	RenderingServer.global_shader_parameter_set("lod_center", fly_cam.global_position)
+	for i in frames:
+		terrain.update_view(fly_cam.global_position)
+		eaux.follow(fly_cam.global_position)
+		await get_tree().process_frame
+	var img := get_viewport().get_texture().get_image()
+	img.save_png(path)
+	print("vue enregistrée : ", path)
+
+# ---------------------------------------------------------------- test : marcher sur le nouveau sol
+func _run_test() -> void:
+	hud.visible = false
+	await get_tree().create_timer(0.5).timeout
+	var ok := true
+	for spot in [["magnolia", Vector2(40, 60)], ["givrelune", Vector2(30, 0)], ["sablor", Vector2(80, 40)], ["kharzem", Vector2(-60, 20)], ["era", Vector2(0, 30)]]:
+		var l: Dictionary = WD.lieu(spot[0])
+		teleport(float(l.x) + spot[1].x, float(l.z) + spot[1].y)
+		await get_tree().create_timer(0.6).timeout
+		var p0 := player.global_position
+		player.auto_input = Vector2(0.3, -1.0); player.auto_sprint = true
+		var worst := 0.0; var t := 0.0
+		while t < 6.0:
+			await get_tree().physics_frame
+			t += 1.0 / 60.0
+			var p := player.global_position
+			var g := WD.h0(p.x, p.z)
+			if player.is_on_floor(): worst = maxf(worst, absf(p.y - g))
+		player.auto_input = Vector2.ZERO; player.auto_sprint = false
+		var p1 := player.global_position
+		var dist := Vector2(p1.x - p0.x, p1.z - p0.z).length()
+		var g1 := WD.h0(p1.x, p1.z)
+		var line := "%-10s parcouru %5.1f m  écart au sol %.2f m (pire %.2f)  au sol %s  pente %.2f" % [spot[0], dist, p1.y - g1, worst, player.is_on_floor(), 1.0 - WD.normal(p1.x, p1.z).y]
+		print(line)
+		if dist < 15.0 or absf(p1.y - g1) > 0.6 or p1.y < g1 - 1.0: ok = false
+	print("TEST MARCHE : ", "OK" if ok else "ÉCHEC")
+	get_tree().quit()

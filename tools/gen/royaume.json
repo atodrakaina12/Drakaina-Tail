@@ -1,0 +1,814 @@
+{
+  "nom": "Royaume de Fiora",
+  "note": "u vers l'est, v vers le sud (0..1, 1 = 32,77 km). Positions proposées ; corrigées ensuite sur le relief (terre ferme, pas trop pentue).",
+  "lieux": [
+    {
+      "id": "magnolia",
+      "n": "Magnélia",
+      "t": "ville",
+      "u": 0.372,
+      "v": 0.493,
+      "riviere": true
+    },
+    {
+      "id": "hargeon",
+      "n": "Port de Hargane",
+      "t": "port",
+      "u": 0.322,
+      "v": 0.502,
+      "cote": true
+    },
+    {
+      "id": "akane",
+      "n": "Station d'Akaré",
+      "t": "ville",
+      "u": 0.305,
+      "v": 0.628,
+      "cote": true
+    },
+    {
+      "id": "clover",
+      "n": "Clovis",
+      "t": "ville",
+      "u": 0.368,
+      "v": 0.575
+    },
+    {
+      "id": "onibus",
+      "n": "Onibra",
+      "t": "ville",
+      "u": 0.343,
+      "v": 0.438
+    },
+    {
+      "id": "oak",
+      "n": "Oaklen",
+      "t": "ville",
+      "u": 0.338,
+      "v": 0.545
+    },
+    {
+      "id": "oakruines",
+      "n": "Ancienne guilde d'Oaklen",
+      "t": "site",
+      "u": 0.33,
+      "v": 0.558
+    },
+    {
+      "id": "shirotsume",
+      "n": "Shirotsuki",
+      "t": "ville",
+      "u": 0.452,
+      "v": 0.42
+    },
+    {
+      "id": "refuge",
+      "n": "Refuge du mont Hakoré",
+      "t": "site",
+      "u": 0.396,
+      "v": 0.416
+    },
+    {
+      "id": "manoir",
+      "n": "Manoir abandonné",
+      "t": "site",
+      "u": 0.464,
+      "v": 0.398
+    },
+    {
+      "id": "kunugi",
+      "n": "Kunagi",
+      "t": "ville",
+      "u": 0.346,
+      "v": 0.384
+    },
+    {
+      "id": "oshibana",
+      "n": "Oshibara",
+      "t": "ville",
+      "u": 0.405,
+      "v": 0.36
+    },
+    {
+      "id": "hosenka",
+      "n": "Hosenkaï",
+      "t": "ville",
+      "u": 0.468,
+      "v": 0.364
+    },
+    {
+      "id": "era",
+      "n": "Éras",
+      "t": "ville",
+      "u": 0.526,
+      "v": 0.414
+    },
+    {
+      "id": "crocus",
+      "n": "Crocéa",
+      "t": "capitale",
+      "u": 0.5,
+      "v": 0.492,
+      "riviere": true
+    },
+    {
+      "id": "acalypha",
+      "n": "Acalyne",
+      "t": "ville",
+      "u": 0.604,
+      "v": 0.462
+    },
+    {
+      "id": "margaret",
+      "n": "Margarel",
+      "t": "ville",
+      "u": 0.588,
+      "v": 0.624
+    },
+    {
+      "id": "ruines",
+      "n": "Ruines du sud",
+      "t": "site",
+      "u": 0.47,
+      "v": 0.585
+    },
+    {
+      "id": "freesia",
+      "n": "Freesiane",
+      "t": "ville",
+      "u": 0.345,
+      "v": 0.66
+    },
+    {
+      "id": "mildian",
+      "n": "Mildane",
+      "t": "ville",
+      "u": 0.44,
+      "v": 0.655
+    },
+    {
+      "id": "nirvanis",
+      "n": "Cité de Nirvanis",
+      "t": "site",
+      "u": 0.395,
+      "v": 0.695
+    },
+    {
+      "id": "dragons",
+      "n": "Cimetière des Dragons",
+      "t": "site",
+      "u": 0.52,
+      "v": 0.68
+    },
+    {
+      "id": "galuna",
+      "n": "Galunéa",
+      "t": "village",
+      "u": 0.262,
+      "v": 0.622
+    },
+    {
+      "id": "tour",
+      "n": "Tour du Paradis",
+      "t": "site",
+      "u": 0.268,
+      "v": 0.428
+    },
+    {
+      "id": "camptenro",
+      "n": "Camp de Tenrya",
+      "t": "village",
+      "u": 0.238,
+      "v": 0.5
+    },
+    {
+      "id": "tombe",
+      "n": "Tombe du premier maître",
+      "t": "site",
+      "u": 0.214,
+      "v": 0.488
+    },
+    {
+      "id": "pegase",
+      "n": "Guilde Pégase d'Azur",
+      "t": "guilde",
+      "u": 0.432,
+      "v": 0.372
+    },
+    {
+      "id": "lamya",
+      "n": "Guilde Écaille de Lamya",
+      "t": "guilde",
+      "u": 0.46,
+      "v": 0.638
+    },
+    {
+      "id": "sabre",
+      "n": "Guilde Croc de Sabre",
+      "t": "guilde",
+      "u": 0.54,
+      "v": 0.54
+    },
+    {
+      "id": "cerbere",
+      "n": "Guilde Quatuor Cerbère",
+      "t": "guilde",
+      "u": 0.42,
+      "v": 0.562
+    },
+    {
+      "id": "sirene",
+      "n": "Guilde Nageoire de Sirène",
+      "t": "guilde",
+      "u": 0.306,
+      "v": 0.684
+    },
+    {
+      "id": "kait",
+      "n": "Refuge de Kaït",
+      "t": "guilde",
+      "u": 0.395,
+      "v": 0.63
+    },
+    {
+      "id": "fees",
+      "n": "Collines-aux-Fées",
+      "t": "guilde",
+      "u": 0.42,
+      "v": 0.532
+    },
+    {
+      "id": "ogre",
+      "n": "Guilde Ogre du Crépuscule",
+      "t": "guilde",
+      "u": 0.333,
+      "v": 0.412
+    },
+    {
+      "id": "boisfer",
+      "n": "Repaire de Bois-de-Fer",
+      "t": "guilde",
+      "u": 0.492,
+      "v": 0.386
+    },
+    {
+      "id": "corbeau",
+      "n": "Tour de la Queue du Corbeau",
+      "t": "site",
+      "u": 0.355,
+      "v": 0.262
+    },
+    {
+      "id": "tartare",
+      "n": "Cube de Tartare",
+      "t": "site",
+      "u": 0.445,
+      "v": 0.23
+    },
+    {
+      "id": "v0",
+      "n": "Valcrest",
+      "t": "village",
+      "u": 0.3,
+      "v": 0.3
+    },
+    {
+      "id": "v1",
+      "n": "Combe-aux-Loups",
+      "t": "village",
+      "u": 0.395,
+      "v": 0.29
+    },
+    {
+      "id": "v2",
+      "n": "Pierrefeu",
+      "t": "village",
+      "u": 0.47,
+      "v": 0.3
+    },
+    {
+      "id": "v3",
+      "n": "Hautecime",
+      "t": "village",
+      "u": 0.56,
+      "v": 0.28
+    },
+    {
+      "id": "v4",
+      "n": "Lunebrume",
+      "t": "village",
+      "u": 0.33,
+      "v": 0.225
+    },
+    {
+      "id": "v5",
+      "n": "Rochebrune",
+      "t": "village",
+      "u": 0.42,
+      "v": 0.205
+    },
+    {
+      "id": "v6",
+      "n": "Fierlac",
+      "t": "village",
+      "u": 0.535,
+      "v": 0.262
+    },
+    {
+      "id": "givrelune",
+      "n": "Givrelune",
+      "t": "ville",
+      "u": 0.3,
+      "v": 0.168
+    },
+    {
+      "id": "portbanquise",
+      "n": "Port-Banquise",
+      "t": "port",
+      "u": 0.072,
+      "v": 0.15,
+      "cote": true
+    },
+    {
+      "id": "neves",
+      "n": "Hameau des Névés",
+      "t": "village",
+      "u": 0.64,
+      "v": 0.16
+    },
+    {
+      "id": "aurores",
+      "n": "Sanctuaire des Aurores",
+      "t": "site",
+      "u": 0.2,
+      "v": 0.06
+    },
+    {
+      "id": "v7",
+      "n": "Bois-Joli",
+      "t": "village",
+      "u": 0.65,
+      "v": 0.3
+    },
+    {
+      "id": "v8",
+      "n": "Brisevent",
+      "t": "village",
+      "u": 0.64,
+      "v": 0.42
+    },
+    {
+      "id": "v9",
+      "n": "Val-Doré",
+      "t": "village",
+      "u": 0.72,
+      "v": 0.36
+    },
+    {
+      "id": "v10",
+      "n": "Fontclaire",
+      "t": "village",
+      "u": 0.7,
+      "v": 0.47
+    },
+    {
+      "id": "v11",
+      "n": "Port-Azur",
+      "t": "port",
+      "u": 0.892,
+      "v": 0.285,
+      "cote": true
+    },
+    {
+      "id": "v12",
+      "n": "Mirevale",
+      "t": "village",
+      "u": 0.69,
+      "v": 0.56
+    },
+    {
+      "id": "v13",
+      "n": "Clairbois",
+      "t": "village",
+      "u": 0.75,
+      "v": 0.52
+    },
+    {
+      "id": "edocite",
+      "n": "Cité royale d'Edoria",
+      "t": "ville",
+      "u": 0.925,
+      "v": 0.45
+    },
+    {
+      "id": "edovillage",
+      "n": "Village de la résistance",
+      "t": "village",
+      "u": 0.91,
+      "v": 0.54
+    },
+    {
+      "id": "v14",
+      "n": "Saule-Pleureur",
+      "t": "village",
+      "u": 0.64,
+      "v": 0.7
+    },
+    {
+      "id": "v15",
+      "n": "Ventaile",
+      "t": "village",
+      "u": 0.34,
+      "v": 0.722
+    },
+    {
+      "id": "v16",
+      "n": "Cœur-d'Argent",
+      "t": "village",
+      "u": 0.45,
+      "v": 0.725
+    },
+    {
+      "id": "v17",
+      "n": "Roseraie",
+      "t": "village",
+      "u": 0.56,
+      "v": 0.72
+    },
+    {
+      "id": "v18",
+      "n": "Bellefleur",
+      "t": "village",
+      "u": 0.4,
+      "v": 0.775
+    },
+    {
+      "id": "v19",
+      "n": "Sombrecombe",
+      "t": "village",
+      "u": 0.5,
+      "v": 0.785
+    },
+    {
+      "id": "v20",
+      "n": "Aubeclaire",
+      "t": "village",
+      "u": 0.61,
+      "v": 0.77
+    },
+    {
+      "id": "sablor",
+      "n": "Sablor",
+      "t": "ville",
+      "u": 0.35,
+      "v": 0.86
+    },
+    {
+      "id": "kharzem",
+      "n": "Kharzem",
+      "t": "ville",
+      "u": 0.685,
+      "v": 0.865
+    },
+    {
+      "id": "campnomade",
+      "n": "Camp des Nomades",
+      "t": "village",
+      "u": 0.17,
+      "v": 0.9
+    },
+    {
+      "id": "v21",
+      "n": "Azuria",
+      "t": "village",
+      "u": 0.152,
+      "v": 0.392
+    },
+    {
+      "id": "v22",
+      "n": "Corallis",
+      "t": "village",
+      "u": 0.146,
+      "v": 0.566
+    },
+    {
+      "id": "v23",
+      "n": "Brumeval",
+      "t": "village",
+      "u": 0.118,
+      "v": 0.47
+    },
+    {
+      "id": "v24",
+      "n": "Phare-Saint",
+      "t": "village",
+      "u": 0.186,
+      "v": 0.648
+    },
+    {
+      "id": "v25",
+      "n": "Solvane",
+      "t": "village",
+      "u": 0.192,
+      "v": 0.348
+    },
+    {
+      "id": "portcorail",
+      "n": "Port-Corail",
+      "t": "port",
+      "u": 0.08,
+      "v": 0.565,
+      "cote": true
+    },
+    {
+      "id": "forgerons",
+      "n": "Village des Forgerons",
+      "t": "village",
+      "u": 0.088,
+      "v": 0.43
+    }
+  ],
+  "regions": [
+    {
+      "n": "Plaines de Magnélia",
+      "u": 0.395,
+      "v": 0.512,
+      "lv": "1-3"
+    },
+    {
+      "n": "Forêt de l'Est",
+      "u": 0.438,
+      "v": 0.476,
+      "lv": "3-6"
+    },
+    {
+      "n": "Côte de Hargane",
+      "u": 0.322,
+      "v": 0.468,
+      "lv": "5-8"
+    },
+    {
+      "n": "Collines d'Onibra",
+      "u": 0.35,
+      "v": 0.424,
+      "lv": "7-10"
+    },
+    {
+      "n": "Plages d'Akaré",
+      "u": 0.306,
+      "v": 0.606,
+      "lv": "8-11"
+    },
+    {
+      "n": "Environs de Kunagi",
+      "u": 0.35,
+      "v": 0.372,
+      "lv": "8-11"
+    },
+    {
+      "n": "Mont Hakoré",
+      "u": 0.402,
+      "v": 0.398,
+      "lv": "10-14",
+      "mont": true
+    },
+    {
+      "n": "Plaines du sud",
+      "u": 0.405,
+      "v": 0.592,
+      "lv": "10-13"
+    },
+    {
+      "n": "Environs d'Oshibara",
+      "u": 0.392,
+      "v": 0.347,
+      "lv": "10-13"
+    },
+    {
+      "n": "Collines de l'est",
+      "u": 0.59,
+      "v": 0.54,
+      "lv": "10-14"
+    },
+    {
+      "n": "Forêt de Worthen",
+      "u": 0.388,
+      "v": 0.546,
+      "lv": "12-15"
+    },
+    {
+      "n": "Terres du nord",
+      "u": 0.425,
+      "v": 0.312,
+      "lv": "12-16"
+    },
+    {
+      "n": "Landes d'Oaklen",
+      "u": 0.338,
+      "v": 0.53,
+      "lv": "14-17"
+    },
+    {
+      "n": "Rivages de Margarel",
+      "u": 0.606,
+      "v": 0.596,
+      "lv": "14-18"
+    },
+    {
+      "n": "Prairies de Freesiane",
+      "u": 0.345,
+      "v": 0.672,
+      "lv": "15-19"
+    },
+    {
+      "n": "Bois de Shirotsuki",
+      "u": 0.452,
+      "v": 0.43,
+      "lv": "16-19"
+    },
+    {
+      "n": "Plaines lointaines",
+      "u": 0.4,
+      "v": 0.71,
+      "lv": "16-20"
+    },
+    {
+      "n": "Îles du Couchant",
+      "u": 0.15,
+      "v": 0.505,
+      "lv": "16-26",
+      "mer": true
+    },
+    {
+      "n": "Monts de Hosenkaï",
+      "u": 0.472,
+      "v": 0.336,
+      "lv": "18-22",
+      "mont": true
+    },
+    {
+      "n": "Vergers de Mildane",
+      "u": 0.445,
+      "v": 0.668,
+      "lv": "19-23"
+    },
+    {
+      "n": "Plateau d'Éras",
+      "u": 0.528,
+      "v": 0.426,
+      "lv": "20-24"
+    },
+    {
+      "n": "Plaines de Crocéa",
+      "u": 0.5,
+      "v": 0.52,
+      "lv": "21-25"
+    },
+    {
+      "n": "Terres du Grand Nord",
+      "u": 0.45,
+      "v": 0.252,
+      "lv": "22-30"
+    },
+    {
+      "n": "Île Galunéa",
+      "u": 0.262,
+      "v": 0.636,
+      "lv": "24-28"
+    },
+    {
+      "n": "Plaines de l'Est lointain",
+      "u": 0.7,
+      "v": 0.43,
+      "lv": "24-32"
+    },
+    {
+      "n": "Jungles du Sud",
+      "u": 0.47,
+      "v": 0.765,
+      "lv": "26-34"
+    },
+    {
+      "n": "Ruines du sud",
+      "u": 0.478,
+      "v": 0.612,
+      "lv": "27-31"
+    },
+    {
+      "n": "Île Tenrya",
+      "u": 0.226,
+      "v": 0.512,
+      "lv": "30-34"
+    },
+    {
+      "n": "Plaines de Givre",
+      "u": 0.3,
+      "v": 0.18,
+      "lv": "30-37"
+    },
+    {
+      "n": "Île de Corail",
+      "u": 0.072,
+      "v": 0.58,
+      "lv": "30-36"
+    },
+    {
+      "n": "Côte de la Banquise",
+      "u": 0.066,
+      "v": 0.19,
+      "lv": "31-36"
+    },
+    {
+      "n": "Côte des Sables",
+      "u": 0.08,
+      "v": 0.88,
+      "lv": "31-36"
+    },
+    {
+      "n": "Désert d'Ardéa",
+      "u": 0.29,
+      "v": 0.9,
+      "lv": "32-40"
+    },
+    {
+      "n": "Terres d'Edoria",
+      "u": 0.92,
+      "v": 0.5,
+      "lv": "33-38"
+    },
+    {
+      "n": "Lac Gelé",
+      "u": 0.2,
+      "v": 0.14,
+      "lv": "34-40"
+    },
+    {
+      "n": "Pics d'Éternité",
+      "u": 0.47,
+      "v": 0.11,
+      "lv": "38-46",
+      "mont": true
+    },
+    {
+      "n": "Canyon Écarlate",
+      "u": 0.7,
+      "v": 0.89,
+      "lv": "38-46"
+    },
+    {
+      "n": "Île Brasier",
+      "u": 0.072,
+      "v": 0.33,
+      "lv": "44-52"
+    }
+  ],
+  "eaux": [
+    {
+      "n": "Mer du Couchant",
+      "u": 0.2,
+      "v": 0.43,
+      "mer": true
+    },
+    {
+      "n": "Océan de l'Ouest",
+      "u": 0.02,
+      "v": 0.5,
+      "mer": true,
+      "vertical": true
+    },
+    {
+      "n": "Mer du Nord",
+      "u": 0.5,
+      "v": 0.016,
+      "mer": true
+    },
+    {
+      "n": "Mer d'Azur",
+      "u": 0.985,
+      "v": 0.3,
+      "mer": true,
+      "vertical": true
+    },
+    {
+      "n": "Golfe d'Ardéa",
+      "u": 0.57,
+      "v": 0.95,
+      "mer": true
+    },
+    {
+      "n": "Lac d'Acalyne",
+      "u": 0.566,
+      "v": 0.47
+    },
+    {
+      "n": "Lac de Margarel",
+      "u": 0.606,
+      "v": 0.606
+    },
+    {
+      "n": "Fierlac",
+      "u": 0.52,
+      "v": 0.246
+    }
+  ]
+}

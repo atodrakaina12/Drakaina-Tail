@@ -1,0 +1,4 @@
+.godot/
+*.import.tmp
+__pycache__/
+tools/gen/gen_monde

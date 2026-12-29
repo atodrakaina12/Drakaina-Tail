@@ -1,0 +1,868 @@
+{
+ "lieux": [
+  {
+   "id": "magnolia",
+   "n": "Magnélia",
+   "t": "ville",
+   "x": -4224.0,
+   "z": -248.0,
+   "y": 26.2
+  },
+  {
+   "id": "hargeon",
+   "n": "Port de Hargane",
+   "t": "port",
+   "x": -5832.0,
+   "z": 112.0,
+   "y": 2.4
+  },
+  {
+   "id": "akane",
+   "n": "Station d'Akaré",
+   "t": "ville",
+   "x": -6760.0,
+   "z": 4520.0,
+   "y": 26.1
+  },
+  {
+   "id": "clover",
+   "n": "Clovis",
+   "t": "ville",
+   "x": -4328.0,
+   "z": 2456.0,
+   "y": 76.3
+  },
+  {
+   "id": "onibus",
+   "n": "Onibra",
+   "t": "ville",
+   "x": -5152.0,
+   "z": -2016.0,
+   "y": 284.9
+  },
+  {
+   "id": "oak",
+   "n": "Oaklen",
+   "t": "ville",
+   "x": -5312.0,
+   "z": 1472.0,
+   "y": 54.9
+  },
+  {
+   "id": "oakruines",
+   "n": "Ancienne guilde d'Oaklen",
+   "t": "site",
+   "x": -5576.0,
+   "z": 1896.0,
+   "y": 55.9
+  },
+  {
+   "id": "shirotsume",
+   "n": "Shirotsuki",
+   "t": "ville",
+   "x": -1584.0,
+   "z": -2624.0,
+   "y": 221.6
+  },
+  {
+   "id": "refuge",
+   "n": "Refuge du mont Hakoré",
+   "t": "site",
+   "x": -3368.0,
+   "z": -2808.0,
+   "y": 1178.3
+  },
+  {
+   "id": "manoir",
+   "n": "Manoir abandonné",
+   "t": "site",
+   "x": -1184.0,
+   "z": -3344.0,
+   "y": 297.4
+  },
+  {
+   "id": "kunugi",
+   "n": "Kunagi",
+   "t": "ville",
+   "x": -5040.0,
+   "z": -3808.0,
+   "y": 90.9
+  },
+  {
+   "id": "oshibana",
+   "n": "Oshibara",
+   "t": "ville",
+   "x": -3120.0,
+   "z": -4576.0,
+   "y": 204.0
+  },
+  {
+   "id": "hosenka",
+   "n": "Hosenkaï",
+   "t": "ville",
+   "x": -1048.0,
+   "z": -4456.0,
+   "y": 655.5
+  },
+  {
+   "id": "era",
+   "n": "Éras",
+   "t": "ville",
+   "x": 848.0,
+   "z": -2824.0,
+   "y": 161.1
+  },
+  {
+   "id": "crocus",
+   "n": "Crocéa",
+   "t": "capitale",
+   "x": 8.0,
+   "z": -248.0,
+   "y": 25.2
+  },
+  {
+   "id": "acalypha",
+   "n": "Acalyne",
+   "t": "ville",
+   "x": 3400.0,
+   "z": -1248.0,
+   "y": 38.7
+  },
+  {
+   "id": "margaret",
+   "n": "Margarel",
+   "t": "ville",
+   "x": 2880.0,
+   "z": 4048.0,
+   "y": 55.2
+  },
+  {
+   "id": "ruines",
+   "n": "Ruines du sud",
+   "t": "site",
+   "x": -984.0,
+   "z": 2784.0,
+   "y": 128.7
+  },
+  {
+   "id": "freesia",
+   "n": "Freesiane",
+   "t": "ville",
+   "x": -5080.0,
+   "z": 5240.0,
+   "y": 60.7
+  },
+  {
+   "id": "mildian",
+   "n": "Mildane",
+   "t": "ville",
+   "x": -1968.0,
+   "z": 5072.0,
+   "y": 147.6
+  },
+  {
+   "id": "nirvanis",
+   "n": "Cité de Nirvanis",
+   "t": "site",
+   "x": -3448.0,
+   "z": 6384.0,
+   "y": 82.4
+  },
+  {
+   "id": "dragons",
+   "n": "Cimetière des Dragons",
+   "t": "site",
+   "x": 648.0,
+   "z": 5896.0,
+   "y": 56.8
+  },
+  {
+   "id": "galuna",
+   "n": "Galunéa",
+   "t": "village",
+   "x": -7800.0,
+   "z": 3992.0,
+   "y": 278.4
+  },
+  {
+   "id": "tour",
+   "n": "Tour du Paradis",
+   "t": "site",
+   "x": -7624.0,
+   "z": -2392.0,
+   "y": 68.1
+  },
+  {
+   "id": "camptenro",
+   "n": "Camp de Tenrya",
+   "t": "village",
+   "x": -8664.0,
+   "z": -200.0,
+   "y": 459.2
+  },
+  {
+   "id": "tombe",
+   "n": "Tombe du premier maître",
+   "t": "site",
+   "x": -9360.0,
+   "z": -432.0,
+   "y": 438.0
+  },
+  {
+   "id": "pegase",
+   "n": "Guilde Pégase d'Azur",
+   "t": "guilde",
+   "x": -2232.0,
+   "z": -4200.0,
+   "y": 346.3
+  },
+  {
+   "id": "lamya",
+   "n": "Guilde Écaille de Lamya",
+   "t": "guilde",
+   "x": -1312.0,
+   "z": 4520.0,
+   "y": 165.5
+  },
+  {
+   "id": "sabre",
+   "n": "Guilde Croc de Sabre",
+   "t": "guilde",
+   "x": 1304.0,
+   "z": 1296.0,
+   "y": 168.4
+  },
+  {
+   "id": "cerbere",
+   "n": "Guilde Quatuor Cerbère",
+   "t": "guilde",
+   "x": -2624.0,
+   "z": 2024.0,
+   "y": 101.2
+  },
+  {
+   "id": "sirene",
+   "n": "Guilde Nageoire de Sirène",
+   "t": "guilde",
+   "x": -6360.0,
+   "z": 6016.0,
+   "y": 48.9
+  },
+  {
+   "id": "kait",
+   "n": "Refuge de Kaït",
+   "t": "guilde",
+   "x": -3448.0,
+   "z": 4256.0,
+   "y": 132.9
+  },
+  {
+   "id": "fees",
+   "n": "Collines-aux-Fées",
+   "t": "guilde",
+   "x": -2624.0,
+   "z": 1048.0,
+   "y": 69.2
+  },
+  {
+   "id": "ogre",
+   "n": "Guilde Ogre du Crépuscule",
+   "t": "guilde",
+   "x": -5480.0,
+   "z": -2896.0,
+   "y": 183.2
+  },
+  {
+   "id": "boisfer",
+   "n": "Repaire de Bois-de-Fer",
+   "t": "guilde",
+   "x": -264.0,
+   "z": -3744.0,
+   "y": 234.5
+  },
+  {
+   "id": "corbeau",
+   "n": "Tour de la Queue du Corbeau",
+   "t": "site",
+   "x": -4744.0,
+   "z": -7800.0,
+   "y": 209.0
+  },
+  {
+   "id": "tartare",
+   "n": "Cube de Tartare",
+   "t": "site",
+   "x": -1808.0,
+   "z": -8848.0,
+   "y": 138.4
+  },
+  {
+   "id": "v0",
+   "n": "Valcrest",
+   "t": "village",
+   "x": -6560.0,
+   "z": -6560.0,
+   "y": 54.4
+  },
+  {
+   "id": "v1",
+   "n": "Combe-aux-Loups",
+   "t": "village",
+   "x": -3448.0,
+   "z": -6888.0,
+   "y": 79.8
+  },
+  {
+   "id": "v2",
+   "n": "Pierrefeu",
+   "t": "village",
+   "x": -944.0,
+   "z": -6560.0,
+   "y": 484.8
+  },
+  {
+   "id": "v3",
+   "n": "Hautecime",
+   "t": "village",
+   "x": 1960.0,
+   "z": -7216.0,
+   "y": 69.5
+  },
+  {
+   "id": "v4",
+   "n": "Lunebrume",
+   "t": "village",
+   "x": -5568.0,
+   "z": -9008.0,
+   "y": 162.7
+  },
+  {
+   "id": "v5",
+   "n": "Rochebrune",
+   "t": "village",
+   "x": -2616.0,
+   "z": -9688.0,
+   "y": 394.2
+  },
+  {
+   "id": "v6",
+   "n": "Fierlac",
+   "t": "village",
+   "x": 1160.0,
+   "z": -7784.0,
+   "y": 70.7
+  },
+  {
+   "id": "givrelune",
+   "n": "Givrelune",
+   "t": "ville",
+   "x": -6576.0,
+   "z": -10856.0,
+   "y": 492.1
+  },
+  {
+   "id": "portbanquise",
+   "n": "Port-Banquise",
+   "t": "port",
+   "x": -14904.0,
+   "z": -11616.0,
+   "y": 24.9
+  },
+  {
+   "id": "neves",
+   "n": "Hameau des Névés",
+   "t": "village",
+   "x": 4680.0,
+   "z": -11216.0,
+   "y": 1084.4
+  },
+  {
+   "id": "aurores",
+   "n": "Sanctuaire des Aurores",
+   "t": "site",
+   "x": -9848.0,
+   "z": -14328.0,
+   "y": 1410.0
+  },
+  {
+   "id": "v7",
+   "n": "Bois-Joli",
+   "t": "village",
+   "x": 4912.0,
+   "z": -6560.0,
+   "y": 65.1
+  },
+  {
+   "id": "v8",
+   "n": "Brisevent",
+   "t": "village",
+   "x": 4584.0,
+   "z": -2624.0,
+   "y": 76.7
+  },
+  {
+   "id": "v9",
+   "n": "Val-Doré",
+   "t": "village",
+   "x": 7208.0,
+   "z": -4592.0,
+   "y": 166.0
+  },
+  {
+   "id": "v10",
+   "n": "Fontclaire",
+   "t": "village",
+   "x": 6552.0,
+   "z": -984.0,
+   "y": 144.9
+  },
+  {
+   "id": "v11",
+   "n": "Port-Azur",
+   "t": "port",
+   "x": 12688.0,
+   "z": -7288.0,
+   "y": 162.4
+  },
+  {
+   "id": "v12",
+   "n": "Mirevale",
+   "t": "village",
+   "x": 6224.0,
+   "z": 1960.0,
+   "y": 118.8
+  },
+  {
+   "id": "v13",
+   "n": "Clairbois",
+   "t": "village",
+   "x": 8192.0,
+   "z": 648.0,
+   "y": 140.5
+  },
+  {
+   "id": "edocite",
+   "n": "Cité royale d'Edoria",
+   "t": "ville",
+   "x": 13920.0,
+   "z": -1640.0,
+   "y": 141.1
+  },
+  {
+   "id": "edovillage",
+   "n": "Village de la résistance",
+   "t": "village",
+   "x": 13432.0,
+   "z": 1304.0,
+   "y": 199.2
+  },
+  {
+   "id": "v14",
+   "n": "Saule-Pleureur",
+   "t": "village",
+   "x": 4584.0,
+   "z": 6552.0,
+   "y": 59.3
+  },
+  {
+   "id": "v15",
+   "n": "Ventaile",
+   "t": "village",
+   "x": -5248.0,
+   "z": 7272.0,
+   "y": 60.9
+  },
+  {
+   "id": "v16",
+   "n": "Cœur-d'Argent",
+   "t": "village",
+   "x": -1640.0,
+   "z": 7368.0,
+   "y": 61.6
+  },
+  {
+   "id": "v17",
+   "n": "Roseraie",
+   "t": "village",
+   "x": 1960.0,
+   "z": 7208.0,
+   "y": 41.5
+  },
+  {
+   "id": "v18",
+   "n": "Bellefleur",
+   "t": "village",
+   "x": -3280.0,
+   "z": 9008.0,
+   "y": 56.1
+  },
+  {
+   "id": "v19",
+   "n": "Sombrecombe",
+   "t": "village",
+   "x": 0.0,
+   "z": 9336.0,
+   "y": 52.8
+  },
+  {
+   "id": "v20",
+   "n": "Aubeclaire",
+   "t": "village",
+   "x": 3600.0,
+   "z": 8840.0,
+   "y": 55.1
+  },
+  {
+   "id": "sablor",
+   "n": "Sablor",
+   "t": "ville",
+   "x": -4920.0,
+   "z": 11792.0,
+   "y": 32.6
+  },
+  {
+   "id": "kharzem",
+   "n": "Kharzem",
+   "t": "ville",
+   "x": 6080.0,
+   "z": 12064.0,
+   "y": 57.3
+  },
+  {
+   "id": "campnomade",
+   "n": "Camp des Nomades",
+   "t": "village",
+   "x": -10816.0,
+   "z": 13104.0,
+   "y": 43.1
+  },
+  {
+   "id": "v21",
+   "n": "Azuria",
+   "t": "village",
+   "x": -11408.0,
+   "z": -3544.0,
+   "y": 203.6
+  },
+  {
+   "id": "v22",
+   "n": "Corallis",
+   "t": "village",
+   "x": -11600.0,
+   "z": 2128.0,
+   "y": 155.1
+  },
+  {
+   "id": "v23",
+   "n": "Brumeval",
+   "t": "village",
+   "x": -12520.0,
+   "z": -984.0,
+   "y": 180.1
+  },
+  {
+   "id": "v24",
+   "n": "Phare-Saint",
+   "t": "village",
+   "x": -10240.0,
+   "z": 4848.0,
+   "y": 115.6
+  },
+  {
+   "id": "v25",
+   "n": "Solvane",
+   "t": "village",
+   "x": -10096.0,
+   "z": -5024.0,
+   "y": 139.4
+  },
+  {
+   "id": "portcorail",
+   "n": "Port-Corail",
+   "t": "port",
+   "x": -13888.0,
+   "z": 2376.0,
+   "y": 87.6
+  },
+  {
+   "id": "forgerons",
+   "n": "Village des Forgerons",
+   "t": "village",
+   "x": -13480.0,
+   "z": -2248.0,
+   "y": 99.6
+  }
+ ],
+ "regions": [
+  {
+   "n": "Plaines de Magnélia",
+   "lv": "1-3",
+   "x": -3440.6,
+   "z": 393.2
+  },
+  {
+   "n": "Forêt de l'Est",
+   "lv": "3-6",
+   "x": -2031.6,
+   "z": -786.4
+  },
+  {
+   "n": "Côte de Hargane",
+   "lv": "5-8",
+   "x": -5832.7,
+   "z": -1048.6
+  },
+  {
+   "n": "Collines d'Onibra",
+   "lv": "7-10",
+   "x": -4915.2,
+   "z": -2490.4
+  },
+  {
+   "n": "Plages d'Akaré",
+   "lv": "8-11",
+   "x": -6357.0,
+   "z": 3473.4
+  },
+  {
+   "n": "Environs de Kunagi",
+   "lv": "8-11",
+   "x": -4915.2,
+   "z": -4194.3
+  },
+  {
+   "n": "Mont Hakoré",
+   "lv": "10-14",
+   "x": -3211.3,
+   "z": -3342.3
+  },
+  {
+   "n": "Plaines du sud",
+   "lv": "10-13",
+   "x": -3113.0,
+   "z": 3014.7
+  },
+  {
+   "n": "Environs d'Oshibara",
+   "lv": "10-13",
+   "x": -3538.9,
+   "z": -5013.5
+  },
+  {
+   "n": "Collines de l'est",
+   "lv": "10-14",
+   "x": 2949.1,
+   "z": 1310.7
+  },
+  {
+   "n": "Forêt de Worthen",
+   "lv": "12-15",
+   "x": -3670.0,
+   "z": 1507.3
+  },
+  {
+   "n": "Terres du nord",
+   "lv": "12-16",
+   "x": -2457.6,
+   "z": -6160.4
+  },
+  {
+   "n": "Landes d'Oaklen",
+   "lv": "14-17",
+   "x": -5308.4,
+   "z": 983.0
+  },
+  {
+   "n": "Rivages de Margarel",
+   "lv": "14-18",
+   "x": 3473.4,
+   "z": 3145.7
+  },
+  {
+   "n": "Prairies de Freesiane",
+   "lv": "15-19",
+   "x": -5079.0,
+   "z": 5636.1
+  },
+  {
+   "n": "Bois de Shirotsuki",
+   "lv": "16-19",
+   "x": -1572.9,
+   "z": -2293.8
+  },
+  {
+   "n": "Plaines lointaines",
+   "lv": "16-20",
+   "x": -3276.8,
+   "z": 6881.3
+  },
+  {
+   "n": "Îles du Couchant",
+   "lv": "16-26",
+   "x": -11468.8,
+   "z": 163.8
+  },
+  {
+   "n": "Monts de Hosenkaï",
+   "lv": "18-22",
+   "x": -917.5,
+   "z": -5374.0
+  },
+  {
+   "n": "Vergers de Mildane",
+   "lv": "19-23",
+   "x": -1802.2,
+   "z": 5505.0
+  },
+  {
+   "n": "Plateau d'Éras",
+   "lv": "20-24",
+   "x": 917.5,
+   "z": -2424.8
+  },
+  {
+   "n": "Plaines de Crocéa",
+   "lv": "21-25",
+   "x": 0.0,
+   "z": 655.4
+  },
+  {
+   "n": "Terres du Grand Nord",
+   "lv": "22-30",
+   "x": -1638.4,
+   "z": -8126.5
+  },
+  {
+   "n": "Île Galunéa",
+   "lv": "24-28",
+   "x": -7798.8,
+   "z": 4456.4
+  },
+  {
+   "n": "Plaines de l'Est lointain",
+   "lv": "24-32",
+   "x": 6553.6,
+   "z": -2293.8
+  },
+  {
+   "n": "Jungles du Sud",
+   "lv": "26-34",
+   "x": -983.0,
+   "z": 8683.5
+  },
+  {
+   "n": "Ruines du sud",
+   "lv": "27-31",
+   "x": -720.9,
+   "z": 3670.0
+  },
+  {
+   "n": "Île Tenrya",
+   "lv": "30-34",
+   "x": -8978.4,
+   "z": 393.2
+  },
+  {
+   "n": "Plaines de Givre",
+   "lv": "30-37",
+   "x": -6553.6,
+   "z": -10485.8
+  },
+  {
+   "n": "Île de Corail",
+   "lv": "30-36",
+   "x": -14024.7,
+   "z": 2621.4
+  },
+  {
+   "n": "Côte de la Banquise",
+   "lv": "31-36",
+   "x": -14221.3,
+   "z": -10158.1
+  },
+  {
+   "n": "Côte des Sables",
+   "lv": "31-36",
+   "x": -13762.6,
+   "z": 12451.8
+  },
+  {
+   "n": "Désert d'Ardéa",
+   "lv": "32-40",
+   "x": -6881.3,
+   "z": 13107.2
+  },
+  {
+   "n": "Terres d'Edoria",
+   "lv": "33-38",
+   "x": 13762.6,
+   "z": 0.0
+  },
+  {
+   "n": "Lac Gelé",
+   "lv": "34-40",
+   "x": -9830.4,
+   "z": -11796.5
+  },
+  {
+   "n": "Pics d'Éternité",
+   "lv": "38-46",
+   "x": -983.0,
+   "z": -12779.5
+  },
+  {
+   "n": "Canyon Écarlate",
+   "lv": "38-46",
+   "x": 6553.6,
+   "z": 12779.5
+  },
+  {
+   "n": "Île Brasier",
+   "lv": "44-52",
+   "x": -14024.7,
+   "z": -5570.6
+  }
+ ],
+ "eaux": [
+  {
+   "n": "Mer du Couchant",
+   "x": -9830.4,
+   "z": -2293.8
+  },
+  {
+   "n": "Océan de l'Ouest",
+   "x": -15728.6,
+   "z": 0.0
+  },
+  {
+   "n": "Mer du Nord",
+   "x": 0.0,
+   "z": -15859.7
+  },
+  {
+   "n": "Mer d'Azur",
+   "x": 15892.5,
+   "z": -6553.6
+  },
+  {
+   "n": "Golfe d'Ardéa",
+   "x": 2293.8,
+   "z": 14745.6
+  },
+  {
+   "n": "Lac d'Acalyne",
+   "x": 2162.7,
+   "z": -983.0
+  },
+  {
+   "n": "Lac de Margarel",
+   "x": 3473.4,
+   "z": 3473.4
+  },
+  {
+   "n": "Fierlac",
+   "x": 655.4,
+   "z": -8323.1
+  }
+ ]
+}

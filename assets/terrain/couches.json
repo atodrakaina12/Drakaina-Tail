@@ -1,0 +1,84 @@
+{
+ "couches": [
+  {
+   "id": 0,
+   "nom": "prairie",
+   "taille_m": 2.2
+  },
+  {
+   "id": 1,
+   "nom": "gazon",
+   "taille_m": 1.6
+  },
+  {
+   "id": 2,
+   "nom": "herbe_seche",
+   "taille_m": 2.2
+  },
+  {
+   "id": 3,
+   "nom": "terre",
+   "taille_m": 1.8
+  },
+  {
+   "id": 4,
+   "nom": "sous_bois",
+   "taille_m": 2.0
+  },
+  {
+   "id": 5,
+   "nom": "aiguilles",
+   "taille_m": 2.0
+  },
+  {
+   "id": 6,
+   "nom": "roche",
+   "taille_m": 4.0
+  },
+  {
+   "id": 7,
+   "nom": "gres_rouge",
+   "taille_m": 4.0
+  },
+  {
+   "id": 8,
+   "nom": "sable",
+   "taille_m": 3.0
+  },
+  {
+   "id": 9,
+   "nom": "sable_plage",
+   "taille_m": 2.5
+  },
+  {
+   "id": 10,
+   "nom": "neige",
+   "taille_m": 3.0
+  },
+  {
+   "id": 11,
+   "nom": "eboulis",
+   "taille_m": 2.0
+  },
+  {
+   "id": 12,
+   "nom": "boue",
+   "taille_m": 2.0
+  },
+  {
+   "id": 13,
+   "nom": "basalte",
+   "taille_m": 3.5
+  },
+  {
+   "id": 14,
+   "nom": "toundra",
+   "taille_m": 2.2
+  },
+  {
+   "id": 15,
+   "nom": "glace",
+   "taille_m": 2.0
+  }
+ ]
+}
