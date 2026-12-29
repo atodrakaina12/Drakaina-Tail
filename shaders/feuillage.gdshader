@@ -43,7 +43,7 @@ void vertex() {
 			tint = mix(vec3(0.95, 1.0, 0.9), vec3(1.15, 1.0, 0.6), smoothstep(0.45, 0.3, moist) * 0.6);
 		}
 		tint *= 0.82 + 0.3 * rnd(root.xz, 8.0);
-		keep = step(rnd(root.xz, 2.0 + float(mode)), dens * densite) * fade;
+		keep = step(rnd(root.xz, 2.0 + float(mode)), dens * densite * step(0.98, hors_route(root.xz, 1.4))) * fade;
 	}
 	vec3 outv = root;
 	if (keep > 0.01) {

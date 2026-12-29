@@ -24,3 +24,11 @@ Projet Godot 4.8 de la refonte (branche « refonte » = version jouable pour le 
 - scripts/world/sky.gd + shaders/sky.gdshader : le ciel (diffusion de la lumière dans l'air calculée pas à pas : Rayleigh, Mie, ozone),
   la couleur du soleil selon l'air traversé, les nuages en volume (cumulus de 2 100 à 3 400 m, cirrus à 8 km), la lune, les étoiles,
   la Voie lactée, la brume et la météo ; tools/tex/nuages.py fabrique la texture des nuages (bruits de Perlin et de Worley)
+- tools/gen/routes.py + tools/gen/chemins.c : routes royales entre les villes (arbre couvrant + raccourcis), routes de terre
+  vers les villages et les guildes, sentiers vers les sites ; chaque liaison suit le chemin le moins coûteux sur une grille
+  de 16 m (pentes douces, rivières franchies par des ponts, ni lacs ni mer). Le script aplanit le sol sous les routes
+  (déblais et remblais limités à 6 m), efface le relief rocheux et les arbres du passage, et écrit routes.png (décalage vers
+  l'axe, largeur, revêtement), ponts.json, routes.json, la carte « macro » et la carte du jeu. À lancer après foret.py :
+  gcc -O3 -march=native -ffast-math tools/gen/chemins.c -o /tmp/chemins -lm ; python3 tools/gen/routes.py --origine <copies d'origine>
+- shaders/sol.gdshader : pavés (cellules de Voronoï), routes de terre (ornières, herbe au milieu), sentiers ;
+  scripts/world/ponts.gd + shaders/pont.gdshader : ponts de pierre (arches, piles, parapets) et de bois, avec collisions

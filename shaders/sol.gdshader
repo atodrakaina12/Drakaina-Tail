@@ -33,6 +33,44 @@ void vertex() {
 	wpos = vec3(w.x, hgt, w.z);
 }
 
+// ---- pavés des routes royales (cellules de Voronoï : pierres bombées, joints de terre)
+vec2 h22(vec2 p) {
+	vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+	q += dot(q, q.yzx + 33.33);
+	return fract((q.xx + q.yz) * q.zy);
+}
+float paves(vec2 xz, vec2 off, float hw, vec3 n0, out vec3 col, out vec3 nrm, out float rgh, out float hgt) {
+	const float T = 0.3;                       // taille d'un pavé (m)
+	vec2 p = xz / T;
+	vec2 ip = floor(p), fp = fract(p);
+	float d1 = 9.0, d2 = 9.0; vec2 c1 = vec2(0.0), id = vec2(0.0);
+	for (int j = -1; j <= 1; j++) {
+		for (int i = -1; i <= 1; i++) {
+			vec2 g = vec2(float(i), float(j));
+			vec2 r = g + h22(ip + g) * 0.75 + 0.125 - fp;
+			float d = dot(r, r);
+			if (d < d1) { d2 = d1; d1 = d; c1 = r; id = ip + g; } else if (d < d2) { d2 = d; }
+		}
+	}
+	float e = sqrt(d2) - sqrt(d1);             // à peu près la distance au joint
+	vec2 h = h22(id + 17.0);
+	// un pavé est entier ou absent : on regarde où tombe son centre
+	vec2 dc = c1 * T;
+	float L = length(off);
+	float dcen = L > 0.3 ? abs(L - dot(dc, off / L)) : length(off - dc);
+	float pv = 1.0 - step(hw + (h.x - 0.5) * 0.3, dcen);
+	float joint = smoothstep(0.035, 0.13, e);
+	float bom = smoothstep(0.0, 0.55, e);
+	vec3 st = mix(vec3(0.075, 0.07, 0.064), vec3(0.18, 0.165, 0.145), h.x) * (0.8 + 0.4 * h.y);
+	st = mix(st, st * vec3(1.15, 1.0, 0.8), step(0.86, h.y));          // quelques pierres plus chaudes
+	col = mix(vec3(0.06, 0.05, 0.04), st, joint);
+	vec2 tilt = -c1 * 0.5 * (1.0 - bom * 0.5);
+	nrm = normalize(vec3(n0.x + tilt.x * joint, n0.y, n0.z + tilt.y * joint));
+	rgh = mix(0.95, 0.6 + 0.2 * h.y, joint);
+	hgt = joint * (0.55 + 0.45 * bom);
+	return pv;
+}
+
 vec2 gradh(ivec2 p) {
 	return vec2(hf(p + ivec2(1, 0)) - hf(p - ivec2(1, 0)), hf(p + ivec2(0, 1)) - hf(p - ivec2(0, 1))) * (hrange / (2.0 * STEPM));
 }
@@ -184,6 +222,36 @@ void fragment() {
 		OVER(13, volc);
 		// neige (glisse des pentes raides)
 		OVER(10, snow * (1.0 - smoothstep(0.42, 0.62, slope)) * (1.0 - fondeau * 0.9));
+		// ---- routes et chemins
+		vec4 rt = route_at(xz);
+		float rd = length(rt.xy);
+		float rcov = 0.0;
+		if (rt.w > 0.5 && rt.w < 3.5 && rd < rt.z + 3.0) {
+			float hw = rt.z;
+			float en = (texture(bruit, xz / 3.3 + vec2(0.31, 0.17)).g - 0.5) + (nB.b - 0.5) * 0.6;
+			if (rt.w < 1.5) {
+				// route royale : bas-côtés de gravier, herbe foulée ; les pavés viennent après le mélange
+				rcov = 1.0 - smoothstep(hw + 0.2, hw + 1.3, rd);
+				OVER(11, (1.0 - smoothstep(hw + 0.3, hw + 1.4 + en * 0.6, rd)) * 0.8 * (1.0 - snow * 0.5));
+				OVER(2, (1.0 - smoothstep(hw + 1.2, hw + 2.6 + en, rd)) * 0.3 * (1.0 - snow));
+			} else if (rt.w < 2.5) {
+				// route de terre : deux ornières, une bande d'herbe au milieu, herbe foulée sur les bords
+				float c = 1.0 - smoothstep(hw - 0.3, hw + 0.25, rd + en * 0.45);
+				float milieu = 1.0 - smoothstep(0.16, 0.34, rd + en * 0.08);
+				float orn = 1.0 - smoothstep(0.1, 0.32, abs(rd - 0.82 - en * 0.06));
+				rcov = c;
+				OVER(2, (1.0 - smoothstep(hw, hw + 1.5 + en * 0.5, rd)) * 0.5 * (1.0 - snow));
+				OVER(3, c * (1.0 - milieu * 0.85) * (1.0 - snow * 0.6));
+				OVER(11, c * smoothstep(0.55, 0.75, nB.a) * 0.45 * (1.0 - milieu));
+				OVER(12, c * orn * 0.55 * (1.0 - snow));
+			} else {
+				// sentier : terre battue aux bords irréguliers, cailloux en montagne
+				float c = 1.0 - smoothstep(hw - 0.2, hw + 0.25, rd + en * 0.35);
+				rcov = c;
+				OVER(3, c * 0.95 * (1.0 - snow * 0.4));
+				OVER(11, c * (0.25 + 0.5 * smoothstep(0.1, 0.3, slope)) * smoothstep(0.4, 0.7, nB.a));
+			}
+		}
 		// les quatre couches les plus présentes
 		int id0 = 0, id1 = 0, id2 = 0, id3 = 0;
 		float w0 = -1.0, w1 = -1.0, w2 = -1.0, w3 = -1.0;
@@ -221,13 +289,21 @@ void fragment() {
 			float b = bw[k] / max(sw, 1e-5);
 			dc += al[k] * b; dnrm += nn[k] * b; dr += rr[k] * b; dh += (hh[k] - ws[k] * 1.6) * b;
 		}
-		if (farm > 0.01) {
+		// pavés des routes royales
+		if (rt.w > 0.5 && rt.w < 1.5 && rd < rt.z + 0.6) {
+			vec3 pc; vec3 pn; float pr; float ph;
+			float pv = paves(xz, rt.xy, rt.z, n, pc, pn, pr, ph);
+			pc *= 0.85 + 0.3 * texture(bruit, xz / 0.83).r;
+			pv *= 1.0 - snow * 0.7;
+			dc = mix(dc, pc, pv); dnrm = normalize(mix(dnrm, pn, pv)); dr = mix(dr, pr, pv); dh = mix(dh, ph, pv);
+		}
+		if (farm > 0.01 && rcov < 0.99) {
 			float fa = field_angle(nV.r);
 			float rowc = dot(xz, vec2(cos(fa), -sin(fa)));
 			float rows = 0.5 + 0.5 * sin(rowc * 6.2831 / 1.6);
 			float plow = 0.0;
 			for (int k = 0; k < 4; k++) { if (ids[k] == 3 || ids[k] == 2) plow += bw[k] / max(sw, 1e-5); }
-			dc *= mix(1.0, mix(0.82, 1.08, rows), plow * farm * fd);
+			dc *= mix(1.0, mix(0.82, 1.08, rows), plow * farm * fd * (1.0 - rcov));
 		}
 		// variation de teinte à grande échelle (les grands aplats ne paraissent pas uniformes)
 		dc *= mix(0.88, 1.1, nA.g) * mix(0.94, 1.05, nB.r);

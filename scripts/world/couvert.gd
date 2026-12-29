@@ -14,7 +14,7 @@ func setup(terrain_mat: ShaderMaterial, q: int) -> void:
 	quality = q
 	rng.seed = 20261229
 	var common := {}
-	for k in ["hmap", "rug", "hmin", "hrange", "ctl1", "ctl2", "ctl3", "macro", "bruit"]:
+	for k in ["hmap", "rug", "hmin", "hrange", "ctl1", "ctl2", "ctl3", "macro", "bruit", "routes"]:
 		common[k] = terrain_mat.get_shader_parameter(k)
 	common["ctl4"] = load("res://assets/monde/ctl4.png")
 	var herbe_sh: Shader = load("res://shaders/herbe.gdshader")

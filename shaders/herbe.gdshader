@@ -67,6 +67,10 @@ void vertex() {
 			dens = infield * step(1.5, fi.x) * step(fi.x, 2.5) * g;
 			hs = 0.92 + 0.16 * noise_at(root.xz, 17.0, 0);
 		}
+		// routes : pas d'herbe sur la chaussée (une bande rase au milieu des routes de terre)
+		float hr = hors_route(root.xz, mode >= 3 ? 0.9 : 0.15);
+		dens *= step(0.05, hr);
+		hs *= mix(0.4, 1.0, smoothstep(0.75, 1.0, hr));
 		keep = step(r, dens * densite) * fade;
 		// couleur : vert des prés, paille des steppes, olive du grand nord, un peu de la couleur du sol
 		vec3 green = lin(vec3(0.42, 0.54, 0.21)), lush = lin(vec3(0.30, 0.49, 0.15));

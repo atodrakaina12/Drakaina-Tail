@@ -10,6 +10,7 @@ var nuages_test := -1.0
 var heures_test: Array[float] = []
 var heure_vue := -1.0
 var eaux: Eaux
+var ponts: Ponts
 var sky: SkyCycle
 var rig: CameraRig
 var player: Player
@@ -71,6 +72,13 @@ const VUES := {
 	"ciel_apresmidi": [0.425, 0.495, 70.0, 0.445, 0.475, 0.0, 16.6, 0.35],
 	"ciel_couchant": [0.2490, 0.6290, 1.8, 0.2043, 0.6388, 60.0, 17.75, 0.5],
 	"ciel_nuit": [0.5239, 0.4554, 1.8, 0.56491, 0.47032, 0.0, 23.0, 0.3],
+	# routes, chemins et ponts
+	"route_royale": [0.48517, 0.4476, 1.7, 0.48599, 0.44719, 0.6, 10.5, 0.35],
+	"route_terre": [0.6648, 0.39831, 1.6, 0.66548, 0.39797, 0.5, 11.5, 0.35],
+	"sentier": [0.43558, 0.56834, 1.7, 0.43484, 0.56792, 1.2, 14.5, 0.35],
+	"pont_pierre": [0.34724, 0.49915, 2.32, 0.34795, 0.50021, 3.11, 15.5, 0.35],
+	"pont_bois": [0.42365, 0.75073, 4.14785, 0.42452, 0.75066, 3.66515, 9.5, 0.35, 1],
+	"aerien_routes": [0.49231, 0.5083, 180.0, 0.50146, 0.49426, 0.0, 16.4, 0.35],
 }
 
 func _setup_inputs():
@@ -122,6 +130,8 @@ func _ready():
 	terrain.setup(quality)
 	eaux = Eaux.new(); eaux.name = "Eaux"; add_child(eaux)
 	eaux.setup()
+	ponts = Ponts.new(); ponts.name = "Ponts"; add_child(ponts)
+	ponts.setup()
 	couvert = Couvert.new(); couvert.name = "Vegetation"; add_child(couvert)
 	couvert.setup(terrain.mat, quality)
 	foret = Foret.new(); foret.name = "Arbres"; add_child(foret)
@@ -376,6 +386,10 @@ func _one_vue(nm: String, path: String) -> void:
 	if v.size() > 7: sky.couverture = float(v[7])
 	elif nuages_test < 0.0: sky.couverture = 0.45
 	player.global_position = Vector3(x, WD.h0(x, z), z) + Vector3(3, 0, 3)
+	if v.size() > 8 and int(v[8]) == 1:
+		# joueur derrière la caméra (hors de l'image)
+		var bk := Vector3(x - tx, 0.0, z - tz).normalized() * 4.0
+		player.global_position = Vector3(x + bk.x, WD.h0(x + bk.x, z + bk.z), z + bk.z)
 	player.frozen = true
 	fly_cam.global_transform = Transform3D(Basis.IDENTITY, Vector3(x, y, z)).looking_at(Vector3(tx, ty, tz), Vector3.UP)
 	fly_cam.current = true
@@ -403,6 +417,10 @@ func _run_test() -> void:
 		return
 	if test == "nage":
 		await _test_nage()
+		get_tree().quit()
+		return
+	if test == "pont":
+		await _test_pont()
 		get_tree().quit()
 		return
 	var ok := true
@@ -494,3 +512,43 @@ func _test_nage() -> void:
 		print("%-8s niveau de l'eau %.2f m, fond %.2f m, joueur %.2f m, nage %s" % [spot[0], lvl, g, player.global_position.y, player.swimming])
 		if lvl > -999.0 and lvl - g > 1.6 and not player.swimming: ok = false
 	print("TEST NAGE : ", "OK" if ok else "ÉCHEC")
+
+# ---------------------------------------------------------------- test : on traverse les ponts à pied, au sec
+func _test_pont() -> void:
+	var ok := true
+	var tri: Array = ponts.liste.duplicate()
+	if tri.is_empty():
+		print("TEST PONT : ÉCHEC (aucun pont)")
+		return
+	var lg := func(p): return Vector2(float(p.b[0]) - float(p.a[0]), float(p.b[2]) - float(p.a[2])).length()
+	tri.sort_custom(func(a, b): return lg.call(a) > lg.call(b))
+	var choix := [tri[0], tri[tri.size() / 2]]
+	for p in tri:
+		if p.type == "bois":
+			choix.append(p); break
+	for p in choix:
+		var A := Vector3(float(p.a[0]), float(p.a[1]), float(p.a[2])); var B := Vector3(float(p.b[0]), float(p.b[1]), float(p.b[2]))
+		var u := Vector3(B.x - A.x, 0.0, B.z - A.z).normalized()
+		var L: float = lg.call(p)
+		var from := A - u * 6.0
+		player.global_position = Vector3(from.x, maxf(WD.h0(from.x, from.z), A.y - 0.3) + 0.4, from.z)
+		player.velocity = Vector3.ZERO
+		terrain.update_physics(player.global_position, true)
+		await get_tree().create_timer(0.5).timeout
+		rig.yaw = atan2(-u.x, -u.z)
+		player.auto_input = Vector2(0.0, -1.0); player.auto_sprint = true
+		var t := 0.0; var nage := false; var bas := 1e9; var maxs := -1e9
+		while t < (L + 14.0) / 3.0 + 2.0 and maxs < L + 5.0:
+			await get_tree().physics_frame
+			t += 1.0 / 60.0
+			var q := player.global_position
+			var sx := (q - A).dot(u)
+			maxs = maxf(maxs, sx)
+			if sx > 1.0 and sx < L - 1.0: bas = minf(bas, q.y - float(p.eau))
+			if player.swimming: nage = true
+			if OS.get_environment("DEBUG_PONT") != "" and int(t * 60.0) % 20 == 0:
+				print("   t %.1f  s %.1f  y %.2f  sol %.2f  eau %.2f  au sol %s  nage %s" % [t, sx, q.y, WD.h0(q.x, q.z), float(p.eau), player.is_on_floor(), player.swimming])
+		player.auto_input = Vector2.ZERO; player.auto_sprint = false
+		print("pont %-6s de %5.1f m (classe %d) : traversé jusqu'à %5.1f m, au plus bas %.2f m au-dessus de l'eau, nage %s" % [p.type, L, int(p.classe), maxs, bas, nage])
+		if nage or maxs < L + 1.0 or bas < 0.3: ok = false
+	print("TEST PONT : ", "OK" if ok else "ÉCHEC")

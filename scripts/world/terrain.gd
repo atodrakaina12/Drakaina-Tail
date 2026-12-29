@@ -38,6 +38,7 @@ func setup(quality: int) -> void:
 	mat.set_shader_parameter("macro", load("res://assets/monde/macro.png"))
 	mat.set_shader_parameter("bruit", load("res://assets/terrain/bruit.png"))
 	mat.set_shader_parameter("ctl4", load("res://assets/monde/ctl4.png"))
+	mat.set_shader_parameter("routes", load("res://assets/monde/routes.png"))
 	mat.set_shader_parameter("couches_alb", load("res://assets/terrain/couches_alb_ht.png"))
 	mat.set_shader_parameter("couches_nrm", load("res://assets/terrain/couches_nrm_rgh.png"))
 	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/terrain/couches.json"))

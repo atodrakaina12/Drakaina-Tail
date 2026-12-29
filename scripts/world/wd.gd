@@ -17,6 +17,7 @@ const RUG_N := 2049
 const RUG_M := 3.0
 static var hmin := -180.0
 static var hscale := 2780.0 / 65535.0
+static var routes_img: Image
 static var lieux := []
 static var regions := []
 static var eaux := []
@@ -26,6 +27,10 @@ static func load_all() -> void:
 	if loaded: return
 	relief = FileAccess.get_file_as_bytes("res://assets/monde/relief.r16")
 	rug = FileAccess.get_file_as_bytes("res://assets/monde/rugosite.u8")
+	# carte des routes (même texture que les shaders) : le relief rocheux s'efface sur les routes
+	var rt: Texture2D = load("res://assets/monde/routes.png")
+	if rt and DisplayServer.get_name() != "headless": routes_img = rt.get_image()
+	if routes_img and routes_img.is_compressed(): routes_img.decompress()
 	var j: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/monde/relief.json"))
 	hmin = j.hmin
 	hscale = (float(j.hmax) - float(j.hmin)) / 65535.0
@@ -63,7 +68,24 @@ static func rock_amp(x: float, z: float) -> float:
 	var tx := clampf(fx - ix, 0.0, 1.0); var tz := clampf(fz - iz, 0.0, 1.0)
 	var o := iz * RUG_N + ix
 	var a := rug[o] / 255.0; var b := rug[o + 1] / 255.0; var c := rug[o + RUG_N] / 255.0; var d := rug[o + RUG_N + 1] / 255.0
-	return lerpf(lerpf(a, b, tx), lerpf(c, d, tx), tz) * RUG_M
+	var amp := lerpf(lerpf(a, b, tx), lerpf(c, d, tx), tz) * RUG_M
+	if amp > 0.001 and routes_img:
+		var r := route_at(x, z)
+		if r.w > 0.5:
+			var k := smoothstep(r.z + 0.5, r.z + 5.0, Vector2(r.x, r.y).length())
+			amp *= lerpf(0.35, 1.0, k) if r.w > 2.5 else k
+	return amp
+
+## route la plus proche (comme route_at dans les shaders) : x, y = décalage vers l'axe (m), z = demi-largeur, w = revêtement
+static func route_at(x: float, z: float) -> Vector4:
+	if routes_img == null: return Vector4.ZERO
+	var gx := (x + HALF) / STEP; var gz := (z + HALF) / STEP
+	var ix := clampi(floori(gx), 0, N - 2); var iz := clampi(floori(gz), 0, N - 2)
+	var tx := clampf(gx - ix, 0.0, 1.0); var tz := clampf(gz - iz, 0.0, 1.0)
+	var c := routes_img.get_pixel(ix, iz).lerp(routes_img.get_pixel(ix + 1, iz), tx).lerp(
+		routes_img.get_pixel(ix, iz + 1).lerp(routes_img.get_pixel(ix + 1, iz + 1), tx), tz)
+	var m := routes_img.get_pixel(clampi(roundi(gx), 0, N - 1), clampi(roundi(gz), 0, N - 1)).a * 255.0
+	return Vector4((c.r * 255.0 - 127.5) * 0.125, (c.g * 255.0 - 127.5) * 0.125, c.b * 8.0, floorf((m - 15.0) / 40.0 + 0.5))
 
 static func rock_detail(x: float, z: float) -> float:
 	return 0.65 * _vn(x / 13.0, z / 13.0) + 0.35 * (1.0 - 2.0 * absf(_vn(x / 4.5 + 37.0, z / 4.5 + 37.0)))

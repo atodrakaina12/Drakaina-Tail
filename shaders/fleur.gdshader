@@ -27,7 +27,7 @@ void vertex() {
 		// taches de fleurs dans les prés, coquelicots et bleuets au bord des champs
 		float patch = smoothstep(0.55, 0.78, noise_at(root.xz, 37.0, 3)) * (1.0 - infield);
 		float dens = g * max(patch * 0.9, border * 0.7) * mix(1.0, 0.5, smoothstep(0.5, 0.25, moist));
-		keep = step(rnd(root.xz, 4.0), dens * densite) * fade;
+		keep = step(rnd(root.xz, 4.0), dens * densite * step(0.98, hors_route(root.xz, 0.5))) * fade;
 		float cold = smoothstep(0.32, 0.18, temp);
 		float rk = rnd(root.xz, 11.0);
 		float zone = noise_at(root.xz, 97.0, 0);     // chaque pré a ses fleurs dominantes

@@ -104,7 +104,7 @@ func setup(terrain_mat: ShaderMaterial, q: int) -> void:
 	quality = q
 	load_data()
 	var commun := {}
-	for k in ["hmap", "rug", "hmin", "hrange", "ctl1", "bruit"]:
+	for k in ["hmap", "rug", "hmin", "hrange", "ctl1", "bruit", "routes"]:
 		commun[k] = terrain_mat.get_shader_parameter(k)
 	meshes = charger_maillages(load("res://shaders/arbre.gdshader"), commun)
 	# imposteurs

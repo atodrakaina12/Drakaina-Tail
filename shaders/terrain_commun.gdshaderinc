@@ -3,6 +3,7 @@
 
 uniform sampler2D hmap : filter_nearest, repeat_disable;
 uniform sampler2D rug : filter_linear, repeat_disable;       // amplitude du relief rocheux (16 m)
+uniform sampler2D routes : filter_linear, repeat_disable;    // routes (8 m) : décalage vers l'axe, demi-largeur, revêtement
 uniform float hmin = -180.0;
 uniform float hrange = 2780.0;
 global uniform vec3 lod_center;    // caméra principale (même valeur pour l'image et les ombres)
@@ -41,8 +42,25 @@ float vn(vec2 p) {
 	float a = hash2(q), b = hash2(q + ivec2(1, 0)), c = hash2(q + ivec2(0, 1)), d = hash2(q + ivec2(1, 1));
 	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 }
+// route la plus proche : xy = décalage du point vers l'axe de la route (m), z = demi-largeur de la chaussée (m),
+// w = revêtement (0 : pas de route, 1 : pavés, 2 : terre, 3 : sentier, 4 : sous un pont)
+vec4 route_at(vec2 xz) {
+	vec2 g = (xz + HALFW) / STEPM;
+	vec4 r = textureLod(routes, (g + 0.5) / 4097.0, 0.0);
+	float m = texelFetch(routes, clamp(ivec2(floor(g + 0.5)), ivec2(0), ivec2(4096)), 0).a * 255.0;
+	return vec4((r.rg * 255.0 - 127.5) * 0.125, r.b * 8.0, floor((m - 15.0) / 40.0 + 0.5));
+}
+// relief rocheux : effacé sur les routes (à moitié sur les sentiers de montagne)
 float rock_amp(vec2 xz) {
-	return textureLod(rug, ((xz + HALFW) / 16.0 + 0.5) / 2049.0, 0.0).r * RUG_M;
+	float a = textureLod(rug, ((xz + HALFW) / 16.0 + 0.5) / 2049.0, 0.0).r * RUG_M;
+	if (a > 0.001) {
+		vec4 r = route_at(xz);
+		if (r.w > 0.5) {
+			float k = smoothstep(r.z + 0.5, r.z + 5.0, length(r.xy));
+			a *= r.w > 2.5 ? mix(0.35, 1.0, k) : k;
+		}
+	}
+	return a;
 }
 // relief rocheux (même calcul que WD.rock_detail) ; k1, k2 : atténuation des deux octaves
 float rock_detail(vec2 xz, float k1, float k2) {
@@ -84,4 +102,16 @@ vec2 field_info(vec2 xz, float nv) {
 // orientation des sillons d'une parcelle
 float field_angle(float nv) {
 	return 0.35 + 0.55 * round((nv - 0.5) * 6.0);
+}
+
+// combien il reste de végétation ici (0 sur la chaussée) ; garde : marge en plus de la chaussée
+float hors_route(vec2 xz, float garde) {
+	vec4 r = route_at(xz);
+	if (r.w < 0.5) return 1.0;
+	float d = length(r.xy);
+	if (r.w > 3.5) return smoothstep(r.z + 1.6, r.z + 2.2, d);     // sous un pont : rien ne pousse à travers le tablier
+	float k = smoothstep(r.z + garde - 0.25, r.z + garde + 0.35, d);
+	// au milieu des routes de terre : une bande d'herbe rase entre les ornières
+	if (r.w > 1.5 && r.w < 2.5) k = max(k, (1.0 - smoothstep(0.16, 0.32, d)) * 0.7);
+	return k;
 }
