@@ -1,7 +1,13 @@
 {
-  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, lacs, désert, canyon et îles, avec un sol réaliste, de l'herbe, des fleurs, plus de 4 millions d'arbres, et maintenant une eau réaliste : rivières qui coulent, torrents d'eau blanche, lacs où se reflètent les montagnes, roseaux, mer turquoise. Vole avec F et téléporte-toi en cliquant sur la carte (M).",
+  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, lacs, désert, canyon et îles ; sol réaliste, herbe, fleurs, plus de 4 millions d'arbres, eau réaliste, et maintenant un vrai ciel : nuages en volume, aube et couchant dorés, nuits étoilées. Vole avec F et téléporte-toi en cliquant sur la carte (M).",
   "image": "apercu.jpg",
   "history": [
+    {
+      "version": "0.5.0",
+      "name": "Le ciel, les nuages et la lumière",
+      "date": "2026-12-29",
+      "notes": "- Un ciel calculé comme le vrai (la lumière du soleil traverse l'air) : bleu profond en haut, pâle à l'horizon, rose et orange à l'aube, doré puis rouge au coucher, bleu de l'heure bleue après\n- La lumière du soleil change avec lui : blanche à midi, dorée l'après-midi, orangée au soleil couchant, qui s'éteint sous l'horizon\n- Nuages en volume (cumulus) éclairés par le soleil, avec un liseré clair à contre-jour, qui avancent avec le vent, et un voile de cirrus en altitude\n- La météo change d'un jour à l'autre : ciel clair, beau temps, ciel couvert\n- La nuit : lune, étoiles qui scintillent, Voie lactée, lumière bleutée de la lune (avec ses ombres)\n- Brume plus juste : les lointains bleuissent comme dans la réalité, brumes du matin dans les creux, l'air plus clair l'après-midi\n- + et − du pavé numérique (ou [ et ]) pour avancer ou reculer l'heure, P pour la figer ; F2 règle aussi la finesse des nuages\n\nLa nature est terminée (étapes 1 à 6). Prochaine étape : les routes, les chemins et les ponts."
+    },
     {
       "version": "0.4.0",
       "name": "L'eau : rivières, lacs et mer",
