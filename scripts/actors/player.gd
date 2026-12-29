@@ -257,14 +257,20 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= GRAV * delta
 	# nage : l'eau monte au-dessus de la taille
 	var ground := WD.h0(global_position.x, global_position.z)
-	var depth := WD.SEA - ground
-	swimming = depth > 1.25 and global_position.y < WD.SEA - 0.9
+	# niveau de l'eau ici : mer, lac ou rivière profonde
+	var lvl := WD.SEA
+	var ex: Node = get_tree().get_first_node_in_group("eaux")
+	if ex:
+		var wl: float = ex.water_level(global_position.x, global_position.z)
+		lvl = wl if wl > -999.0 else ground - 10.0
+	var depth := lvl - ground
+	swimming = depth > 1.25 and global_position.y < lvl - 0.9
 	if mount and depth > 0.95:
 		dismount("Ta monture refuse d'aller plus loin dans l'eau.")
 	if swimming:
 		velocity.y = maxf(velocity.y, 0.0) * 0.5
 	move_and_slide()
-	if global_position.y < WD.SEA - 1.25: global_position.y = WD.SEA - 1.25
+	if depth > 1.25 and global_position.y < lvl - 1.25: global_position.y = lvl - 1.25
 	# sécurité : jamais sous le sol
 	var gh := WD.h(global_position.x, global_position.z)
 	if global_position.y < gh - 1.2: global_position.y = gh + 0.2

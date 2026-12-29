@@ -29,6 +29,7 @@ func setup(terrain_mat: ShaderMaterial, q: int) -> void:
 	_add("buissons", _bush(26), feuil_sh, bush, {"mode": 0}, 48.0, 220, Vector2(0.0, 260.0), true)
 	var fern := common.duplicate(); fern["feuilles"] = load("res://assets/vegetation/fougere.png")
 	_add("fougeres", _fern(8), feuil_sh, fern, {"mode": 1}, 24.0, 500, Vector2(0.0, 70.0), true)
+	_add("roseaux", _clump(12, 0.3, Vector2(1.3, 2.2), Vector2(0.014, 0.022), Vector2(0.04, 0.22), 4), herbe_sh, common, {"mode": 4}, 16.0, 420, Vector2(0.0, 90.0), false)
 	_apply_quality()
 
 func set_quality(q: int) -> void:

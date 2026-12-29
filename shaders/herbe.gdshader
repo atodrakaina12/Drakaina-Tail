@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, world_vertex_coords, diffuse_burley, specular_schlick_ggx;
-// Herbe en brins (mode 0 : près, 1 : plus loin, plus grosse), touffes sèches (2) et blé (3).
+// Herbe en brins (mode 0 : près, 1 : plus loin, plus grosse), touffes sèches (2), blé (3), roseaux (4).
 // Chaque instance est une touffe de brins ; UV.y = hauteur dans le brin (0 au pied, 1 à la pointe).
 
 #include "res://shaders/couvert_commun.gdshaderinc"
@@ -52,6 +52,16 @@ void vertex() {
 			dens *= smoothstep(0.35, 0.6, noise_at(root.xz, 31.0, 3));
 			hs = 0.8 + 0.5 * rnd(root.xz, 9.0);
 			dry = max(dry, 0.75);
+		} else if (mode == 4) {
+			// roseaux : au bord de l'eau calme (lacs, étangs, rivières lentes, marais), pas sur les plages
+			float rive = smoothstep(0.78, 0.97, c4.g);
+			float peu_profond = smoothstep(0.15, 0.45, c4.r) * (1.0 - smoothstep(0.6, 0.9, c4.r));
+			dens = max(rive * 0.9, peu_profond * 0.7) + c2.b * 0.5;
+			dens *= 1.0 - smoothstep(0.06, 0.16, sl);
+			dens *= 1.0 - smoothstep(0.08, 0.3, c2.g);
+			dens *= smoothstep(0.18, 0.32, temp) * (1.0 - smoothstep(0.25, 0.5, c1.g)) * (1.0 - smoothstep(0.1, 0.35, c1.b));
+			dens *= smoothstep(0.3, 0.55, noise_at(root.xz, 19.0, 2) + 0.1);
+			hs = 0.75 + 0.5 * rnd(root.xz, 4.0);
 		} else {
 			// blé : seulement dans les parcelles de blé
 			dens = infield * step(1.5, fi.x) * step(fi.x, 2.5) * g;
@@ -65,7 +75,8 @@ void vertex() {
 		col = mix(col, straw, dry);
 		col = mix(col, tundra, cold);
 		if (mode == 3) col = lin(vec3(0.80, 0.66, 0.34)) * (0.85 + 0.3 * noise_at(root.xz, 9.0, 1));
-		col = mix(col, macro_at(root.xz), mode == 3 ? 0.05 : 0.22);
+		if (mode == 4) col = mix(lin(vec3(0.40, 0.50, 0.22)), lin(vec3(0.62, 0.58, 0.32)), noise_at(root.xz, 7.0, 2) * 0.6);
+		col = mix(col, macro_at(root.xz), mode >= 3 ? 0.05 : 0.22);
 		col *= 0.82 + 0.36 * rnd(root.xz, 7.0);
 		// taches d'herbe plus jaune (sol plus sec, herbe en graines)
 		col = mix(col, col * vec3(1.25, 1.1, 0.7), smoothstep(0.58, 0.8, noise_at(root.xz, 17.0, 2)) * 0.6 * float(mode < 2));
@@ -77,7 +88,7 @@ void vertex() {
 		vec3 lp = (VERTEX - root) * vec3(1.0, hs * keep, 1.0) * taille;
 		float h01 = UV.y;
 		float tall = max(lp.y, 0.05);
-		float stiff = mode == 3 ? 1.6 : 1.0;
+		float stiff = mode == 3 ? 1.6 : (mode == 4 ? 1.8 : 1.0);
 		vec2 off = wind_push(root.xz, h01, tall, stiff) + player_bend(root.xz, ground, h01, tall);
 		lp.xz += off;
 		lp.y = max(lp.y - length(off) * 0.55 * h01, lp.y * 0.35);

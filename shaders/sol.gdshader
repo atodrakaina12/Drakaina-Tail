@@ -11,6 +11,7 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 uniform sampler2D ctl1 : filter_linear_mipmap, repeat_disable;   // forêt, neige, désert, canyon
 uniform sampler2D ctl2 : filter_linear_mipmap, repeat_disable;   // cultures, plage, marais, humidité
 uniform sampler2D ctl3 : filter_linear_mipmap, repeat_disable;   // résineux, jungle, erg, température
+uniform sampler2D ctl4 : filter_linear_mipmap, repeat_disable;   // eau (lacs, rivières), rives
 uniform sampler2D macro : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D bruit : filter_linear_mipmap, repeat_enable;
 uniform sampler2DArray couches_alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -163,6 +164,16 @@ void fragment() {
 		OVER(9, beach * 1.15);
 		OVER(12, marsh * 0.5);
 		OVER(9, smoothstep(0.3, -1.5, alt) * 0.9);
+		// berges et fonds des rivières et des lacs : galets en montagne et dans les torrents, boue dans
+		// les plaines basses et les marais, sable ailleurs
+		vec4 c4 = texture(ctl4, cuv);
+		float rive = smoothstep(0.6, 0.92, c4.g + (nB.g - 0.5) * 0.12);
+		float fondeau = smoothstep(0.2, 0.7, c4.r);
+		float caillou = clamp(smoothstep(0.03, 0.12, slope) + alpine + smoothstep(0.3, 0.15, temp) * 0.5 + (nB.r - 0.5) * 0.6, 0.0, 1.0);
+		float bas = smoothstep(140.0, 40.0, alt) * (1.0 - caillou);
+		OVER(11, (rive * 0.7 + fondeau) * caillou * (1.0 - snow) * (1.0 - beach));
+		OVER(12, (rive * bas * 0.5 + marsh * rive * 0.4) * (1.0 - snow));
+		OVER(9, fondeau * (1.0 - caillou) * 0.85);
 		// pentes : éboulis au pied, roche nue au-dessus (grès dans le canyon, basalte sur le volcan)
 		float volc = smoothstep(980.0, 700.0, length(xz - VOLCAN));
 		float rock = smoothstep(0.30, 0.42, slope + (nB.a - 0.5) * 0.10);
@@ -172,7 +183,7 @@ void fragment() {
 		OVER(kr, rock);
 		OVER(13, volc);
 		// neige (glisse des pentes raides)
-		OVER(10, snow * (1.0 - smoothstep(0.42, 0.62, slope)));
+		OVER(10, snow * (1.0 - smoothstep(0.42, 0.62, slope)) * (1.0 - fondeau * 0.9));
 		// les quatre couches les plus présentes
 		int id0 = 0, id1 = 0, id2 = 0, id3 = 0;
 		float w0 = -1.0, w1 = -1.0, w2 = -1.0, w3 = -1.0;
@@ -229,7 +240,7 @@ void fragment() {
 		for (int k = 0; k < 4; k++) { if (ids[k] == 10) snw += bw[k] / max(sw, 1e-5); }
 		dc *= mix(1.0, 0.86, snw);
 		// bords de mer mouillés
-		float wet = smoothstep(1.2, 0.15, alt) * (1.0 - snow);
+		float wet = max(smoothstep(1.2, 0.15, alt), smoothstep(0.86, 0.98, c4.g) * 0.8) * (1.0 - snow);
 		dc *= mix(1.0, 0.7, wet);
 		dr = mix(dr, 0.35, wet * 0.8);
 		col = mix(far_col, dc, fd);

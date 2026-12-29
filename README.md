@@ -17,3 +17,7 @@ Projet Godot 4.8 de la refonte (branche « refonte » = version jouable pour le 
 - scenes/outils/cuisson.tscn : photographie chaque arbre sous 64 angles pour les imposteurs lointains (rendu réel, pas en mode headless),
   puis python3 tools/arbres/atlas.py /tmp/imp
 - scripts/world/foret.gd + shaders/arbre.gdshader + shaders/imposteur.gdshader : arbres proches (maillages, troncs solides) et lointains (imposteurs)
+- tools/gen/rives.py : largeur réelle de l'eau des rivières (là où le sol remonte de chaque côté), à lancer après cuire.py
+  python3 tools/gen/rives.py assets/monde
+- shaders/eau_commun.gdshaderinc + riviere / lac / ocean / ecume : l'eau (réfraction et absorption selon la profondeur,
+  reflets du ciel et des rives trouvés dans l'image, caustiques, écume, eau blanche des torrents) ; tools/tex/caustiques.py

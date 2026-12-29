@@ -42,7 +42,7 @@ const VUES := {
 	"joueur": [0.3815, 0.5225, 3.2, 0.3835, 0.5195, 1.0, 17.4],
 	"contre_jour": [0.3815, 0.5225, 1.5, 0.37, 0.525, 1.0, 17.72],
 	"haut_champs": [0.366, 0.498, 60.0, 0.38, 0.51, 0.0, 17.0],
-	"lac": [0.535, 0.488, 6.0, 0.58, 0.47, 0.0, 17.8],
+	"lac": [0.5239, 0.4554, 1.8, 0.56491, 0.47032, 0.0, 17.4],
 	"aerien": [0.355, 0.575, 700.0, 0.47, 0.45, 0.0, 16.8],
 	"sol": [0.3815, 0.5225, 1.7, 0.3816, 0.5222, 0.0, 14.0],
 	"cote_haut": [0.305, 0.50, 300.0, 0.27, 0.50, 0.0, 15.0],
@@ -57,6 +57,10 @@ const VUES := {
 	"sapins": [0.28171, 0.18777, 1.8, 0.27869, 0.1864, 6.0, 14.5],
 	"jungle": [0.51096, 0.72903, 1.8, 0.51425, 0.72903, 8.0, 15.5],
 	"palmiers": [0.2490, 0.6290, 1.8, 0.2465, 0.6315, 4.0, 17.0],
+	"riviere": [0.37137, 0.49266, 1.7, 0.3695, 0.495, 0.0, 16.0],
+	"torrent": [0.32333, 0.50047, 2.0, 0.32587, 0.50124, 2.0, 16.0],
+	"roseaux": [0.39594, 0.53296, 1.7, 0.39198, 0.53204, 0.3, 17.0],
+	"cascade": [0.80232, 0.1026, 25.0, 0.80328, 0.10406, 0.0, 14.5],
 }
 
 func _setup_inputs():
@@ -378,6 +382,10 @@ func _run_test() -> void:
 		await _test_tronc()
 		get_tree().quit()
 		return
+	if test == "nage":
+		await _test_nage()
+		get_tree().quit()
+		return
 	var ok := true
 	for spot in [["magnolia", Vector2(40, 60)], ["givrelune", Vector2(30, 0)], ["sablor", Vector2(80, 40)], ["kharzem", Vector2(-60, 20)], ["era", Vector2(0, 30)]]:
 		var l: Dictionary = WD.lieu(spot[0])
@@ -449,3 +457,21 @@ func _test_tronc() -> void:
 		print("tronc %s : rayon %.2f m, le joueur s'est arrêté à %.2f m du centre" % [Foret.meta.variantes[tree[0]].nom, r, closest])
 		if closest < r: ok = false
 	print("TEST TRONCS : ", "OK" if ok and n > 0 else "ÉCHEC")
+
+# ---------------------------------------------------------------- test : on nage dans les lacs et les rivières profondes
+func _test_nage() -> void:
+	var ok := true
+	for spot in [["lac", 0.56491, 0.47032], ["riviere", 0.37011, 0.4942]]:
+		var x: float = spot[1] * WD.WORLD - WD.HALF; var z: float = spot[2] * WD.WORLD - WD.HALF
+		var lvl := eaux.water_level(x, z)
+		player.global_position = Vector3(x, lvl + 0.5, z)
+		player.velocity = Vector3.ZERO
+		terrain.update_physics(player.global_position, true)
+		var t := 0.0
+		while t < 2.5:
+			await get_tree().physics_frame
+			t += 1.0 / 60.0
+		var g := WD.h0(x, z)
+		print("%-8s niveau de l'eau %.2f m, fond %.2f m, joueur %.2f m, nage %s" % [spot[0], lvl, g, player.global_position.y, player.swimming])
+		if lvl > -999.0 and lvl - g > 1.6 and not player.swimming: ok = false
+	print("TEST NAGE : ", "OK" if ok else "ÉCHEC")
