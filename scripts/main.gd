@@ -11,6 +11,7 @@ var heures_test: Array[float] = []
 var heure_vue := -1.0
 var eaux: Eaux
 var ponts: Ponts
+var villes: Villes
 var sky: SkyCycle
 var rig: CameraRig
 var player: Player
@@ -72,6 +73,15 @@ const VUES := {
 	"ciel_apresmidi": [0.425, 0.495, 70.0, 0.445, 0.475, 0.0, 16.6, 0.35],
 	"ciel_couchant": [0.2490, 0.6290, 1.8, 0.2043, 0.6388, 60.0, 17.75, 0.5],
 	"ciel_nuit": [0.5239, 0.4554, 1.8, 0.56491, 0.47032, 0.0, 23.0, 0.3],
+	# Magnélia
+	"ville_vue": [0.37097, 0.50234, 70.0, 0.37071, 0.48975, 0.0, 16.2, 0.3, 1],
+	"ville_rue": [0.36674, 0.49102, 1.7, 0.36877, 0.4901, 2.5, 11.0, 0.3, 1],
+	"ville_place": [0.37103, 0.49087, 1.8, 0.37032, 0.48905, 7.0, 12.5, 0.3, 1],
+	"ville_cathedrale": [0.37575, 0.48928, 1.7, 0.37505, 0.48872, 17.0, 10.0, 0.3, 1],
+	"ville_guilde": [0.36421, 0.49838, 2.0, 0.36139, 0.49672, 9.0, 15.5, 0.3, 1],
+	"ville_quais": [0.3673, 0.49432, 1.8, 0.37223, 0.49284, 3.0, 17.0, 0.3, 1],
+	"ville_parc": [0.37256, 0.49405, 1.8, 0.37322, 0.49531, 14.0, 14.0, 0.3, 1],
+	"ville_nuit": [0.37097, 0.50234, 70.0, 0.37071, 0.48975, 0.0, 22.5, 0.3, 1],
 	# routes, chemins et ponts
 	"route_royale": [0.48517, 0.4476, 1.7, 0.48599, 0.44719, 0.6, 10.5, 0.35],
 	"route_terre": [0.6648, 0.39831, 1.6, 0.66548, 0.39797, 0.5, 11.5, 0.35],
@@ -136,6 +146,8 @@ func _ready():
 	couvert.setup(terrain.mat, quality)
 	foret = Foret.new(); foret.name = "Arbres"; add_child(foret)
 	foret.setup(terrain.mat, quality)
+	villes = Villes.new(); villes.name = "Villes"; add_child(villes)
+	villes.setup(foret)
 	var obst := Colliders.new(); obst.name = "Obstacles"; add_child(obst); obst.setup_group()
 	rig = CameraRig.new(); rig.name = "CameraRig"; add_child(rig)
 	rig.cam.far = 40000.0
@@ -423,8 +435,12 @@ func _run_test() -> void:
 		await _test_pont()
 		get_tree().quit()
 		return
+	if test == "murs":
+		await _test_murs()
+		get_tree().quit()
+		return
 	var ok := true
-	for spot in [["magnolia", Vector2(40, 60)], ["givrelune", Vector2(30, 0)], ["sablor", Vector2(80, 40)], ["kharzem", Vector2(-60, 20)], ["era", Vector2(0, 30)]]:
+	for spot in [["hargeon", Vector2(60, 40)], ["givrelune", Vector2(30, 0)], ["sablor", Vector2(80, 40)], ["kharzem", Vector2(-60, 20)], ["era", Vector2(0, 30)]]:
 		var l: Dictionary = WD.lieu(spot[0])
 		teleport(float(l.x) + spot[1].x, float(l.z) + spot[1].y)
 		await get_tree().create_timer(0.6).timeout
@@ -530,11 +546,40 @@ func _test_pont() -> void:
 		var A := Vector3(float(p.a[0]), float(p.a[1]), float(p.a[2])); var B := Vector3(float(p.b[0]), float(p.b[1]), float(p.b[2]))
 		var u := Vector3(B.x - A.x, 0.0, B.z - A.z).normalized()
 		var L: float = lg.call(p)
+		if OS.get_environment("DEBUG_PONT") != "":
+			var l := []
+			for k in range(-10, 1):
+				var q2 := A + u * (k * 2.0)
+				l.append("%.1f" % WD.h0(q2.x, q2.z))
+			print("  A.y %.2f B.y %.2f eau %.2f · sol avant A (tous les 2 m) : %s" % [A.y, B.y, float(p.eau), " ".join(l)])
+		if OS.get_environment("DEBUG_CHUTE") != "":
+			var M := (A + B) * 0.5
+			player.global_position = M + Vector3(0, 2.0, 0)
+			player.velocity = Vector3.ZERO
+			terrain.update_physics(player.global_position, true)
+			await get_tree().create_timer(1.5).timeout
+			print("  chute au milieu : joueur %.2f, tablier ~%.2f, sol %.2f, sur le sol : %s" % [player.global_position.y, M.y, WD.h0(M.x, M.z), player.is_on_floor()])
+			if player.get_slide_collision_count() > 0:
+				var sc := player.get_slide_collision(0)
+				print("    le joueur repose sur %s (%s) à %.2f" % [sc.get_collider().name, sc.get_collider().get_class(), sc.get_position().y])
+			var space := get_world_3d().direct_space_state
+			for off in [Vector3.ZERO, u * 3.0, -u * 3.0, Vector3(0, 0, 0.5)]:
+				var qq := PhysicsRayQueryParameters3D.create(M + off + Vector3(0, 6, 0), M + off + Vector3(0, -12, 0))
+				qq.exclude = [player.get_rid()]
+				var hit := space.intersect_ray(qq)
+				print("    rayon %s : %s" % [off, ("touche %s à %.2f" % [hit.collider.name, hit.position.y]) if hit else "rien"])
+			var nb := 0
+			for c in ponts.get_children():
+				if c is StaticBody3D and c.global_position.distance_to(M) < 2.0: nb += 1
+			print("  corps de collision à cet endroit : %d" % nb)
 		var from := A - u * 6.0
 		player.global_position = Vector3(from.x, maxf(WD.h0(from.x, from.z), A.y - 0.3) + 0.4, from.z)
 		player.velocity = Vector3.ZERO
 		terrain.update_physics(player.global_position, true)
-		await get_tree().create_timer(0.5).timeout
+		await get_tree().create_timer(1.2).timeout
+		# remis sur l'axe (il a pu glisser sur la pente de la rive pendant l'attente)
+		player.global_position = Vector3(from.x, player.global_position.y, from.z)
+		player.velocity = Vector3.ZERO
 		rig.yaw = atan2(-u.x, -u.z)
 		player.auto_input = Vector2(0.0, -1.0); player.auto_sprint = true
 		var t := 0.0; var nage := false; var bas := 1e9; var maxs := -1e9
@@ -546,9 +591,51 @@ func _test_pont() -> void:
 			maxs = maxf(maxs, sx)
 			if sx > 1.0 and sx < L - 1.0: bas = minf(bas, q.y - float(p.eau))
 			if player.swimming: nage = true
-			if OS.get_environment("DEBUG_PONT") != "" and int(t * 60.0) % 20 == 0:
-				print("   t %.1f  s %.1f  y %.2f  sol %.2f  eau %.2f  au sol %s  nage %s" % [t, sx, q.y, WD.h0(q.x, q.z), float(p.eau), player.is_on_floor(), player.swimming])
+			if OS.get_environment("DEBUG_PONT") != "" and int(t * 60.0) % 10 == 0:
+				var Aa := Vector3(A.x, maxf(A.y, WD.h0(A.x, A.z) + 0.05), A.z); var Bb := Vector3(B.x, maxf(B.y, WD.h0(B.x, B.z) + 0.05), B.z)
+				var ex := Ponts._rampes(Aa, Bb, u)
+				var dk := Ponts._dessus(Aa, Bb, u, L, ex, 0.0, sx + ex.x) if p.type == "bois" else -1.0
+				var lat := (q - A).dot(Vector3(-u.z, 0, u.x))
+				print("   t %.2f  s %.1f  lat %.2f  y %.2f  tablier %.2f  sol %.2f  au sol %s  nage %s  rampes %s" % [t, sx, lat, q.y, dk, WD.h0(q.x, q.z), player.is_on_floor(), player.swimming, ex])
 		player.auto_input = Vector2.ZERO; player.auto_sprint = false
 		print("pont %-6s de %5.1f m (classe %d) : traversé jusqu'à %5.1f m, au plus bas %.2f m au-dessus de l'eau, nage %s" % [p.type, L, int(p.classe), maxs, bas, nage])
 		if nage or maxs < L + 1.0 or bas < 0.3: ok = false
 	print("TEST PONT : ", "OK" if ok else "ÉCHEC")
+
+# ---------------------------------------------------------------- test : on ne traverse pas les maisons
+func _test_murs() -> void:
+	var ok := true
+	var n := 0
+	var maisons := []
+	for b in villes.liste:
+		if b.type == "maison" and float(b.l) > 7.0 and float(b.p) > 8.0: maisons.append(b)
+	for k in [0, maisons.size() / 3, (maisons.size() * 2) / 3]:
+		if k >= maisons.size(): continue
+		var b: Dictionary = maisons[k]
+		var a := float(b.angle)
+		var t := Vector3(cos(a), 0, sin(a)); var nn := Vector3(-sin(a), 0, cos(a))
+		var dirs := [-nn, nn, -t, t]
+		var dv: Vector3 = dirs[int(b.face)]
+		var half := float(b.p) * 0.5 if int(b.face) <= 1 else float(b.l) * 0.5
+		var c := Vector3(float(b.c[0]), 0, float(b.c[1]))
+		var from := c + dv * (half + 4.0)
+		player.global_position = Vector3(from.x, WD.h0(from.x, from.z) + 0.3, from.z)
+		player.velocity = Vector3.ZERO
+		terrain.update_physics(player.global_position, true)
+		await get_tree().create_timer(0.8).timeout
+		player.global_position = Vector3(from.x, player.global_position.y, from.z)
+		var vers := -dv
+		rig.yaw = atan2(-vers.x, -vers.z)
+		player.auto_input = Vector2(0.0, -1.0)
+		var t2 := 0.0
+		var plus_pres := 1e9
+		while t2 < 3.0:
+			await get_tree().physics_frame
+			t2 += 1.0 / 60.0
+			var q := player.global_position
+			plus_pres = minf(plus_pres, absf((q - c).dot(dv)))
+		player.auto_input = Vector2.ZERO
+		n += 1
+		print("maison %d : le joueur s'est arrêté à %.2f m du centre (mur à %.2f m)" % [k, plus_pres, half])
+		if plus_pres < half - 0.2: ok = false
+	print("TEST MURS : ", "OK" if ok and n > 0 else "ÉCHEC")

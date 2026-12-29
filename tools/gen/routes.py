@@ -317,15 +317,11 @@ def lisser_ligne(P):
     s = np.linspace(0.0, d[-1], n)
     return np.stack([np.interp(s, d, P[:, 0]), np.interp(s, d, P[:, 1])], 1), s
 
-TR = []      # tronçons : dict(cl, P (n,2), s, h, pont (n,) bool)
+TR = []      # tronçons : dict(cl, P (n,2), s, h, pont (n,) bool, hw, ville)
 PONTS = []
-for ch in CHAINES:
-    cl = min(aretes_cl[(min(a, d), max(a, d))] for a, d in zip(ch[:-1], ch[1:]))
-    ij = np.array([(c % N16, c // N16) for c in ch], np.float64)
-    P, s = lisser_ligne(ij * 16.0 - HALF)
-    if s[-1] < 4.0: continue
+def traiter(P, s, cl, hw, sig_m, ville=False):
     h0 = bicub(H8, P[:, 0], P[:, 1], 8.0)
-    sig = {1: 22.0, 2: 15.0, 3: 6.0}[cl] / 2.0
+    sig = sig_m / 2.0
     h = ndimage.gaussian_filter1d(h0, sig, mode="nearest") if len(h0) > 3 else h0.copy()
     # extrémités : la hauteur du sol au carrefour, la même pour tous les tronçons qui s'y rejoignent
     w0 = np.exp(-s / 30.0); w1 = np.exp(-(s[-1] - s) / 30.0)
@@ -362,10 +358,32 @@ for ch in CHAINES:
         h[ib + 1:] = np.maximum(h[ib + 1:], db - g * (s[ib + 1:] - s[ib]))
         PONTS.append({"a": [round(P[ia, 0], 2), round(da, 2), round(P[ia, 1], 2)],
                       "b": [round(P[ib, 0], 2), round(db, 2), round(P[ib, 1], 2)],
-                      "largeur": round(2 * DEMI[cl] + (1.2 if cl < 3 else 0.6), 2),
+                      "largeur": round(2 * hw + (1.2 if cl < 3 else 0.6), 2),
                       "type": "pierre" if cl == 1 or (cl == 2 and span > 12.0) else "bois",
                       "eau": round(lvl, 2), "classe": cl})
-    TR.append({"cl": cl, "P": P, "s": s, "h": h, "pont": pont})
+
+    TR.append({"cl": cl, "P": P, "s": s, "h": h, "pont": pont, "hw": hw, "ville": ville})
+
+for ch in CHAINES:
+    cl = min(aretes_cl[(min(a, d), max(a, d))] for a, d in zip(ch[:-1], ch[1:]))
+    ij = np.array([(c % N16, c // N16) for c in ch], np.float64)
+    P, s = lisser_ligne(ij * 16.0 - HALF)
+    if s[-1] < 4.0: continue
+    traiter(P, s, cl, DEMI[cl], {1: 22.0, 2: 15.0, 3: 6.0}[cl])
+# rues des villes (assets/villes/*.json) : pavées, profil proche du sol (déjà adouci)
+import glob
+for fv in sorted(glob.glob(os.path.join(PROJ, "assets", "villes", "*.json"))):
+    vj = json.load(open(fv))
+    for r in vj.get("rues", []):
+        Q = np.array(r["pts"], np.float64)
+        d = np.r_[0.0, np.cumsum(np.hypot(*np.diff(Q, axis=0).T))]
+        if d[-1] < 3.0: continue
+        n = max(2, int(d[-1] / 2.0) + 1)
+        sv = np.linspace(0.0, d[-1], n)
+        P = np.stack([np.interp(sv, d, Q[:, 0]), np.interp(sv, d, Q[:, 1])], 1)
+        traiter(P, sv, 1, float(r["hw"]), 8.0, True)
+    log("ville", vj.get("nom"), ":", len(vj.get("rues", [])), "rues")
+
 log("tronçons gardés :", len(TR), "· longueur : %.0f km" % (sum(t["s"][-1] for t in TR) / 1000.0),
     "· ponts :", len(PONTS), "(%d en pierre)" % sum(1 for p in PONTS if p["type"] == "pierre"))
 for cl in (1, 2, 3):
@@ -377,6 +395,7 @@ pickle.dump({"TR": TR, "PONTS": PONTS}, open(os.path.join(A.travail, "trace.pkl"
 PX = np.concatenate([t["P"][:, 0] for t in TR]); PZ = np.concatenate([t["P"][:, 1] for t in TR])
 PH = np.concatenate([t["h"] for t in TR]); PB = np.concatenate([t["pont"] for t in TR])
 PC = np.concatenate([np.full(len(t["P"]), t["cl"]) for t in TR])
+PW = np.concatenate([np.full(len(t["P"]), t["hw"]) for t in TR])
 PT = np.concatenate([np.full(len(t["P"]), k) for k, t in enumerate(TR)])
 PTREE = cKDTree(np.stack([PX, PZ], 1))
 SUIV = np.r_[np.arange(1, len(PX)), 0]; PREC = np.r_[0, np.arange(len(PX) - 1)]
@@ -391,6 +410,8 @@ def proche(X, Z, rmax):
     ok = np.isfinite(d)
     n = len(q)
     off = np.zeros((n, 2)); dist = np.full(n, np.inf); hh = np.zeros(n); cl = np.zeros(n, np.int8); pb = np.zeros(n, bool)
+    global DERNIER_HW
+    hwv = np.zeros(n)
     k = k[ok]; qq = q[ok]
     best_off = None; best_d = None; best_h = None
     for o in (SUIV, PREC):
@@ -405,7 +426,9 @@ def proche(X, Z, rmax):
             m = dd < best_d
             best_off[m] = of[m]; best_d[m] = dd[m]; best_h[m] = h[m]
     off[ok] = best_off; dist[ok] = best_d; hh[ok] = best_h; cl[ok] = PC[k]; pb[ok] = PB[k]
+    hwv[ok] = PW[k]
     sh = X.shape
+    DERNIER_HW = hwv.reshape(sh)
     return off.reshape(sh + (2,)), dist.reshape(sh), hh.reshape(sh), cl.reshape(sh), pb.reshape(sh)
 
 def ss(e0, e1, x):
@@ -415,7 +438,7 @@ def ss(e0, e1, x):
 # ---- relief : on aplanit sous les routes (pas dans l'eau)
 X8, Z8 = grille_xz(N8, 8.0)
 off8, d8, h8, c8, b8 = proche(X8, Z8, 44.0)
-hw8 = np.choose(np.clip(c8, 0, 3), [0.0, DEMI[1], DEMI[2], DEMI[3]])
+hw8 = DERNIER_HW.copy()
 core = np.choose(np.clip(c8, 0, 3), [0.0, 4.0, 3.0, 1.0])
 epaule = np.choose(np.clip(c8, 0, 3), [1.0, 14.0, 10.0, 4.0])
 wmax = np.choose(np.clip(c8, 0, 3), [0.0, 1.0, 1.0, 0.85])
@@ -471,8 +494,12 @@ tx = -HALF + (ci + 0.5) * CASE + hachage(ci + 1013, cj + 77) * 0.42 * CASE
 tz = -HALF + (cj + 0.5) * CASE + hachage(ci - 311, cj + 2203) * 0.42 * CASE
 dd, kk = PTREE.query(np.stack([tx, tz], 1), distance_upper_bound=12.0, workers=-1)
 ok = np.isfinite(dd)
-lim = np.zeros(len(dd)); lim[ok] = np.choose(PC[kk[ok]], [0.0, 7.0, 5.0, 2.6])
+lim = np.zeros(len(dd)); lim[ok] = PW[kk[ok]] + np.choose(PC[kk[ok]], [0.0, 4.0, 2.9, 1.85])
 ote = ok & (dd < lim)
+# et les arbres qui poussaient dans le lit des rivières
+dr, kr = RTREE.query(np.stack([tx, tz], 1), distance_upper_bound=60.0, workers=-1)
+okr = np.isfinite(dr)
+ote |= okr & (dr < np.where(okr, RW[np.where(okr, kr, 0)], 0.0) + 0.5)
 arb[cj[ote], ci[ote]] = 0
 arb.tofile(os.path.join(MONDE, "arbres.u8"))
 log("arbres retirés :", int(ote.sum()))
@@ -483,7 +510,7 @@ nm = mac.shape[0]
 cm = (np.arange(nm) + 0.5) * (WORLD / nm) - HALF
 XM, ZM = np.meshgrid(cm, cm)
 _, dm, _, cmc, pbm = proche(XM, ZM, 30.0)
-hwm = np.choose(np.clip(cmc, 0, 3), [0.0, DEMI[1], DEMI[2], DEMI[3]])
+hwm = DERNIER_HW.copy()
 pix = WORLD / nm
 cov = np.clip((2.0 * hwm + 1.0) / pix, 0.0, 0.6) * (1.0 - ss(hwm * 0.5, hwm + pix * 0.7, dm))
 cov[~np.isfinite(dm)] = 0.0
@@ -513,7 +540,9 @@ for t in TR:
     idx = [int(np.argmin(np.hypot(*(t["P"] - p).T))) for p in S]
     hg = bicub(Hn, t["P"][idx, 0], t["P"][idx, 1], 8.0)
     hg = np.where(t["pont"][idx], t["h"][idx], hg)
-    trj.append({"classe": t["cl"], "points": [[round(float(t["P"][i, 0]), 1), round(float(y), 1), round(float(t["P"][i, 1]), 1)] for i, y in zip(idx, hg)]})
+    e = {"classe": t["cl"], "points": [[round(float(t["P"][i, 0]), 1), round(float(y), 1), round(float(t["P"][i, 1]), 1)] for i, y in zip(idx, hg)]}
+    if t.get("ville"): e["ville"] = True
+    trj.append(e)
 json.dump({"routes": trj}, open(os.path.join(MONDE, "routes.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 # hauteur des lieux après aplanissement
 for l in lj["lieux"]:
@@ -530,7 +559,7 @@ dr = ImageDraw.Draw(big)
 sm = big.width / WORLD
 for cl, col, w in ((3, (92, 80, 62), 2), (2, (128, 84, 40), 3), (1, (120, 28, 22), 5)):
     for t in TR:
-        if t["cl"] != cl: continue
+        if t["cl"] != cl or t.get("ville"): continue
         P = (t["P"] + HALF) * sm
         pts = [tuple(p) for p in P[::3]] + [tuple(P[-1])]
         if cl == 1: dr.line(pts, fill=(236, 214, 170), width=w + 3, joint="curve")
@@ -538,6 +567,10 @@ for cl, col, w in ((3, (92, 80, 62), 2), (2, (128, 84, 40), 3), (1, (120, 28, 22
             # pointillés
             for i in range(0, len(pts) - 1, 4): dr.line(pts[i:i + 3], fill=col, width=w)
         else: dr.line(pts, fill=col, width=w, joint="curve")
+for t in TR:
+    if t.get("ville"):
+        P = (t["P"] + HALF) * sm
+        dr.line([tuple(p) for p in P[::2]] + [tuple(P[-1])], fill=(70, 62, 56), width=1)
 for p in PONTS:
     a = ((p["a"][0] + HALF) * sm, (p["a"][2] + HALF) * sm); c = ((p["b"][0] + HALF) * sm, (p["b"][2] + HALF) * sm)
     dr.line([a, c], fill=(30, 24, 20), width=6)

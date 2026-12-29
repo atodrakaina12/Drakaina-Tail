@@ -76,18 +76,28 @@ static func _v3(a: Array) -> Vector3:
 
 ## dessus du tablier à la distance t du bout (t de 0 à L + 2 ext) : de A à B (avec la bosse),
 ## et sur les rallonges une rampe qui part du ras du sol ; jamais sous le sol
-static func _dessus(A: Vector3, B: Vector3, u: Vector3, L: float, ext: float, bosse: float, t: float) -> float:
-	var x := t - ext
+static func _dessus(A: Vector3, B: Vector3, u: Vector3, L: float, ext: Vector2, bosse: float, t: float) -> float:
+	var x := t - ext.x
 	var k := clampf(x / L, 0.0, 1.0)
 	var top := lerpf(A.y, B.y, k) + bosse * sin(PI * k) + 0.04
-	var g := WD.h0(A.x + u.x * x, A.z + u.z * x) + 0.03
-	if x < 0.0: top = lerpf(top, g, clampf(-x / ext, 0.0, 1.0))
-	elif x > L: top = lerpf(top, g, clampf((x - L) / ext, 0.0, 1.0))
-	return maxf(top, g)
+	var g := WD.h0(A.x + u.x * x, A.z + u.z * x)
+	if x < 0.0: top = lerpf(top, g - 0.08, smoothstep(0.0, 1.0, -x / ext.x))
+	elif x > L: top = lerpf(top, g - 0.08, smoothstep(0.0, 1.0, (x - L) / ext.y))
+	# toujours nettement au-dessus du sol, sauf au tout bout où le tablier sort du sol en pente douce
+	var e := minf(t, L + ext.x + ext.y - t)
+	return maxf(top, g + clampf(e / 1.5, 0.0, 1.0) * 0.2 - 0.08)
+
+## longueur des rampes d'accès aux deux bouts : au moins 3 m, pente douce si le tablier est haut
+static func _rampes(A: Vector3, B: Vector3, u: Vector3) -> Vector2:
+	var ga := WD.h0(A.x - u.x * 3.0, A.z - u.z * 3.0)
+	var gb := WD.h0(B.x + u.x * 3.0, B.z + u.z * 3.0)
+	return Vector2(clampf((A.y - ga) / 0.2, 3.0, 16.0), clampf((B.y - gb) / 0.2, 3.0, 16.0))
 
 # ---------------------------------------------------------------- pont de pierre
 func _pont_pierre(p: Dictionary) -> void:
 	var A := _v3(p.a); var B := _v3(p.b)
+	# les bouts du tablier jamais sous le sol du jeu (même relief bicubique que la physique)
+	A.y = maxf(A.y, WD.h0(A.x, A.z) + 0.05); B.y = maxf(B.y, WD.h0(B.x, B.z) + 0.05)
 	var hz := Vector3(B.x - A.x, 0.0, B.z - A.z)
 	var L := hz.length()
 	if L < 2.0: return
@@ -95,8 +105,8 @@ func _pont_pierre(p: Dictionary) -> void:
 	var sd := Vector3(-u.z, 0.0, u.x)
 	var W := float(p.largeur) + 0.8          # parapets compris
 	var eau := float(p.eau)
-	var ext := 3.0                           # le tablier mord sur la route de chaque côté
-	var Lt := L + 2.0 * ext
+	var ext := _rampes(A, B, u)              # le tablier mord sur la route de chaque côté
+	var Lt := L + ext.x + ext.y
 	var bosse := minf(0.07 * L, 1.8)
 	var n_arch := maxi(1, int(round(L / 12.0)))
 	var pile := 1.7
@@ -111,7 +121,7 @@ func _pont_pierre(p: Dictionary) -> void:
 		var t := minf(float(i) * pas, Lt)
 		var top := _dessus(A, B, u, L, ext, bosse, t)
 		# sous l'ouvrage : arche, ou pile / culée posée sur le sol
-		var x := t - ext
+		var x := t - ext.x
 		var bot := 0.0
 		var dans_arche := false
 		if x > 0.0 and x < L:
@@ -128,7 +138,7 @@ func _pont_pierre(p: Dictionary) -> void:
 			var g := WD.h0(A.x + u.x * x, A.z + u.z * x)
 			bot = minf(g, eau) - 1.0
 		tops.append(top); bots.append(bot); ts.append(t)
-	var O := Vector3(A.x, 0.0, A.z) - u * ext
+	var O := Vector3(A.x, 0.0, A.z) - u * ext.x
 	for i in ns - 1:
 		var t0 := ts[i]; var t1 := ts[i + 1]
 		var p0 := O + u * t0; var p1 := O + u * t1
@@ -173,6 +183,7 @@ func _pont_pierre(p: Dictionary) -> void:
 # ---------------------------------------------------------------- pont de bois
 func _pont_bois(p: Dictionary) -> void:
 	var A := _v3(p.a); var B := _v3(p.b)
+	A.y = maxf(A.y, WD.h0(A.x, A.z) + 0.05); B.y = maxf(B.y, WD.h0(B.x, B.z) + 0.05)
 	var hz := Vector3(B.x - A.x, 0.0, B.z - A.z)
 	var L := hz.length()
 	if L < 1.5: return
@@ -180,13 +191,12 @@ func _pont_bois(p: Dictionary) -> void:
 	var sd := Vector3(-u.z, 0.0, u.x)
 	var W := float(p.largeur) + 0.3
 	var eau := float(p.eau)
-	var ext := 2.5
-	var Lt := L + 2.0 * ext
-	var O := Vector3(A.x, 0.0, A.z) - u * ext
+	var ext := _rampes(A, B, u)
+	var Lt := L + ext.x + ext.y
+	var O := Vector3(A.x, 0.0, A.z) - u * ext.x
 	var dy := B.y - A.y
 	var pente := Vector3(u.x * Lt, dy * Lt / L, u.z * Lt).normalized()
-	var mid := O + u * (Lt * 0.5) + Vector3(0, A.y + dy * 0.5 - O.y + 0.0, 0)
-	mid.y = (A.y + B.y) * 0.5
+	var mid := (A + B) * 0.5
 	var up := pente.cross(sd).normalized()
 	if up.y < 0.0: up = -up
 	# tablier : planches en travers (le motif est dans le shader), en bande qui suit le profil
@@ -197,22 +207,24 @@ func _pont_bois(p: Dictionary) -> void:
 		var t0 := minf(float(i) * pas, Lt); var t1 := minf(float(i + 1) * pas, Lt)
 		var y0 := _dessus(A, B, u, L, ext, 0.0, t0); var y1 := _dessus(A, B, u, L, ext, 0.0, t1)
 		var p0 := O + u * t0; var p1 := O + u * t1
+		# dessous du tablier : bien enfoncé dans le sol près des bouts (le joueur est toujours poussé vers le haut)
+		var b0 := minf(y0 - ep, WD.h0(p0.x, p0.z) - 0.6); var b1 := minf(y1 - ep, WD.h0(p1.x, p1.z) - 0.6)
 		var lw := sd * (W * 0.5)
 		_quad(p0 - lw + Vector3(0, y0, 0), p1 - lw + Vector3(0, y1, 0), p1 + lw + Vector3(0, y1, 0), p0 + lw + Vector3(0, y0, 0),
 			Vector3.UP, Vector2(t0, 0.0), Vector2(t1, 0.0), Vector2(t1, W), Vector2(t0, W))
-		_quad(p0 - lw + Vector3(0, y0 - ep, 0), p1 - lw + Vector3(0, y1 - ep, 0), p1 + lw + Vector3(0, y1 - ep, 0), p0 + lw + Vector3(0, y0 - ep, 0),
+		_quad(p0 - lw + Vector3(0, b0, 0), p1 - lw + Vector3(0, b1, 0), p1 + lw + Vector3(0, b1, 0), p0 + lw + Vector3(0, b0, 0),
 			Vector3.DOWN, Vector2(t0, 0.0), Vector2(t1, 0.0), Vector2(t1, W), Vector2(t0, W))
 		for side: float in [-1.0, 1.0]:
-			_quad(p0 + lw * side + Vector3(0, y0 - ep, 0), p1 + lw * side + Vector3(0, y1 - ep, 0), p1 + lw * side + Vector3(0, y1, 0), p0 + lw * side + Vector3(0, y0, 0),
-				sd * side, Vector2(t0, 0.0), Vector2(t1, 0.0), Vector2(t1, ep), Vector2(t0, ep))
+			_quad(p0 + lw * side + Vector3(0, b0, 0), p1 + lw * side + Vector3(0, b1, 0), p1 + lw * side + Vector3(0, y1, 0), p0 + lw * side + Vector3(0, y0, 0),
+				sd * side, Vector2(t0, 0.0), Vector2(t1, 0.0), Vector2(t1, y1 - b1), Vector2(t0, y0 - b0))
 	# deux longerons sous la partie au-dessus de l'eau
 	for side: float in [-1.0, 1.0]:
 		_boite(mid - up * 0.38 + sd * (W * 0.32 * side), pente * (L * 0.5 + 0.3), up * 0.2, sd * 0.14)
 	# pieux, garde-corps
 	var n_p := maxi(2, int(ceil(L / 3.5)) + 1)
 	for k in n_p:
-		var t := ext + L * float(k) / float(n_p - 1)
-		var y := lerpf(A.y, B.y, clampf((t - ext) / L, 0.0, 1.0))
+		var t := ext.x + L * float(k) / float(n_p - 1)
+		var y := lerpf(A.y, B.y, clampf((t - ext.x) / L, 0.0, 1.0))
 		for side: float in [-1.0, 1.0]:
 			var c := O + u * t + sd * ((W * 0.5 - 0.08) * side)
 			var g := minf(WD.h0(c.x, c.z), eau) - 0.6

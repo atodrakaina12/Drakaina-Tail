@@ -71,7 +71,7 @@ void vertex() {
 		float hr = hors_route(root.xz, mode >= 3 ? 0.9 : 0.15);
 		dens *= step(0.05, hr);
 		hs *= mix(0.4, 1.0, smoothstep(0.75, 1.0, hr));
-		keep = step(r, dens * densite) * fade;
+		keep = step(r, dens * densite) * step(1e-4, dens * densite) * fade;
 		// couleur : vert des prés, paille des steppes, olive du grand nord, un peu de la couleur du sol
 		vec3 green = lin(vec3(0.42, 0.54, 0.21)), lush = lin(vec3(0.30, 0.49, 0.15));
 		vec3 straw = lin(vec3(0.70, 0.60, 0.33)), tundra = lin(vec3(0.46, 0.46, 0.30));

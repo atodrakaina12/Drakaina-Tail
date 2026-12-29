@@ -32,3 +32,9 @@ Projet Godot 4.8 de la refonte (branche « refonte » = version jouable pour le 
   gcc -O3 -march=native -ffast-math tools/gen/chemins.c -o /tmp/chemins -lm ; python3 tools/gen/routes.py --origine <copies d'origine>
 - shaders/sol.gdshader : pavés (cellules de Voronoï), routes de terre (ornières, herbe au milieu), sentiers ;
   scripts/world/ponts.gd + shaders/pont.gdshader : ponts de pierre (arches, piles, parapets) et de bois, avec collisions
+- tools/gen/ruisseaux.py : creuse le lit des ruisseaux que le relief recouvrait (avant rives.py et routes.py)
+- tools/villes/magnelia.py : plan de Magnélia (rues le long de la rivière, îlots bordés de maisons, place du Marché, hôtel de ville,
+  cathédrale, maison de la guilde, quais, parc de la Porte Sud) ; adoucit le relief de la ville ; écrit assets/villes/magnelia.json.
+  Ordre complet : ruisseaux.py → rives.py → magnelia.py → routes.py (les rues des villes y sont pavées et aplanies)
+- scripts/world/villes.gd + shaders/batiment.gdshader : maisons et grands bâtiments construits au chargement (façades, fenêtres,
+  volets, colombages, tuiles dessinés par le shader ; fenêtres allumées la nuit ; murs solides)
