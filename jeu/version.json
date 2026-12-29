@@ -1,7 +1,13 @@
 {
-  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, lacs, désert, canyon et îles ; sol réaliste, herbe, fleurs, plus de 4 millions d'arbres, eau réaliste, et maintenant un vrai ciel : nuages en volume, aube et couchant dorés, nuits étoilées. Vole avec F et téléporte-toi en cliquant sur la carte (M).",
+  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, lacs, désert, canyon et îles ; sol réaliste, herbe, fleurs, plus de 4 millions d'arbres, eau réaliste, vrai ciel avec nuages, aube, couchant et nuits étoilées, et maintenant des routes, des chemins et des ponts. Vole avec F et téléporte-toi en cliquant sur la carte (M).",
   "image": "apercu.jpg",
   "history": [
+    {
+      "version": "0.6.0",
+      "name": "Les routes, les chemins et les ponts",
+      "date": "2026-12-29",
+      "notes": "- Un vrai réseau relie tout le royaume : 118 km de routes royales pavées entre les villes, 67 km de routes de terre vers les villages et les guildes, 32 km de sentiers vers les sites isolés\n- Les routes suivent le relief : elles évitent les pentes trop raides, montent en lacets vers les villes de montagne et contournent les lacs et les marais\n- Le sol est aplani sous les routes (talus, remblais), les arbres, les buissons et l'herbe s'écartent du passage\n- Routes royales en pavés avec des bas-côtés de gravier, routes de terre avec deux ornières et de l'herbe au milieu, sentiers de terre battue\n- 46 ponts là où les routes franchissent les rivières : ponts de pierre en dos d'âne à une ou plusieurs arches, ponts de bois avec garde-corps ; on les traverse au sec\n- Les routes et les ponts sont dessinés sur la carte (M) et se voient d'avion\n- Les petites îles sans ville (Galunéa, Tenrya…) n'ont pas encore de route : on les rejoindra en bateau, plus tard\n\nProchaine étape : Magnélia, la première ville."
+    },
     {
       "version": "0.5.0",
       "name": "Le ciel, les nuages et la lumière",
