@@ -1,0 +1,334 @@
+{
+ "especes": [
+  {
+   "nb": 3.0,
+   "nom": "chene",
+   "premiere": 0.0
+  },
+  {
+   "nb": 2.0,
+   "nom": "hetre",
+   "premiere": 3.0
+  },
+  {
+   "nb": 2.0,
+   "nom": "bouleau",
+   "premiere": 5.0
+  },
+  {
+   "nb": 2.0,
+   "nom": "pin",
+   "premiere": 7.0
+  },
+  {
+   "nb": 3.0,
+   "nom": "sapin",
+   "premiere": 9.0
+  },
+  {
+   "nb": 2.0,
+   "nom": "palmier",
+   "premiere": 12.0
+  },
+  {
+   "nb": 2.0,
+   "nom": "acacia",
+   "premiere": 14.0
+  },
+  {
+   "nb": 2.0,
+   "nom": "tropical",
+   "premiere": 16.0
+  }
+ ],
+ "variantes": [
+  {
+   "base_couronne": 5.24,
+   "centre": [
+    0.045,
+    9.582,
+    0.286
+   ],
+   "espece": 0.0,
+   "h": 17.67,
+   "larg": 16.04,
+   "nom": "chene_0",
+   "rayon": 10.418,
+   "tri0": 10314.0,
+   "tri1": 2234.0,
+   "tronc": 0.541
+  },
+  {
+   "base_couronne": 5.33,
+   "centre": [
+    -0.665,
+    10.643,
+    0.132
+   ],
+   "espece": 0.0,
+   "h": 19.53,
+   "larg": 22.26,
+   "nom": "chene_1",
+   "rayon": 13.075,
+   "tri0": 10444.0,
+   "tri1": 2264.0,
+   "tronc": 0.603
+  },
+  {
+   "base_couronne": 3.62,
+   "centre": [
+    0.657,
+    7.765,
+    1.101
+   ],
+   "espece": 0.0,
+   "h": 14.415,
+   "larg": 14.0,
+   "nom": "chene_2",
+   "rayon": 8.899,
+   "tri0": 8422.0,
+   "tri1": 1776.0,
+   "tronc": 0.4
+  },
+  {
+   "base_couronne": 8.6,
+   "centre": [
+    -0.952,
+    12.327,
+    -1.448
+   ],
+   "espece": 1.0,
+   "h": 22.32,
+   "larg": 20.29,
+   "nom": "hetre_0",
+   "rayon": 13.897,
+   "tri0": 9636.0,
+   "tri1": 2166.0,
+   "tronc": 0.562
+  },
+  {
+   "base_couronne": 9.65,
+   "centre": [
+    1.464,
+    13.618,
+    -1.188
+   ],
+   "espece": 1.0,
+   "h": 24.645,
+   "larg": 20.82,
+   "nom": "hetre_1",
+   "rayon": 14.967,
+   "tri0": 9768.0,
+   "tri1": 2196.0,
+   "tronc": 0.596
+  },
+  {
+   "base_couronne": 7.28,
+   "centre": [
+    -0.059,
+    7.852,
+    -0.002
+   ],
+   "espece": 2.0,
+   "h": 15.81,
+   "larg": 7.07,
+   "nom": "bouleau_0",
+   "rayon": 8.656,
+   "tri0": 10050.0,
+   "tri1": 2120.0,
+   "tronc": 0.159
+  },
+  {
+   "base_couronne": 5.66,
+   "centre": [
+    -0.275,
+    6.848,
+    -0.101
+   ],
+   "espece": 2.0,
+   "h": 13.95,
+   "larg": 6.89,
+   "nom": "bouleau_1",
+   "rayon": 7.661,
+   "tri0": 10020.0,
+   "tri1": 2120.0,
+   "tronc": 0.152
+  },
+  {
+   "base_couronne": 11.16,
+   "centre": [
+    -0.402,
+    10.68,
+    0.101
+   ],
+   "espece": 3.0,
+   "h": 20.46,
+   "larg": 12.42,
+   "nom": "pin_0",
+   "rayon": 11.824,
+   "tri0": 7200.0,
+   "tri1": 1582.0,
+   "tronc": 0.442
+  },
+  {
+   "base_couronne": 9.92,
+   "centre": [
+    0.825,
+    11.627,
+    0.666
+   ],
+   "espece": 3.0,
+   "h": 22.785,
+   "larg": 14.75,
+   "nom": "pin_1",
+   "rayon": 12.524,
+   "tri0": 7968.0,
+   "tri1": 1752.0,
+   "tronc": 0.459
+  },
+  {
+   "base_couronne": 1.26,
+   "centre": [
+    0.405,
+    11.955,
+    -0.606
+   ],
+   "espece": 4.0,
+   "h": 25.11,
+   "larg": 16.25,
+   "nom": "sapin_0",
+   "rayon": 15.772,
+   "tri0": 12448.0,
+   "tri1": 3610.0,
+   "tronc": 0.491
+  },
+  {
+   "base_couronne": 1.61,
+   "centre": [
+    -0.017,
+    10.921,
+    -0.148
+   ],
+   "espece": 4.0,
+   "h": 21.39,
+   "larg": 11.5,
+   "nom": "sapin_1",
+   "rayon": 12.456,
+   "tri0": 12280.0,
+   "tri1": 3502.0,
+   "tronc": 0.419
+  },
+  {
+   "base_couronne": 0.85,
+   "centre": [
+    -0.074,
+    6.743,
+    0.433
+   ],
+   "espece": 4.0,
+   "h": 13.95,
+   "larg": 9.82,
+   "nom": "sapin_2",
+   "rayon": 8.915,
+   "tri0": 10344.0,
+   "tri1": 2740.0,
+   "tronc": 0.296
+  },
+  {
+   "base_couronne": 7.9,
+   "centre": [
+    0.469,
+    7.177,
+    -1.58
+   ],
+   "espece": 5.0,
+   "h": 14.355,
+   "larg": 8.41,
+   "nom": "palmier_0",
+   "rayon": 7.507,
+   "tri0": 1416.0,
+   "tri1": 1416.0,
+   "tronc": 0.277
+  },
+  {
+   "base_couronne": 9.0,
+   "centre": [
+    -0.767,
+    8.178,
+    -0.384
+   ],
+   "espece": 5.0,
+   "h": 16.356,
+   "larg": 8.1,
+   "nom": "palmier_1",
+   "rayon": 8.453,
+   "tri0": 1416.0,
+   "tri1": 1416.0,
+   "tronc": 0.277
+  },
+  {
+   "base_couronne": 4.37,
+   "centre": [
+    0.576,
+    3.959,
+    1.267
+   ],
+   "espece": 6.0,
+   "h": 7.431,
+   "larg": 10.63,
+   "nom": "acacia_0",
+   "rayon": 6.587,
+   "tri0": 6642.0,
+   "tri1": 1502.0,
+   "tronc": 0.258
+  },
+  {
+   "base_couronne": 3.98,
+   "centre": [
+    -0.576,
+    3.437,
+    0.52
+   ],
+   "espece": 6.0,
+   "h": 6.462,
+   "larg": 9.1,
+   "nom": "acacia_1",
+   "rayon": 5.603,
+   "tri0": 6408.0,
+   "tri1": 1502.0,
+   "tronc": 0.222
+  },
+  {
+   "base_couronne": 12.76,
+   "centre": [
+    2.251,
+    13.489,
+    1.436
+   ],
+   "espece": 7.0,
+   "h": 24.18,
+   "larg": 22.46,
+   "nom": "tropical_0",
+   "rayon": 15.32,
+   "tri0": 12108.0,
+   "tri1": 2470.0,
+   "tronc": 0.609
+  },
+  {
+   "base_couronne": 11.78,
+   "centre": [
+    1.204,
+    11.563,
+    -0.171
+   ],
+   "espece": 7.0,
+   "h": 20.956,
+   "larg": 20.71,
+   "nom": "tropical_1",
+   "rayon": 14.055,
+   "tri0": 11700.0,
+   "tri1": 2368.0,
+   "tronc": 0.529
+  }
+ ]
+}

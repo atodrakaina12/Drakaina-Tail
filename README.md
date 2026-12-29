@@ -8,3 +8,12 @@ Projet Godot 4.8 de la refonte (branche « refonte » = version jouable pour le 
 - tools/gen/cuire.py : données du jeu dans assets/monde (python3 cuire.py /tmp/monde assets/monde)
 - tools/tex/couches.py : les 16 couches du sol (textures photo CC0 ambientCG, textures du dépôt ez-tree sous licence MIT)
 - scripts/world/terrain.gd + shaders/sol.gdshader : le sol (32,8 km, détail de 2 m près du joueur)
+- tools/arbres/gen_arbres.py : les arbres (chêne, hêtre-frêne, bouleau, pin, sapin, palmier, acacia, arbre tropical), deux niveaux de détail.
+  La croissance des branches suit l'algorithme d'ez-tree (Daniel Greenheck, licence MIT, github.com/dgreenheck/ez-tree) ;
+  écorces : photos CC0 ambientCG fournies avec ez-tree (bouleau et palmier dessinés par tools/arbres/textures.py).
+  python3 tools/arbres/gen_arbres.py /tmp/arbres_out ; godot --headless --path . --script res://tools/arbres/vers_godot.gd -- /tmp/arbres_out
+- tools/gen/foret.py : la carte des arbres (une case de 6 m, un octet : espèce, variante, taille) d'après le climat
+  python3 tools/gen/foret.py assets/monde assets/arbres/arbres.json
+- scenes/outils/cuisson.tscn : photographie chaque arbre sous 64 angles pour les imposteurs lointains (rendu réel, pas en mode headless),
+  puis python3 tools/arbres/atlas.py /tmp/imp
+- scripts/world/foret.gd + shaders/arbre.gdshader + shaders/imposteur.gdshader : arbres proches (maillages, troncs solides) et lointains (imposteurs)

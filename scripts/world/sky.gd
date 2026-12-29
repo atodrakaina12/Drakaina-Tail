@@ -92,6 +92,8 @@ func apply_quality(q: int):
 	env.sdfgi_cascades = 4
 	env.sdfgi_min_cell_size = 0.4
 	env.sdfgi_energy = 0.8
+	# ombres du soleil : 4096 (qualité haute) suffit et coûte quatre fois moins que 8192 avec les forêts
+	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096, 8192][q], true)
 	if sun:
 		sun.directional_shadow_max_distance = [90.0, 150.0, 220.0, 300.0][q]
 		sun.shadow_blur = 1.0

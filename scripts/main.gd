@@ -5,6 +5,7 @@ extends Node3D
 
 var terrain: Terrain
 var couvert: Couvert
+var foret: Foret
 var eaux: Eaux
 var sky: SkyCycle
 var rig: CameraRig
@@ -50,6 +51,12 @@ const VUES := {
 	"pre_bas": [0.3815, 0.5225, 0.6, 0.383, 0.5205, 0.0, 17.6],
 	"champs": [0.366, 0.498, 3.0, 0.375, 0.505, 0.0, 16.8],
 	"lisiere": [0.432, 0.482, 1.8, 0.442, 0.474, 1.0, 16.0],
+	"sous_bois": [0.44174, 0.48166, 1.7, 0.4432, 0.4812, 3.0, 15.0],
+	"lisiere2": [0.42471, 0.48679, 1.7, 0.42169, 0.48816, 5.0, 16.0],
+	"foret_haut": [0.425, 0.495, 70.0, 0.445, 0.475, 0.0, 16.3],
+	"sapins": [0.28171, 0.18777, 1.8, 0.27869, 0.1864, 6.0, 14.5],
+	"jungle": [0.51096, 0.72903, 1.8, 0.51425, 0.72903, 8.0, 15.5],
+	"palmiers": [0.2490, 0.6290, 1.8, 0.2465, 0.6315, 4.0, 17.0],
 }
 
 func _setup_inputs():
@@ -86,6 +93,8 @@ func _ready():
 		elif a.begins_with("--heure="): heure = float(a.substr(8))
 		elif a.begins_with("--q="): quality = int(a.substr(4))
 		elif a.begins_with("--test="): test = a.substr(7)
+		elif a.begins_with("--arbres="): Foret.mode_test = int(a.substr(9))
+		elif a == "--sans_taa": get_viewport().use_taa = false
 	if vue == "" and test == "": DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
 	_setup_inputs()
 	WD.load_all()
@@ -98,6 +107,9 @@ func _ready():
 	eaux.setup()
 	couvert = Couvert.new(); couvert.name = "Vegetation"; add_child(couvert)
 	couvert.setup(terrain.mat, quality)
+	foret = Foret.new(); foret.name = "Arbres"; add_child(foret)
+	foret.setup(terrain.mat, quality)
+	var obst := Colliders.new(); obst.name = "Obstacles"; add_child(obst); obst.setup_group()
 	rig = CameraRig.new(); rig.name = "CameraRig"; add_child(rig)
 	rig.cam.far = 40000.0
 	fly_cam = Camera3D.new(); fly_cam.name = "CameraVol"; fly_cam.fov = 64.0; fly_cam.near = 0.1; fly_cam.far = 40000.0
@@ -143,10 +155,17 @@ func teleport(x: float, z: float) -> void:
 					best = Vector2(px, pz); found = true; break
 			if found: break
 		x = best.x; z = best.y
+	# pas dans un tronc
+	if not Foret.libre(x, z, 0.7):
+		for k in 16:
+			var a := k * TAU / 16.0
+			if Foret.libre(x + cos(a) * 2.5, z + sin(a) * 2.5, 0.7):
+				x += cos(a) * 2.5; z += sin(a) * 2.5; break
 	var y := WD.h0(x, z)
 	player.global_position = Vector3(x, y + 0.2, z)
 	player.velocity = Vector3.ZERO
 	terrain.update_physics(player.global_position, true)
+	if foret: foret.update_physics(player.global_position)
 	rig.focus = Vector3.ZERO
 	terrain.update_view(player.global_position + Vector3(0, 3, 0))
 
@@ -160,6 +179,8 @@ func _process(delta: float) -> void:
 	terrain.update_physics(player.global_position)
 	eaux.follow(cp)
 	couvert.update_view(cp)
+	foret.update_view(cp)
+	foret.update_physics(player.global_position)
 	RenderingServer.global_shader_parameter_set("player_pos", player.global_position)
 	RenderingServer.global_shader_parameter_set("lod_center", cp)
 	hud_t -= delta
@@ -193,7 +214,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED if fs else DisplayServer.WINDOW_MODE_FULLSCREEN)
 	elif e.is_action_pressed("qualite"):
 		quality = (quality + 1) % 4
-		terrain.set_quality(quality); sky.apply_quality(quality); couvert.set_quality(quality)
+		terrain.set_quality(quality); sky.apply_quality(quality); couvert.set_quality(quality); foret.set_quality(quality)
 		_toast("Qualité : %s" % ["basse", "moyenne", "haute", "ultra"][quality])
 	elif e.is_action_pressed("heure_moins"): sky.hour = fmod(sky.hour + 23.5, 24.0)
 	elif e.is_action_pressed("heure_plus"): sky.hour = fmod(sky.hour + 0.5, 24.0)
@@ -337,10 +358,13 @@ func _one_vue(nm: String, path: String) -> void:
 	fly_cam.current = true
 	flying = true
 	RenderingServer.global_shader_parameter_set("lod_center", fly_cam.global_position)
+	var t0 := Time.get_ticks_msec()
 	for i in frames:
+		if i < 4 or i == frames - 1: print("  image %d : %d ms  (triangles %d, appels %d, objets %d)" % [i, Time.get_ticks_msec() - t0, Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)])
 		terrain.update_view(fly_cam.global_position)
 		eaux.follow(fly_cam.global_position)
 		couvert.update_view(fly_cam.global_position)
+		foret.update_view(fly_cam.global_position)
 		await get_tree().process_frame
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(path)
@@ -350,6 +374,10 @@ func _one_vue(nm: String, path: String) -> void:
 func _run_test() -> void:
 	hud.visible = false
 	await get_tree().create_timer(0.5).timeout
+	if test == "tronc":
+		await _test_tronc()
+		get_tree().quit()
+		return
 	var ok := true
 	for spot in [["magnolia", Vector2(40, 60)], ["givrelune", Vector2(30, 0)], ["sablor", Vector2(80, 40)], ["kharzem", Vector2(-60, 20)], ["era", Vector2(0, 30)]]:
 		var l: Dictionary = WD.lieu(spot[0])
@@ -373,3 +401,51 @@ func _run_test() -> void:
 		if dist < 15.0 or absf(p1.y - g1) > 0.6 or p1.y < g1 - 1.0: ok = false
 	print("TEST MARCHE : ", "OK" if ok else "ÉCHEC")
 	get_tree().quit()
+
+# ---------------------------------------------------------------- test : les troncs sont solides
+func _test_tronc() -> void:
+	var ok := true
+	var n := 0
+	for spot in [[0.44174, 0.48166], [0.27878, 0.19839], [0.5007, 0.71951]]:
+		var bx: float = spot[0] * WD.WORLD - WD.HALF
+		var bz: float = spot[1] * WD.WORLD - WD.HALF
+		var ci0 := floori((bx + WD.HALF) / Foret.CASE); var cj0 := floori((bz + WD.HALF) / Foret.CASE)
+		var tree := []
+		var from := Vector2.ZERO
+		for r in range(0, 40):
+			for dj in range(-r, r + 1):
+				for di in range(-r, r + 1):
+					if maxi(absi(di), absi(dj)) != r or not tree.is_empty(): continue
+					var a := Foret.arbre(ci0 + di, cj0 + dj)
+					if a.is_empty() or Foret.troncs[a[0]] * a[3] < 0.2: continue
+					# un côté dégagé sur 5 m pour s'élancer vers le tronc
+					for k in 8:
+						var ang := k * TAU / 8.0
+						var ok_path := true
+						for st in [1.6, 2.5, 3.5, 4.5, 5.5]:
+							var px: float = a[1] + cos(ang) * st; var pz: float = a[2] + sin(ang) * st
+							var aa := Foret.arbre(floori((px + WD.HALF) / Foret.CASE), floori((pz + WD.HALF) / Foret.CASE))
+							if not aa.is_empty() and aa != a: ok_path = false
+						if ok_path and absf(WD.normal(a[1] + cos(ang) * 5.0, a[2] + sin(ang) * 5.0).y) > 0.9:
+							tree = a; from = Vector2(a[1] + cos(ang) * 5.0, a[2] + sin(ang) * 5.0); break
+		if tree.is_empty(): continue
+		n += 1
+		var T := Vector2(tree[1], tree[2])
+		player.global_position = Vector3(from.x, WD.h0(from.x, from.y) + 0.2, from.y)
+		player.velocity = Vector3.ZERO
+		terrain.update_physics(player.global_position, true)
+		foret.update_physics(player.global_position)
+		await get_tree().create_timer(0.4).timeout
+		rig.yaw = atan2(-(T.x - from.x), -(T.y - from.y))
+		player.auto_input = Vector2(0.0, -1.0)
+		var t := 0.0
+		var closest := 99.0
+		while t < 3.0:
+			await get_tree().physics_frame
+			t += 1.0 / 60.0
+			closest = minf(closest, Vector2(player.global_position.x, player.global_position.z).distance_to(T))
+		player.auto_input = Vector2.ZERO
+		var r: float = Foret.troncs[tree[0]] * tree[3] * 0.85
+		print("tronc %s : rayon %.2f m, le joueur s'est arrêté à %.2f m du centre" % [Foret.meta.variantes[tree[0]].nom, r, closest])
+		if closest < r: ok = false
+	print("TEST TRONCS : ", "OK" if ok and n > 0 else "ÉCHEC")
