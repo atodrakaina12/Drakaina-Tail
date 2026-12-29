@@ -6,6 +6,9 @@ extends Node3D
 var terrain: Terrain
 var couvert: Couvert
 var foret: Foret
+var nuages_test := -1.0
+var heures_test: Array[float] = []
+var heure_vue := -1.0
 var eaux: Eaux
 var sky: SkyCycle
 var rig: CameraRig
@@ -61,6 +64,13 @@ const VUES := {
 	"torrent": [0.32333, 0.50047, 2.0, 0.32587, 0.50124, 2.0, 16.0],
 	"roseaux": [0.39594, 0.53296, 1.7, 0.39198, 0.53204, 0.3, 17.0],
 	"cascade": [0.80232, 0.1026, 25.0, 0.80328, 0.10406, 0.0, 14.5],
+	# le ciel à différentes heures (dernier nombre : couverture nuageuse)
+	"ciel_aube": [0.5239, 0.4554, 1.8, 0.56491, 0.47032, 0.0, 6.3, 0.45],
+	"ciel_midi": [0.3815, 0.5225, 3.2, 0.3835, 0.5195, 1.0, 12.5, 0.4],
+	"ciel_couvert": [0.3815, 0.5225, 2.0, 0.402, 0.404, 250.0, 13.0, 0.85],
+	"ciel_apresmidi": [0.425, 0.495, 70.0, 0.445, 0.475, 0.0, 16.6, 0.35],
+	"ciel_couchant": [0.2490, 0.6290, 1.8, 0.2043, 0.6388, 60.0, 17.75, 0.5],
+	"ciel_nuit": [0.5239, 0.4554, 1.8, 0.56491, 0.47032, 0.0, 23.0, 0.3],
 }
 
 func _setup_inputs():
@@ -99,6 +109,9 @@ func _ready():
 		elif a.begins_with("--test="): test = a.substr(7)
 		elif a.begins_with("--arbres="): Foret.mode_test = int(a.substr(9))
 		elif a == "--sans_taa": get_viewport().use_taa = false
+		elif a.begins_with("--nuages="): nuages_test = float(a.substr(9))
+		elif a.begins_with("--heures="):
+			for h in a.substr(9).split(","): heures_test.append(float(h))
 	if vue == "" and test == "": DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
 	_setup_inputs()
 	WD.load_all()
@@ -126,6 +139,7 @@ func _ready():
 	rig.cam.current = true
 	_build_ui()
 	if heure >= 0.0: sky.hour = heure
+	if nuages_test >= 0.0: sky.couverture = nuages_test
 	if test != "":
 		_run_test()
 	elif vue != "":
@@ -135,17 +149,9 @@ func _ready():
 		rig.enabled = true
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
-## un monde de 32 km : brume légère et lointaine, on voit les montagnes à l'horizon
+## un monde de 32 km : la brume et la perspective aérienne sont réglées par le ciel (SkyCycle)
 func _big_world_air() -> void:
-	var env := sky.env
-	env.fog_density = 0.00006
-	env.fog_aerial_perspective = 0.3
-	env.fog_sky_affect = 0.2
-	env.fog_height = 250.0
-	env.fog_height_density = 0.0004
-	env.volumetric_fog_length = 160.0
-	env.volumetric_fog_density = 0.0007
-	env.fog_sky_affect = 0.2
+	pass
 
 func teleport(x: float, z: float) -> void:
 	# si l'on vise la mer ou un lac, on cherche la terre ferme la plus proche
@@ -344,9 +350,19 @@ func _map_click(pos: Vector2) -> void:
 # ---------------------------------------------------------------- vues de test (captures)
 func _run_vue() -> void:
 	hud.visible = false; help.visible = false
+	# captures : la lumière du ciel suit tout de suite les changements d'heure
+	sky.env.sky.process_mode = Sky.PROCESS_MODE_REALTIME
+	sky.env.volumetric_fog_temporal_reprojection_enabled = false
 	var names := vue.split(",")
 	for nm in names:
-		await _one_vue(nm, out_path if names.size() == 1 and out_path != "" else "/tmp/vue_%s.png" % nm)
+		if heures_test.is_empty():
+			await _one_vue(nm, out_path if names.size() == 1 and out_path != "" else "/tmp/vue_%s.png" % nm)
+		else:
+			# même vue à plusieurs heures (ciel, lumière)
+			for h in heures_test:
+				heure_vue = h
+				await _one_vue(nm, "/tmp/vue_%s_%s.png" % [nm, str(h).replace(".", "h")])
+			heure_vue = -1.0
 	get_tree().quit()
 
 func _one_vue(nm: String, path: String) -> void:
@@ -355,7 +371,10 @@ func _one_vue(nm: String, path: String) -> void:
 	var tx := float(v[3]) * WD.WORLD - WD.HALF; var tz := float(v[4]) * WD.WORLD - WD.HALF
 	var y := maxf(WD.h0(x, z), WD.SEA) + float(v[2])
 	var ty := maxf(WD.h0(tx, tz), WD.SEA) + float(v[5])
-	sky.hour = float(v[6]); sky.frozen = true
+	sky.hour = float(v[6]) if heure_vue < 0.0 else heure_vue
+	sky.frozen = true
+	if v.size() > 7: sky.couverture = float(v[7])
+	elif nuages_test < 0.0: sky.couverture = 0.45
 	player.global_position = Vector3(x, WD.h0(x, z), z) + Vector3(3, 0, 3)
 	player.frozen = true
 	fly_cam.global_transform = Transform3D(Basis.IDENTITY, Vector3(x, y, z)).looking_at(Vector3(tx, ty, tz), Vector3.UP)

@@ -21,3 +21,6 @@ Projet Godot 4.8 de la refonte (branche « refonte » = version jouable pour le 
   python3 tools/gen/rives.py assets/monde
 - shaders/eau_commun.gdshaderinc + riviere / lac / ocean / ecume : l'eau (réfraction et absorption selon la profondeur,
   reflets du ciel et des rives trouvés dans l'image, caustiques, écume, eau blanche des torrents) ; tools/tex/caustiques.py
+- scripts/world/sky.gd + shaders/sky.gdshader : le ciel (diffusion de la lumière dans l'air calculée pas à pas : Rayleigh, Mie, ozone),
+  la couleur du soleil selon l'air traversé, les nuages en volume (cumulus de 2 100 à 3 400 m, cirrus à 8 km), la lune, les étoiles,
+  la Voie lactée, la brume et la météo ; tools/tex/nuages.py fabrique la texture des nuages (bruits de Perlin et de Worley)
