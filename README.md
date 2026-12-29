@@ -5,3 +5,4 @@ Le launcher Drakaina l'installe sous la carte « Drakaina Tail · Refonte (test)
 
 Étape 1 : la carte du nouveau royaume de Fiora (32,8 × 32,8 km).
 Étape 2 : le sol réaliste (textures photo CC0 d'ambientCG et textures du dépôt ez-tree, licence MIT).
+Étape 3 : l'herbe, les fleurs, les buissons, les fougères et les champs de blé (posés sur la carte graphique, autour de la caméra).

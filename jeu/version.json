@@ -1,7 +1,13 @@
 {
-  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, 140 rivières, lacs, désert, canyon et îles, avec un sol réaliste. Vole avec F et téléporte-toi en cliquant sur la carte (M).",
+  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, 140 rivières, lacs, désert, canyon et îles, avec un sol réaliste, de l'herbe qui ondule, des fleurs, des buissons, des fougères et des champs de blé. Vole avec F et téléporte-toi en cliquant sur la carte (M).",
   "image": "apercu.jpg",
   "history": [
+    {
+      "version": "0.2.0",
+      "name": "L'herbe, les fleurs et les buissons",
+      "date": "2026-12-29",
+      "notes": "- Herbe en vrais brins dans tout le royaume : elle ondule au vent par rafales, s'écarte quand tu passes et s'illumine à contre-jour au coucher du soleil\n- Elle change selon la région : prairies vertes et grasses près de l'eau, herbe sèche dorée des steppes, herbe rase et mousses du grand nord, touffes sèches à la lisière du désert et sur les dunes des plages\n- Fleurs en taches dans les prés : pâquerettes, boutons d'or, coquelicots, bleuets ; bruyère et linaigrettes dans le nord ; coquelicots et bleuets au bord des champs\n- Champs : blé doré qui ondule, cultures vertes, labours, chemins herbeux entre les parcelles\n- Buissons : haies le long des champs, lisières des bois, buissons secs de la savane\n- Fougères dans les sous-bois (les arbres arrivent à l'étape suivante)\n- La qualité (F2) règle la distance et la densité de l'herbe si ton PC rame"
+    },
     {
       "version": "0.1.0",
       "name": "Le nouveau royaume : la carte et le sol",
