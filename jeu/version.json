@@ -1,7 +1,13 @@
 {
-  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, 140 rivières, lacs, désert, canyon et îles, avec un sol réaliste, de l'herbe qui ondule, des fleurs, des buissons, des fougères et des champs de blé. Vole avec F et téléporte-toi en cliquant sur la carte (M).",
+  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, 140 rivières, lacs, désert, canyon et îles, avec un sol réaliste, de l'herbe qui ondule, des fleurs, des buissons, et maintenant plus de 4 millions d'arbres : forêts de chênes et de hêtres, bouleaux, pins, sapins enneigés du nord, palmiers des côtes, acacias de la savane et jungle du sud, visibles jusqu'à l'horizon. Vole avec F et téléporte-toi en cliquant sur la carte (M).",
   "image": "apercu.jpg",
   "history": [
+    {
+      "version": "0.3.0",
+      "name": "Les arbres et les forêts",
+      "date": "2026-12-29",
+      "notes": "- Plus de 4 millions d'arbres dans tout le royaume, plantés selon le climat : chênes, hêtres et frênes, bouleaux, pins sylvestres, sapins couverts de neige dans le nord, palmiers sur les côtes chaudes, acacias en parasol dans la savane, grands arbres tropicaux dans les jungles du sud\n- De vraies forêts : lisières irrégulières, clairières, peuplements d'une même espèce, bosquets, arbres isolés dans les prés et le long des haies ; les villes restent dégagées\n- Chaque arbre est unique (taille, orientation, nuance du feuillage), avec de vraies branches et des écorces photo vues de près\n- Les forêts se voient jusqu'à 3 km : de près de vrais arbres, plus loin des arbres photographiés sous 64 angles, qui se relaient sans saut\n- Le vent fait ployer les troncs, balancer les branches et frémir les feuilles, par rafales\n- Les troncs sont solides : on ne passe plus au travers\n- Ombres des arbres plus légères à calculer (qualité haute : ombres en 4096)\n- F2 règle la distance des arbres détaillés et des forêts lointaines si ton PC rame\n\nProchaine étape : l'eau (rivières qui coulent, lacs, mer, berges, roseaux, cascades)."
+    },
     {
       "version": "0.2.0",
       "name": "L'herbe, les fleurs et les buissons",
