@@ -4,6 +4,7 @@ extends Node3D
 ## Arguments de test : --vue=<nom> [--out=fichier.png] [--frames=N] [--heure=H] [--q=0..3]
 
 var terrain: Terrain
+var couvert: Couvert
 var eaux: Eaux
 var sky: SkyCycle
 var rig: CameraRig
@@ -34,12 +35,21 @@ const VUES := {
 	"desert": [0.352, 0.888, 2.0, 0.30, 0.92, 0.0, 17.5],
 	"canyon": [0.692, 0.872, 25.0, 0.672, 0.886, -80.0, 16.0],
 	"plage": [0.2935, 0.616, 2.0, 0.262, 0.626, 0.0, 18.0],
-	"foret": [0.441, 0.478, 1.8, 0.445, 0.474, 0.5, 14.5],
+	"foret": [0.441, 0.478, 1.8, 0.452, 0.470, 1.0, 15.5],
+	"savane": [0.40, 0.786, 1.8, 0.40, 0.83, 0.0, 16.5],
+	"toundra": [0.33, 0.236, 1.8, 0.34, 0.19, 30.0, 14.0],
+	"joueur": [0.3815, 0.5225, 3.2, 0.3835, 0.5195, 1.0, 17.4],
+	"contre_jour": [0.3815, 0.5225, 1.5, 0.37, 0.525, 1.0, 17.72],
+	"haut_champs": [0.366, 0.498, 60.0, 0.38, 0.51, 0.0, 17.0],
 	"lac": [0.535, 0.488, 6.0, 0.58, 0.47, 0.0, 17.8],
 	"aerien": [0.355, 0.575, 700.0, 0.47, 0.45, 0.0, 16.8],
 	"sol": [0.3815, 0.5225, 1.7, 0.3816, 0.5222, 0.0, 14.0],
 	"cote_haut": [0.305, 0.50, 300.0, 0.27, 0.50, 0.0, 15.0],
 	"cote": [0.3005, 0.488, 30.0, 0.235, 0.505, 0.0, 17.6],
+	"pre": [0.3815, 0.5225, 1.6, 0.395, 0.505, 2.0, 17.3],
+	"pre_bas": [0.3815, 0.5225, 0.6, 0.383, 0.5205, 0.0, 17.6],
+	"champs": [0.366, 0.498, 3.0, 0.375, 0.505, 0.0, 16.8],
+	"lisiere": [0.432, 0.482, 1.8, 0.442, 0.474, 1.0, 16.0],
 }
 
 func _setup_inputs():
@@ -86,6 +96,8 @@ func _ready():
 	terrain.setup(quality)
 	eaux = Eaux.new(); eaux.name = "Eaux"; add_child(eaux)
 	eaux.setup()
+	couvert = Couvert.new(); couvert.name = "Vegetation"; add_child(couvert)
+	couvert.setup(terrain.mat, quality)
 	rig = CameraRig.new(); rig.name = "CameraRig"; add_child(rig)
 	rig.cam.far = 40000.0
 	fly_cam = Camera3D.new(); fly_cam.name = "CameraVol"; fly_cam.fov = 64.0; fly_cam.near = 0.1; fly_cam.far = 40000.0
@@ -147,6 +159,7 @@ func _process(delta: float) -> void:
 	terrain.update_view(cp)
 	terrain.update_physics(player.global_position)
 	eaux.follow(cp)
+	couvert.update_view(cp)
 	RenderingServer.global_shader_parameter_set("player_pos", player.global_position)
 	RenderingServer.global_shader_parameter_set("lod_center", cp)
 	hud_t -= delta
@@ -180,7 +193,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED if fs else DisplayServer.WINDOW_MODE_FULLSCREEN)
 	elif e.is_action_pressed("qualite"):
 		quality = (quality + 1) % 4
-		terrain.set_quality(quality); sky.apply_quality(quality)
+		terrain.set_quality(quality); sky.apply_quality(quality); couvert.set_quality(quality)
 		_toast("Qualité : %s" % ["basse", "moyenne", "haute", "ultra"][quality])
 	elif e.is_action_pressed("heure_moins"): sky.hour = fmod(sky.hour + 23.5, 24.0)
 	elif e.is_action_pressed("heure_plus"): sky.hour = fmod(sky.hour + 0.5, 24.0)
@@ -327,6 +340,7 @@ func _one_vue(nm: String, path: String) -> void:
 	for i in frames:
 		terrain.update_view(fly_cam.global_position)
 		eaux.follow(fly_cam.global_position)
+		couvert.update_view(fly_cam.global_position)
 		await get_tree().process_frame
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(path)

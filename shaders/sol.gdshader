@@ -8,11 +8,6 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 // pour casser les répétitions et une projection sur trois plans pour les falaises. Au loin : la
 // couleur de la carte.
 
-uniform sampler2D hmap : filter_nearest, repeat_disable;
-uniform sampler2D rug : filter_linear, repeat_disable;       // amplitude du relief rocheux (16 m)
-const float RUG_M = 3.0;
-uniform float hmin = -180.0;
-uniform float hrange = 2780.0;
 uniform sampler2D ctl1 : filter_linear_mipmap, repeat_disable;   // forêt, neige, désert, canyon
 uniform sampler2D ctl2 : filter_linear_mipmap, repeat_disable;   // cultures, plage, marais, humidité
 uniform sampler2D ctl3 : filter_linear_mipmap, repeat_disable;   // résineux, jungle, erg, température
@@ -23,63 +18,15 @@ uniform sampler2DArray couches_nrm : filter_linear_mipmap_anisotropic, repeat_en
 uniform float taille[16];
 uniform float detail_far = 1100.0;
 uniform float normal_strength = 1.0;
-global uniform vec3 lod_center;    // caméra principale (même valeur pour l'image et les ombres)
+#include "res://shaders/terrain_commun.gdshaderinc"
 
-const float STEPM = 8.0;
-const float HALFW = 16384.0;
 const vec2 VOLCAN = vec2(-14025.0, -4850.0);
 varying vec3 wpos;
-
-float hf(ivec2 p) {
-	return texelFetch(hmap, clamp(p, ivec2(0), ivec2(4096)), 0).r;
-}
-float cub(float a, float b, float c, float d, float t) {
-	return b + 0.5 * t * (c - a + t * (2.0 * a - 5.0 * b + 4.0 * c - d + t * (3.0 * (b - c) + d - a)));
-}
-float height_at(vec2 xz) {
-	vec2 f = (xz + HALFW) / STEPM;
-	ivec2 i = ivec2(floor(f));
-	vec2 t = f - vec2(i);
-	float r0 = cub(hf(i + ivec2(-1, -1)), hf(i + ivec2(0, -1)), hf(i + ivec2(1, -1)), hf(i + ivec2(2, -1)), t.x);
-	float r1 = cub(hf(i + ivec2(-1, 0)), hf(i + ivec2(0, 0)), hf(i + ivec2(1, 0)), hf(i + ivec2(2, 0)), t.x);
-	float r2 = cub(hf(i + ivec2(-1, 1)), hf(i + ivec2(0, 1)), hf(i + ivec2(1, 1)), hf(i + ivec2(2, 1)), t.x);
-	float r3 = cub(hf(i + ivec2(-1, 2)), hf(i + ivec2(0, 2)), hf(i + ivec2(1, 2)), hf(i + ivec2(2, 2)), t.x);
-	return hmin + hrange * cub(r0, r1, r2, r3, t.y);
-}
-
-float hash2(ivec2 q) {
-	uint h = uint(q.x) * 374761393u + uint(q.y) * 668265263u;
-	h = (h ^ (h >> 13u)) * 1274126177u;
-	h = h ^ (h >> 16u);
-	return float(h & 65535u) / 32767.5 - 1.0;
-}
-float vn(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = p - i;
-	vec2 u = f * f * (3.0 - 2.0 * f);
-	ivec2 q = ivec2(i);
-	float a = hash2(q), b = hash2(q + ivec2(1, 0)), c = hash2(q + ivec2(0, 1)), d = hash2(q + ivec2(1, 1));
-	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
-}
-float rock_amp(vec2 xz) {
-	return textureLod(rug, ((xz + HALFW) / 16.0 + 0.5) / 2049.0, 0.0).r * RUG_M;
-}
-// relief rocheux (même calcul que WD.rock_detail) ; k1, k2 : atténuation des deux octaves
-float rock_detail(vec2 xz, float k1, float k2) {
-	return 0.65 * k1 * vn(xz / 13.0) + 0.35 * k2 * (1.0 - 2.0 * abs(vn(xz / 4.5 + 37.0)));
-}
 
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX.x, 0.0, VERTEX.z, 1.0)).xyz;
 	float S = length(MODEL_MATRIX[0].xyz);
-	float hgt = height_at(w.xz);
-	float amp = rock_amp(w.xz);
-	if (amp > 0.001) {
-		// les détails s'effacent avec la distance à la caméra (pas selon le carré) : deux carrés voisins
-		// donnent la même hauteur sur leur bord commun, sans fente
-		float d = length(w.xz - lod_center.xz);
-		hgt += amp * rock_detail(w.xz, 1.0 - smoothstep(180.0, 300.0, d), 1.0 - smoothstep(70.0, 140.0, d));
-	}
+	float hgt = ground_height(w.xz);
 	if (VERTEX.y < -0.5) hgt -= max(1.5, S * 0.03);     // jupe
 	VERTEX.y = hgt;
 	wpos = vec3(w.x, hgt, w.z);
@@ -94,17 +41,6 @@ vec3 base_normal(vec2 xz) {
 	vec2 t = f - vec2(i);
 	vec2 g = mix(mix(gradh(i), gradh(i + ivec2(1, 0)), t.x), mix(gradh(i + ivec2(0, 1)), gradh(i + ivec2(1, 1)), t.x), t.y);
 	return normalize(vec3(-g.x, 1.0, -g.y));
-}
-
-float lat_temp(float v) {
-	// même table que la carte : froid au nord, chaud au sud
-	if (v < 0.12) return mix(0.05, 0.12, v / 0.12);
-	if (v < 0.2) return mix(0.12, 0.26, (v - 0.12) / 0.08);
-	if (v < 0.3) return mix(0.26, 0.42, (v - 0.2) / 0.1);
-	if (v < 0.5) return mix(0.42, 0.6, (v - 0.3) / 0.2);
-	if (v < 0.7) return mix(0.6, 0.76, (v - 0.5) / 0.2);
-	if (v < 0.85) return mix(0.76, 0.92, (v - 0.7) / 0.15);
-	return mix(0.92, 1.0, (v - 0.85) / 0.15);
 }
 
 // une couche vue du dessus, deux échelles mélangées ; normale de détail rendue en (x, z) monde
@@ -212,15 +148,10 @@ void fragment() {
 		OVER(5, fo * conif);
 		// champs autour des villes : chaque parcelle a sa culture
 		if (farm > 0.01) {
-			float fa = 0.35 + 0.55 * round((nV.r - 0.5) * 6.0);
-			vec2 fr = mat2(vec2(cos(fa), -sin(fa)), vec2(sin(fa), cos(fa))) * xz;
-			vec2 cell = floor(fr / vec2(140.0, 95.0) + vec2(fa * 7.0, fa * 3.0));
-			float hs = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
-			int kf = hs < 0.22 ? 2 : (hs < 0.34 ? 3 : (hs < 0.7 ? 1 : 0));
-			// bords de parcelle (chemins herbeux) : on garde la prairie
-			vec2 cf = fract(fr / vec2(140.0, 95.0) + vec2(fa * 7.0, fa * 3.0));
-			float border = smoothstep(0.0, 0.03, min(min(cf.x, 1.0 - cf.x) * 1.0, min(cf.y, 1.0 - cf.y) * 1.47));
-			OVER(kf, farm * 0.7 * border * (1.0 - fo));
+			vec2 fi = field_info(xz, nV.r);
+			int kf = int(fi.x);
+			int kl = kf == 2 ? 2 : (kf == 3 ? 3 : (kf == 1 ? 1 : 0));
+			OVER(kl, farm * 0.7 * fi.y * (1.0 - fo));     // bords de parcelle (chemins herbeux) : prairie
 		}
 		// désert : sable (erg) ou plaine de cailloux (reg) ; grès rouge sur le plateau du canyon
 		float sand = smoothstep(0.2, 0.7, desert + (nA.r - 0.5) * 0.25);
@@ -280,7 +211,7 @@ void fragment() {
 			dc += al[k] * b; dnrm += nn[k] * b; dr += rr[k] * b; dh += (hh[k] - ws[k] * 1.6) * b;
 		}
 		if (farm > 0.01) {
-			float fa = 0.35 + 0.55 * round((nV.r - 0.5) * 6.0);
+			float fa = field_angle(nV.r);
 			float rowc = dot(xz, vec2(cos(fa), -sin(fa)));
 			float rows = 0.5 + 0.5 * sin(rowc * 6.2831 / 1.6);
 			float plow = 0.0;

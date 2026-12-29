@@ -60,6 +60,17 @@ rug = cv2.GaussianBlur(rug.astype(np.float32), (0, 0), 1.2)
 (np.clip(rug, 0, 1) * 255 + 0.5).astype(np.uint8).tofile(os.path.join(dst, 'rugosite.u8'))
 print('rugosite.u8 : %.1f %% du pays rocheux' % (100.0 * (rug > 0.3).mean()))
 
+# ctl4 (16 m) : R = eau (lacs et rivières, part de la case), G = rive (bord de l'eau, 0..1 sur ~30 m), B, A : réservés
+watm = (np.fromfile(os.path.join(src, 'eau.f32'), np.float32).reshape(N, N) > -999).astype(np.uint8)
+seam = (h <= 0.0).astype(np.uint8)
+dist = cv2.distanceTransform((1 - np.maximum(watm, seam)).astype(np.uint8), cv2.DIST_L2, 5) * DX
+w16 = cv2.resize(watm.astype(np.float32), (2049, 2049), interpolation=cv2.INTER_AREA)
+r16 = cv2.resize(np.clip(1.0 - dist / 30.0, 0, 1).astype(np.float32), (2049, 2049), interpolation=cv2.INTER_AREA)
+c4 = np.zeros((2049, 2049, 4), np.uint8)
+c4[..., 0] = np.clip(w16 * 255, 0, 255); c4[..., 1] = np.clip(r16 * 255, 0, 255); c4[..., 3] = 255
+cv2.imwrite(os.path.join(dst, 'ctl4.png'), c4[:, :, [2, 1, 0, 3]])
+print('ctl4.png (eau, rives)')
+
 # eaux : lacs (cases de 16 m dont le centre est dans le lac, avec une marge) et rivières
 lak = np.fromfile(os.path.join(src, 'lacs.u8'), np.uint8).reshape(N, N)
 wat = np.fromfile(os.path.join(src, 'eau.f32'), np.float32).reshape(N, N)
