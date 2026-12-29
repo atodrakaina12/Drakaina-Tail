@@ -1,0 +1,7 @@
+# Drakaina Tail · Refonte (test)
+
+Branche de test de la refonte de Drakaina Tail, étape par étape.
+Le launcher Drakaina l'installe sous la carte « Drakaina Tail · Refonte (test) », à côté du jeu normal.
+
+Étape 1 : la carte du nouveau royaume de Fiora (32,8 × 32,8 km).
+Étape 2 : le sol réaliste (textures photo CC0 d'ambientCG et textures du dépôt ez-tree, licence MIT).

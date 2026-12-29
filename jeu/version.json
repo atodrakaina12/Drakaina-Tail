@@ -1,0 +1,12 @@
+{
+  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, 140 rivières, lacs, désert, canyon et îles, avec un sol réaliste. Vole avec F et téléporte-toi en cliquant sur la carte (M).",
+  "image": "apercu.jpg",
+  "history": [
+    {
+      "version": "0.1.0",
+      "name": "Le nouveau royaume : la carte et le sol",
+      "date": "2026-12-29",
+      "notes": "- Le nouveau royaume de Fiora : 32,8 × 32,8 km, environ 3,5 fois la 1.5, entouré par la mer (plus de vide au bord)\n- Le relief est sculpté par une simulation d'érosion : les Pics d'Éternité enneigés au nord, la chaîne de l'Est, le mont Hakoré, les monts de Hosenkaï, le plateau d'Éras, 140 rivières, des lacs (le lac Gelé est pris par la glace), le désert d'Ardéa et ses dunes, le canyon Écarlate, la mer du Couchant et ses îles\n- Sol réaliste : 16 textures photo (prairie, gazon, herbe sèche, terre, feuilles mortes, aiguilles de pin, roche, grès rouge, sable, sable de plage, neige, éboulis, boue, basalte, toundra, glace) qui se mélangent selon le climat, la pente et l'altitude, sans motif qui se répète ; rochers en relief sur les pentes, champs autour des villes\n- La mer, les lacs et les rivières, dont l'eau suit le courant\n- Pour visiter : F pour voler (molette = vitesse), M pour la carte du royaume (clique pour t'y rendre), [ et ] pour changer l'heure, F2 pour la qualité\n\nVersion de test : l'herbe en relief, les fleurs, les arbres, le ciel, les villes et tout le reste du jeu arrivent dans les étapes suivantes. La 2.2.1 reste jouable à côté."
+    }
+  ]
+}
