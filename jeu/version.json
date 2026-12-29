@@ -1,7 +1,13 @@
 {
-  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, 140 rivières, lacs, désert, canyon et îles, avec un sol réaliste, de l'herbe qui ondule, des fleurs, des buissons, et maintenant plus de 4 millions d'arbres : forêts de chênes et de hêtres, bouleaux, pins, sapins enneigés du nord, palmiers des côtes, acacias de la savane et jungle du sud, visibles jusqu'à l'horizon. Vole avec F et téléporte-toi en cliquant sur la carte (M).",
+  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, lacs, désert, canyon et îles, avec un sol réaliste, de l'herbe, des fleurs, plus de 4 millions d'arbres, et maintenant une eau réaliste : rivières qui coulent, torrents d'eau blanche, lacs où se reflètent les montagnes, roseaux, mer turquoise. Vole avec F et téléporte-toi en cliquant sur la carte (M).",
   "image": "apercu.jpg",
   "history": [
+    {
+      "version": "0.4.0",
+      "name": "L'eau : rivières, lacs et mer",
+      "date": "2026-12-29",
+      "notes": "- Eau réaliste partout : on voit le fond à travers l'eau peu profonde, l'eau devient plus sombre et plus bleue avec la profondeur, la lumière danse sur le fond\n- Reflets : le ciel, mais aussi les rives, les arbres et les montagnes se reflètent dans les lacs et les rivières\n- Rivières qui coulent dans le bon sens, plus vite dans les pentes : rapides, puis torrents d'eau blanche dans les montagnes (les torrents ne disparaissent plus dans les pentes) et écume au pied des chutes\n- Les rivières ont leur vraie largeur (jusqu'au bord de l'eau), avec des berges de sable, de galets ou de boue et des bords mouillés\n- Lacs calmes avec des risées de vent par endroits, petite écume au bord\n- Mer turquoise sur le sable des côtes chaudes, bleu profond au large, vagues qui déferlent en écume sur les plages\n- Roseaux au bord des lacs, des étangs, des rivières lentes et dans les marais\n- On nage maintenant aussi dans les lacs et les rivières profondes (avant : seulement dans la mer)\n\nProchaine étape : le ciel, les nuages et la lumière (du lever du soleil au coucher doré, puis la nuit)."
+    },
     {
       "version": "0.3.0",
       "name": "Les arbres et les forêts",
