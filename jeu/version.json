@@ -1,7 +1,13 @@
 {
-  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, lacs, désert, canyon et îles ; sol réaliste, herbe, fleurs, plus de 4 millions d'arbres, eau réaliste, vrai ciel avec nuages, aube, couchant et nuits étoilées, et maintenant des routes, des chemins et des ponts. Vole avec F et téléporte-toi en cliquant sur la carte (M).",
+  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, lacs, désert, canyon et îles ; sol réaliste, herbe, fleurs, plus de 4 millions d'arbres, eau réaliste, vrai ciel, routes, chemins et ponts, et maintenant la première ville : Magnélia. Vole avec F et téléporte-toi en cliquant sur la carte (M).",
   "image": "apercu.jpg",
   "history": [
+    {
+      "version": "0.7.0",
+      "name": "Magnélia",
+      "date": "2026-12-30",
+      "notes": "- La première ville du royaume : Magnélia, au bord de sa rivière, avec une ville haute au nord et un quartier au sud\n- Près de 960 maisons, toutes différentes : rez-de-chaussée en pierre ou crépi, étages à colombages ou crépis crème, ocre, rose ou blancs, volets de couleur, toits de tuiles rouges, orangées, brunes ou d'ardoise, cheminées\n- Des rues pavées qui suivent la rivière et montent la colline, des quais de pierre au bord de l'eau, deux ponts entre les deux rives\n- La place du Marché avec sa fontaine et ses étals, l'hôtel de ville et son beffroi\n- La cathédrale Kardéa : deux tours à flèches, une nef haute, des vitraux qui s'illuminent la nuit\n- La maison de la guilde Drakaina Tail, face à la rivière, avec sa tour et ses bannières\n- Le parc de la Porte Sud et son arbre géant\n- La nuit, les fenêtres s'allument une à une\n- Les maisons sont solides : on ne passe pas à travers\n- Les ruisseaux qu'on ne voyait pas (cachés sous le sol) ont maintenant leur lit : l'eau se voit partout\n\nProchaine étape : les autres villes et villages."
+    },
     {
       "version": "0.6.0",
       "name": "Les routes, les chemins et les ponts",
