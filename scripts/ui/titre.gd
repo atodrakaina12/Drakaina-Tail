@@ -1,150 +1,258 @@
 extends Control
 class_name EcranTitre
-## L'écran titre de la Refonte : le nom du jeu au-dessus de Magnélia (la caméra la survole),
-## « Continuer » (si une partie est enregistrée), « Nouvelle partie », « Son » (volumes de la musique,
-## des ambiances et des bruitages), « Crédits » (auteurs des sons et des musiques) et « Quitter ».
+## L'écran titre de la Refonte : l'emblème et le nom du jeu au-dessus de Magnélia (la caméra la survole au
+## soleil couchant), des étincelles dorées qui montent, et le menu : Continuer (si une partie est enregistrée),
+## Nouvelle partie, Réglages (son, affichage, commandes), Crédits (auteurs des sons et des musiques), Quitter.
 
 signal nouvelle_partie
 signal continuer
 signal quitter
 
-const OR := Color(0.95, 0.78, 0.35)
+const OR := StyleUI.OR
+const COULEURS_MAGIE := {"feu": Color(1.0, 0.42, 0.12), "glace": Color(0.55, 0.85, 1.0), "foudre": Color(1.0, 0.9, 0.3), "celeste": Color(0.78, 0.62, 1.0), "tenebres": Color(0.62, 0.25, 0.78)}
 var _confirmer: ConfirmationDialog
+var _menu: VBoxContainer
+var _panneau: Control
+var _jeu: Node
+var _logo: TextureRect
+var _halo: TextureRect
+var _t := 0.0
+var _part: CPUParticles2D
 
-func _style(fond: Color, bord := Color(0, 0, 0, 0), largeur := 0, rayon := 8) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new(); s.bg_color = fond
-	s.border_color = bord; s.set_border_width_all(largeur)
-	s.set_corner_radius_all(rayon)
-	s.content_margin_left = 22; s.content_margin_right = 22; s.content_margin_top = 10; s.content_margin_bottom = 10
-	return s
-
-func _bouton(t: String, principal := false) -> Button:
-	var b := Button.new(); b.text = t
-	b.custom_minimum_size = Vector2(360, 52)
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.add_theme_stylebox_override("normal", _style(Color(0.95, 0.78, 0.35, 0.92) if principal else Color(0.02, 0.02, 0.04, 0.62), OR if principal else Color(1, 1, 1, 0.18), 1))
-	b.add_theme_stylebox_override("hover", _style(Color(1.0, 0.86, 0.46, 1.0) if principal else Color(0.1, 0.09, 0.14, 0.82), OR, 2))
-	b.add_theme_stylebox_override("pressed", _style(Color(0.85, 0.66, 0.25, 1.0), OR, 2))
-	b.add_theme_stylebox_override("focus", _style(Color(0, 0, 0, 0), OR, 1))
-	b.add_theme_color_override("font_color", Color(0.08, 0.06, 0.04) if principal else Color(0.95, 0.95, 0.97))
-	b.add_theme_color_override("font_hover_color", Color(0.05, 0.04, 0.03) if principal else Color.WHITE)
-	b.add_theme_font_size_override("font_size", 21)
-	b.mouse_entered.connect(func(): SonsMonde.ui("survol"))
-	b.pressed.connect(func(): SonsMonde.ui("clic"))
-	return b
-
-func construire(partie: Dictionary, version: String) -> void:
+func construire(partie: Dictionary, version: String, jeu: Node = null, crash := "") -> void:
+	_jeu = jeu
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	# un voile sombre à gauche pour lire le titre et les boutons
-	var dg := Gradient.new(); dg.colors = PackedColorArray([Color(0, 0, 0, 0.72), Color(0, 0, 0, 0.0)]); dg.offsets = PackedFloat32Array([0.0, 1.0])
-	var gt := GradientTexture2D.new(); gt.gradient = dg; gt.fill_from = Vector2(0, 0.5); gt.fill_to = Vector2(0.62, 0.5); gt.width = 256; gt.height = 8
-	var tr := TextureRect.new(); tr.texture = gt; tr.stretch_mode = TextureRect.STRETCH_SCALE
-	tr.set_anchors_preset(Control.PRESET_FULL_RECT); tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(tr)
-	var vb := VBoxContainer.new(); vb.add_theme_constant_override("separation", 12)
-	vb.anchor_top = 0.5; vb.anchor_bottom = 0.5; vb.offset_left = 90; vb.offset_top = -260; vb.offset_right = 760; vb.offset_bottom = 300
-	add_child(vb)
-	var t := Label.new(); t.text = "DRAKAINA TAIL"
-	t.add_theme_font_size_override("font_size", 78); t.add_theme_color_override("font_color", OR)
-	t.add_theme_color_override("font_outline_color", Color(0.12, 0.05, 0.02)); t.add_theme_constant_override("outline_size", 14)
+	# voiles : sombre à gauche (on lit le menu), assombri en bas
+	add_child(_degrade(Vector2(0, 0.5), Vector2(0.6, 0.5), Color(0.01, 0.0, 0.03, 0.82)))
+	add_child(_degrade(Vector2(0.5, 1.0), Vector2(0.5, 0.55), Color(0, 0, 0, 0.55)))
+	add_child(_etincelles())
+	# colonne de gauche : emblème, nom, menu
+	var col := VBoxContainer.new(); col.add_theme_constant_override("separation", 10)
+	col.anchor_top = 0.5; col.anchor_bottom = 0.5
+	col.offset_left = 86; col.offset_right = 86 + 560; col.offset_top = -330; col.offset_bottom = 330
+	add_child(col)
+	var tete := HBoxContainer.new(); tete.add_theme_constant_override("separation", 18)
+	col.add_child(tete)
+	var cadre := Control.new(); cadre.custom_minimum_size = Vector2(118, 118)
+	tete.add_child(cadre)
+	_halo = TextureRect.new(); _halo.texture = _tache_lumineuse()
+	_halo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; _halo.size = Vector2(190, 190); _halo.position = Vector2(-36, -36)
+	_halo.modulate = Color(1.0, 0.8, 0.4, 0.5); _halo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cadre.add_child(_halo)
+	_logo = TextureRect.new(); _logo.texture = load("res://assets/ui/logo.png")
+	_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; _logo.size = Vector2(118, 118); _logo.pivot_offset = Vector2(59, 59)
+	_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cadre.add_child(_logo)
+	var noms := VBoxContainer.new(); noms.add_theme_constant_override("separation", -6); noms.alignment = BoxContainer.ALIGNMENT_CENTER
+	tete.add_child(noms)
+	var t := StyleUI.etiquette("DRAKAINA", 64, OR, "titre")
+	t.add_theme_color_override("font_outline_color", Color(0.14, 0.05, 0.02)); t.add_theme_constant_override("outline_size", 12)
 	t.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6)); t.add_theme_constant_override("shadow_offset_y", 5)
-	vb.add_child(t)
-	var st := Label.new(); st.text = "La Refonte  ·  le royaume de Fiora"
-	st.add_theme_font_size_override("font_size", 24); st.add_theme_color_override("font_color", Color(0.94, 0.92, 0.88))
-	st.add_theme_color_override("font_outline_color", Color(0, 0, 0)); st.add_theme_constant_override("outline_size", 6)
-	vb.add_child(st)
-	var esp := Control.new(); esp.custom_minimum_size = Vector2(0, 30); vb.add_child(esp)
+	noms.add_child(t)
+	var t2 := StyleUI.etiquette("TAIL", 64, OR, "titre")
+	t2.add_theme_color_override("font_outline_color", Color(0.14, 0.05, 0.02)); t2.add_theme_constant_override("outline_size", 12)
+	t2.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6)); t2.add_theme_constant_override("shadow_offset_y", 5)
+	noms.add_child(t2)
+	var st := StyleUI.etiquette("La Refonte  ·  le royaume de Fiora", 23, Color(0.96, 0.93, 0.88), "cinzel")
+	st.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8)); st.add_theme_constant_override("outline_size", 5)
+	col.add_child(st)
+	var filet := ColorRect.new(); filet.color = Color(OR, 0.55); filet.custom_minimum_size = Vector2(430, 2)
+	filet.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	col.add_child(filet)
+	var esp := Control.new(); esp.custom_minimum_size = Vector2(0, 18); col.add_child(esp)
+	_menu = VBoxContainer.new(); _menu.add_theme_constant_override("separation", 10)
+	col.add_child(_menu)
+	var premier: Button = null
 	if not partie.is_empty():
 		var p: Dictionary = partie.get("perso", {})
-		var bc := _bouton("Continuer", true)
+		var bc := _bouton("Continuer", "continuer", true)
 		bc.pressed.connect(func(): continuer.emit())
-		vb.add_child(bc)
-		var info := Label.new()
-		info.text = "%s  ·  %s" % [String(p.get("nom", "Mage")), String(partie.get("lieu", "royaume de Fiora"))]
-		info.add_theme_font_size_override("font_size", 15); info.add_theme_color_override("font_color", Color(0.85, 0.85, 0.88))
-		info.add_theme_color_override("font_outline_color", Color(0, 0, 0)); info.add_theme_constant_override("outline_size", 4)
-		vb.add_child(info)
-	var bn := _bouton("Nouvelle partie", partie.is_empty())
+		premier = bc
+		var info := HBoxContainer.new(); info.add_theme_constant_override("separation", 8)
+		var pt := ColorRect.new(); pt.custom_minimum_size = Vector2(10, 10); pt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		pt.color = COULEURS_MAGIE.get(String(p.get("element", "feu")), OR)
+		var esp2 := Control.new(); esp2.custom_minimum_size = Vector2(18, 0)
+		info.add_child(esp2); info.add_child(pt)
+		var li := StyleUI.etiquette("%s  ·  %s" % [String(p.get("nom", "Mage")), String(partie.get("lieu", "royaume de Fiora"))], 16, Color(0.88, 0.88, 0.92))
+		li.add_theme_color_override("font_outline_color", Color(0, 0, 0)); li.add_theme_constant_override("outline_size", 4)
+		info.add_child(li)
+		_menu.add_child(info)
+	var bn := _bouton("Nouvelle partie", "nouveau", partie.is_empty())
 	bn.pressed.connect(func():
 		if partie.is_empty(): nouvelle_partie.emit()
 		else: _confirmer.popup_centered())
-	vb.add_child(bn)
-	var bs := _bouton("Son")
-	bs.pressed.connect(func(): _ouvrir_panneau("son"))
-	vb.add_child(bs)
-	var bcr := _bouton("Crédits")
-	bcr.pressed.connect(func(): _ouvrir_panneau("credits"))
-	vb.add_child(bcr)
-	var bq := _bouton("Quitter")
-	bq.pressed.connect(func(): quitter.emit())
-	vb.add_child(bq)
-	var ver := Label.new(); ver.text = version
-	ver.anchor_top = 1.0; ver.anchor_bottom = 1.0; ver.offset_left = 24; ver.offset_top = -40
-	ver.add_theme_font_size_override("font_size", 14); ver.add_theme_color_override("font_color", Color(0.85, 0.85, 0.88, 0.8))
+	if premier == null: premier = bn
+	_bouton("Réglages", "reglages").pressed.connect(func(): _ouvrir_panneau("reglages"))
+	_bouton("Crédits", "credits").pressed.connect(func(): _ouvrir_panneau("credits"))
+	_bouton("Quitter", "quitter").pressed.connect(func(): quitter.emit())
+	if premier: premier.call_deferred("grab_focus")
+	# bas de l'écran : version, mention
+	var ver := StyleUI.etiquette(version, 14, Color(0.85, 0.85, 0.88, 0.75))
+	ver.anchor_top = 1.0; ver.anchor_bottom = 1.0; ver.offset_left = 26; ver.offset_top = -38
 	add_child(ver)
+	var men := StyleUI.etiquette("Sons et musiques libres  ·  Échap : fermer un panneau", 14, Color(0.85, 0.85, 0.88, 0.6))
+	men.anchor_left = 1.0; men.anchor_right = 1.0; men.anchor_top = 1.0; men.anchor_bottom = 1.0
+	men.offset_left = -520; men.offset_right = -26; men.offset_top = -38; men.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	add_child(men)
 	_confirmer = ConfirmationDialog.new()
 	_confirmer.title = "Nouvelle partie"
 	_confirmer.dialog_text = "Une partie est déjà enregistrée.\nEn commencer une nouvelle la remplacera. Continuer ?"
 	_confirmer.ok_button_text = "Nouvelle partie"; _confirmer.cancel_button_text = "Annuler"
 	_confirmer.confirmed.connect(func(): nouvelle_partie.emit())
 	add_child(_confirmer)
+	_entree()
+	if crash != "": _avertir_crash(crash)
 
-# ---------------------------------------------------------------- panneaux : son, crédits
-var _panneau: PanelContainer
+func _bouton(texte: String, icone: String, principal := false) -> Button:
+	var b := StyleUI.bouton_icone(texte, icone, principal, 21)
+	b.custom_minimum_size = Vector2(430, 56)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	# au survol, le bouton glisse un peu vers la droite
+	b.mouse_entered.connect(func(): _glisser(b, 10.0))
+	b.mouse_exited.connect(func(): _glisser(b, 0.0))
+	b.focus_entered.connect(func(): _glisser(b, 10.0))
+	b.focus_exited.connect(func(): _glisser(b, 0.0))
+	_menu.add_child(b)
+	return b
 
+func _glisser(b: Button, dx: float) -> void:
+	var tw := b.create_tween()
+	tw.tween_property(b, "position:x", dx, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+## le menu apparaît : le titre, puis les boutons un à un
+func _entree() -> void:
+	modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(self, "modulate:a", 1.0, 0.6)
+	var k := 0
+	for c in _menu.get_children():
+		var ci := c as Control
+		ci.modulate.a = 0.0
+		var t2 := create_tween()
+		t2.tween_interval(0.25 + 0.07 * k)
+		t2.tween_property(ci, "modulate:a", 1.0, 0.35)
+		k += 1
+
+func _process(delta: float) -> void:
+	_t += delta
+	if _part: _part.position = Vector2(520, size.y + 40)
+	if _logo: _logo.rotation = sin(_t * 0.6) * 0.03
+	if _halo: _halo.modulate.a = 0.38 + 0.16 * sin(_t * 1.4)
+
+func _degrade(de: Vector2, a: Vector2, c: Color) -> TextureRect:
+	var g := Gradient.new(); g.colors = PackedColorArray([c, Color(c.r, c.g, c.b, 0.0)]); g.offsets = PackedFloat32Array([0.0, 1.0])
+	var gt := GradientTexture2D.new(); gt.gradient = g; gt.fill_from = de; gt.fill_to = a; gt.width = 256; gt.height = 256
+	var tr := TextureRect.new(); tr.texture = gt; tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.set_anchors_preset(Control.PRESET_FULL_RECT); tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return tr
+
+func _tache_lumineuse() -> GradientTexture2D:
+	var g := Gradient.new(); g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0)]); g.offsets = PackedFloat32Array([0.0, 1.0])
+	var gt := GradientTexture2D.new(); gt.gradient = g; gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5); gt.fill_to = Vector2(1.0, 0.5); gt.width = 128; gt.height = 128
+	return gt
+
+## des étincelles dorées qui montent lentement sur la gauche de l'écran
+func _etincelles() -> CPUParticles2D:
+	var p := CPUParticles2D.new()
+	p.amount = 70; p.lifetime = 7.0; p.preprocess = 7.0
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = Vector2(520, 10)
+	p.position = Vector2(520, 1120)
+	p.direction = Vector2(0, -1); p.spread = 18.0
+	p.initial_velocity_min = 40.0; p.initial_velocity_max = 110.0
+	p.gravity = Vector2(0, -4)
+	p.scale_amount_min = 1.2; p.scale_amount_max = 3.4
+	p.texture = _tache_lumineuse()
+	p.scale_amount_min = 0.05; p.scale_amount_max = 0.14
+	var g := Gradient.new()
+	g.colors = PackedColorArray([Color(1.0, 0.8, 0.4, 0.0), Color(1.0, 0.82, 0.45, 0.85), Color(1.0, 0.6, 0.3, 0.0)])
+	g.offsets = PackedFloat32Array([0.0, 0.25, 1.0])
+	p.color_ramp = g
+	var mat := CanvasItemMaterial.new(); mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	p.material = mat
+	_part = p
+	return p
+
+# ---------------------------------------------------------------- panneaux : réglages, crédits
 func _ouvrir_panneau(quoi: String) -> void:
-	if _panneau: _panneau.queue_free(); _panneau = null
-	_panneau = PanelContainer.new()
-	_panneau.add_theme_stylebox_override("panel", _style(Color(0.03, 0.03, 0.05, 0.9), Color(0.95, 0.78, 0.35, 0.7), 1, 10))
-	_panneau.anchor_left = 0.5; _panneau.anchor_right = 0.5; _panneau.anchor_top = 0.5; _panneau.anchor_bottom = 0.5
-	var w := 600.0 if quoi == "son" else 860.0
-	var h := 330.0 if quoi == "son" else 640.0
-	var dx := 290.0 if quoi == "son" else 170.0
-	_panneau.offset_left = -w * 0.5 + dx; _panneau.offset_right = w * 0.5 + dx
-	_panneau.offset_top = -h * 0.5; _panneau.offset_bottom = h * 0.5
-	add_child(_panneau)
-	var vb := VBoxContainer.new(); vb.add_theme_constant_override("separation", 14)
-	_panneau.add_child(vb)
-	var t := Label.new(); t.text = "Son" if quoi == "son" else "Crédits des sons et des musiques"
-	t.add_theme_font_size_override("font_size", 28); t.add_theme_color_override("font_color", OR)
-	vb.add_child(t)
-	if quoi == "son":
-		var gr := GridContainer.new(); gr.columns = 3
-		gr.add_theme_constant_override("h_separation", 18); gr.add_theme_constant_override("v_separation", 14)
-		vb.add_child(gr)
-		for k in [["Musique", "Musique"], ["Ambiance", "Ambiances"], ["Effets", "Bruitages"]]:
-			var l := Label.new(); l.text = String(k[1]); l.custom_minimum_size = Vector2(130, 0)
-			l.add_theme_font_size_override("font_size", 19); l.add_theme_color_override("font_color", Color(0.95, 0.95, 0.97))
-			gr.add_child(l)
-			var sl := HSlider.new(); sl.min_value = 0.0; sl.max_value = 1.0; sl.step = 0.05
-			sl.value = float(SonsMonde.volumes.get(k[0], 0.8)); sl.custom_minimum_size = Vector2(290, 28)
-			sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			var cle := String(k[0])
-			var pc := Label.new(); pc.text = "%d %%" % roundi(sl.value * 100.0); pc.custom_minimum_size = Vector2(60, 0)
-			pc.add_theme_font_size_override("font_size", 17); pc.add_theme_color_override("font_color", Color(0.85, 0.85, 0.88))
-			sl.value_changed.connect(func(v: float):
-				SonsMonde.volumes[cle] = v
-				SonsMonde.appliquer_volumes()
-				pc.text = "%d %%" % roundi(v * 100.0))
-			sl.drag_ended.connect(func(_c: bool):
-				SonsMonde.sauver_reglages()
-				if cle != "Musique": SonsMonde.ui("valider"))
-			gr.add_child(sl); gr.add_child(pc)
-		var note := Label.new()
-		note.text = "Ambiances : nature, villes, donjons  ·  Bruitages : pas, monture, barque, interface\nTous les sons et les musiques sont libres (CC0 ou CC BY) : voir « Crédits »."
-		note.add_theme_font_size_override("font_size", 14); note.add_theme_color_override("font_color", Color(0.75, 0.75, 0.8))
-		vb.add_child(note)
+	_fermer_panneau()
+	if quoi == "reglages":
+		var r := Reglages.new()
+		add_child(r)
+		r.construire(_jeu)
+		r.ferme.connect(_fermer_panneau)
+		_panneau = r
 	else:
+		var pan := PanelContainer.new()
+		pan.add_theme_stylebox_override("panel", StyleUI.panneau())
+		pan.mouse_filter = Control.MOUSE_FILTER_STOP
+		add_child(pan)
+		var vb := VBoxContainer.new(); vb.add_theme_constant_override("separation", 12)
+		pan.add_child(vb)
+		var tete := HBoxContainer.new(); vb.add_child(tete)
+		var tt := StyleUI.titre("Crédits", 32); tt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tete.add_child(tt)
+		var bx := StyleUI.bouton("✕", false, 18); bx.alignment = HORIZONTAL_ALIGNMENT_CENTER; bx.custom_minimum_size = Vector2(44, 40)
+		bx.pressed.connect(_fermer_panneau)
+		tete.add_child(bx)
+		vb.add_child(StyleUI.etiquette("Les sons et les musiques du jeu, et leurs auteurs. Merci à eux !", 16, StyleUI.TEXTE_DOUX))
 		var rt := RichTextLabel.new()
-		rt.custom_minimum_size = Vector2(w - 40.0, h - 140.0)
+		rt.custom_minimum_size = Vector2(760, 470)
 		rt.scroll_active = true; rt.selection_enabled = true
-		rt.add_theme_font_size_override("normal_font_size", 14)
+		var f := StyleUI.police("texte")
+		if f: rt.add_theme_font_override("normal_font", f)
+		rt.add_theme_font_size_override("normal_font_size", 15)
 		rt.add_theme_color_override("default_color", Color(0.9, 0.9, 0.93))
 		var txt := FileAccess.get_file_as_string("res://assets/sons/CREDITS.txt")
 		rt.text = txt if txt != "" else "(crédits introuvables)"
 		vb.add_child(rt)
-	var bf := _bouton("Fermer")
-	bf.custom_minimum_size = Vector2(160, 44)
-	bf.pressed.connect(func(): _panneau.queue_free(); _panneau = null)
-	vb.add_child(bf)
+		_panneau = pan
+	# à droite du menu, centré verticalement
+	_panneau.anchor_left = 0.5; _panneau.anchor_right = 0.5; _panneau.anchor_top = 0.5; _panneau.anchor_bottom = 0.5
+	var w := 690.0 if quoi == "reglages" else 820.0
+	var h := 540.0 if quoi == "reglages" else 600.0
+	var dx := 250.0
+	_panneau.offset_left = -w * 0.5 + dx; _panneau.offset_right = w * 0.5 + dx
+	_panneau.offset_top = -h * 0.5; _panneau.offset_bottom = h * 0.5
+	_panneau.modulate.a = 0.0
+	create_tween().tween_property(_panneau, "modulate:a", 1.0, 0.18)
+	SonsMonde.ui("ouvrir")
+
+func _fermer_panneau() -> void:
+	if _panneau and is_instance_valid(_panneau):
+		_panneau.queue_free()
+		SonsMonde.ui("fermer")
+	_panneau = null
+
+func ouvrir_panneau(quoi: String) -> void:
+	_ouvrir_panneau(quoi)
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e.is_action_pressed("menu") and _panneau and is_instance_valid(_panneau) and not (_panneau is Reglages):
+		get_viewport().set_input_as_handled()
+		_fermer_panneau()
+
+# ---------------------------------------------------------------- le jeu s'est fermé tout seul la dernière fois
+func _avertir_crash(etape: String) -> void:
+	var pan := PanelContainer.new()
+	var sb := StyleUI.panneau(); sb.border_color = Color(1.0, 0.55, 0.35, 0.8)
+	pan.add_theme_stylebox_override("panel", sb)
+	pan.anchor_left = 1.0; pan.anchor_right = 1.0; pan.anchor_top = 0.0; pan.anchor_bottom = 0.0
+	pan.offset_left = -560; pan.offset_right = -26; pan.offset_top = 26; pan.offset_bottom = 230
+	add_child(pan)
+	var vb := VBoxContainer.new(); vb.add_theme_constant_override("separation", 10)
+	pan.add_child(vb)
+	vb.add_child(StyleUI.etiquette("Le jeu s'est fermé tout seul la dernière fois", 19, Color(1.0, 0.75, 0.55), "gras"))
+	var l := StyleUI.etiquette("C'était pendant : %s. Désolé ! Si ça recommence, ouvre le journal et envoie le fichier « godot.log » : il dit ce qui s'est passé." % etape, 15, StyleUI.TEXTE)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(500, 0)
+	vb.add_child(l)
+	var hb := HBoxContainer.new(); hb.add_theme_constant_override("separation", 10)
+	vb.add_child(hb)
+	var bj := StyleUI.bouton("Ouvrir le journal", false, 16); bj.alignment = HORIZONTAL_ALIGNMENT_CENTER; bj.custom_minimum_size = Vector2(220, 40)
+	bj.pressed.connect(func(): OS.shell_open(ProjectSettings.globalize_path("user://logs")))
+	hb.add_child(bj)
+	var bo := StyleUI.bouton("Compris", true, 16); bo.alignment = HORIZONTAL_ALIGNMENT_CENTER; bo.custom_minimum_size = Vector2(140, 40)
+	bo.pressed.connect(func(): pan.queue_free())
+	hb.add_child(bo)

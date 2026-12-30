@@ -284,6 +284,7 @@ var _os_pos := {}                 # os -> décalage de position
 var marque: Decal                  # repli pour les modèles sans MToon (Ato, Violette)
 var _marque_def := []              # [os, décalage, base, taille]
 var _mats_marque := []             # matériaux MToon qui portent la marque
+var _mats_surface := {}            # « instance:surface » -> la copie du matériau de cette surface (réutilisée)
 
 func supports(part: String) -> bool:
 	if model_name == "fille" or model_name == "homme": return true
@@ -414,7 +415,9 @@ func apply_look(look_in: Dictionary):
 			var orig: ArrayMesh = face.get_meta("maillage_origine")
 			var dm := Visage.deformer(orig, look)
 			face.mesh = dm if dm else orig
-	# 1) couleurs : peau teintée, cheveux, yeux et vêtements teints à partir d'une texture en gris
+	# 1) couleurs : peau teintée, cheveux, yeux et vêtements teints à partir d'une texture en gris.
+	# Chaque surface garde UNE copie de son matériau, réglée à nouveau à chaque changement (avant : une copie
+	# neuve à chaque clic ou à chaque cran de curseur, des milliers de matériaux créés puis jetés).
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		var m: MeshInstance3D = mi
 		m.layers = 1 | 2
@@ -426,28 +429,38 @@ func apply_look(look_in: Dictionary):
 			if base == null: continue
 			var role := _role(base.resource_name, look)
 			if role.is_empty():
-				m.set_surface_override_material(i, null)
+				if m.get_surface_override_material(i) != null: m.set_surface_override_material(i, null)
 				continue
 			var c: Color = role[0]
 			var gris: bool = role[1] and c != Color.WHITE
-			var mat: Material = base.duplicate()
+			var cle_m := "%d:%d" % [m.get_instance_id(), i]
+			var mat: Material = _mats_surface.get(cle_m)
+			if mat == null or mat.get_meta("base", null) != base:
+				mat = base.duplicate()
+				mat.set_meta("base", base)
+				_mats_surface[cle_m] = mat
 			if mat is ShaderMaterial and not base.resource_name.to_upper().contains("HAIR") and not base.resource_name.to_upper().contains("EYE"):
 				_mats_marque.append(mat)
 			if mat is ShaderMaterial:
 				var sm := mat as ShaderMaterial
+				var bsm := base as ShaderMaterial
+				# on repart des valeurs du matériau d'origine (textures, couleurs)
+				var tex0 = bsm.get_shader_parameter("_MainTex")
+				sm.set_shader_parameter("_MainTex", tex0)
+				sm.set_shader_parameter("_ShadeTexture", bsm.get_shader_parameter("_ShadeTexture"))
 				# visage : ombre douce et décalée (sinon le seuil franc du rendu « toon » dessine des pavés clairs sur les joues)
 				if base.resource_name.to_upper().contains("FACE_00_SKIN"):
-					var sh = sm.get_shader_parameter("_ShadeShift")
+					var sh = bsm.get_shader_parameter("_ShadeShift")
 					if sh is float and sh > 0.2:
 						sm.set_shader_parameter("_ShadeShift", -0.05); sm.set_shader_parameter("_ShadeToony", 0.3)
-				var oc = sm.get_shader_parameter("_Color")
-				var os = sm.get_shader_parameter("_ShadeColor")
+				var oc = bsm.get_shader_parameter("_Color")
+				var os = bsm.get_shader_parameter("_ShadeColor")
 				var k := 1.0
 				if role.size() > 2 and c != Color.WHITE:
-					var b0 := _couleur_base(sm.get_shader_parameter("_MainTex"))
+					var b0 := _couleur_base(tex0)
 					c = Color(clampf(c.r / maxf(b0.r, 0.05), 0.2, 3.0), clampf(c.g / maxf(b0.g, 0.05), 0.2, 3.0), clampf(c.b / maxf(b0.b, 0.05), 0.2, 3.0))
 				if gris:
-					var g := _texture_grise(sm.get_shader_parameter("_MainTex"))
+					var g := _texture_grise(tex0)
 					if g[0]:
 						sm.set_shader_parameter("_MainTex", g[0]); sm.set_shader_parameter("_ShadeTexture", g[0])
 						k = 1.0 / float(g[1])
@@ -456,12 +469,14 @@ func apply_look(look_in: Dictionary):
 				if os is Color: sm.set_shader_parameter("_ShadeColor", Color((os as Color).r * c.r * k, (os as Color).g * c.g * k, (os as Color).b * c.b * k, (os as Color).a))
 			elif mat is StandardMaterial3D:
 				var st := mat as StandardMaterial3D
+				var bst := base as StandardMaterial3D
+				st.albedo_texture = bst.albedo_texture
 				var k := 1.0
-				if gris and st.albedo_texture:
-					var g := _texture_grise(st.albedo_texture)
+				if gris and bst.albedo_texture:
+					var g := _texture_grise(bst.albedo_texture)
 					if g[0]: st.albedo_texture = g[0]; k = 1.0 / float(g[1])
-				st.albedo_color = Color(st.albedo_color.r * c.r * k, st.albedo_color.g * c.g * k, st.albedo_color.b * c.b * k, st.albedo_color.a)
-			m.set_surface_override_material(i, mat)
+				st.albedo_color = Color(bst.albedo_color.r * c.r * k, bst.albedo_color.g * c.g * k, bst.albedo_color.b * c.b * k, bst.albedo_color.a)
+			if m.get_surface_override_material(i) != mat: m.set_surface_override_material(i, mat)
 	# 2) visage (formes VRoid) : yeux, regard, sourcils, bouche, sourire, crocs
 	_formes.clear()
 	if supports("visage"):

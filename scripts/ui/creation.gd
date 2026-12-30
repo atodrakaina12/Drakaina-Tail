@@ -72,6 +72,7 @@ func fermer() -> void:
 	queue_free()
 
 func perso() -> Dictionary:
+	if _modele_attente != "": look.model = _modele_attente
 	var n := nom.strip_edges()
 	if n == "": n = "Mage"
 	return {"nom": n, "element": element, "look": look.duplicate()}
@@ -146,7 +147,18 @@ void fragment() {
 	studio.add_child(cam)
 	cam.current = true
 
+var _t_modele := -10.0           # dernier changement de modèle ou de coiffure (s)
+var _modele_attente := ""         # un changement demandé trop tôt après le précédent : fait un peu plus tard
+
 func _changer_modele(m: String) -> void:
+	# on ne recharge pas le personnage plusieurs fois par seconde (clics rapides, « Au hasard » répété)
+	var t := Time.get_ticks_msec() * 0.001
+	if acteur and t - _t_modele < 0.35:
+		_modele_attente = m
+		look.model = m
+		return
+	_modele_attente = ""
+	_t_modele = t
 	if acteur: acteur.queue_free()
 	acteur = Actor.new(); acteur.name = "Apercu"
 	studio.add_child(acteur)
@@ -159,11 +171,16 @@ func _changer_modele(m: String) -> void:
 	_maj_aura()
 
 func _maj() -> void:
-	if acteur: acteur.apply_look(look)
-	var hb := acteur.skel.find_bone("Head") if acteur else -1
+	_maj_attente = -1.0
+	if acteur and is_instance_valid(acteur): acteur.apply_look(look)
+	var hb := acteur.skel.find_bone("Head") if acteur and is_instance_valid(acteur) else -1
 	if hb >= 0: _h_tete = acteur.skel.get_bone_global_rest(hb).origin.y * float(look.taille) + 0.16
-	if etiquette_nom: etiquette_nom.text = (nom if nom.strip_edges() != "" else "Sans nom") + "  ·  " + _nom_element(element)
+	_maj_nom()
 	_cadrer()
+
+## le nom et la magie en haut à droite (sans toucher au personnage)
+func _maj_nom() -> void:
+	if etiquette_nom: etiquette_nom.text = (nom if nom.strip_edges() != "" else "Sans nom") + "  ·  " + _nom_element(element)
 
 func _maj_aura() -> void:
 	var c := Color.WHITE
@@ -207,6 +224,9 @@ func instantane() -> void:
 	_v_yaw = _yaw; _v_pitch = _pitch; _v_dist = _dist; _v_cible = _cible
 
 func _process(delta: float) -> void:
+	if _modele_attente != "" and Time.get_ticks_msec() * 0.001 - _t_modele >= 0.35:
+		_changer_modele(_modele_attente)
+		_categorie(cat)
 	if _maj_attente > 0.0:
 		_maj_attente -= delta
 		if _maj_attente <= 0.0: _maj()
@@ -348,8 +368,11 @@ func _curseur(t: String, cle: String, mini: float, maxi: float, g: String, d: St
 	vb.add_child(_etiquette(t, 15))
 	var s := HSlider.new(); s.min_value = mini; s.max_value = maxi; s.step = 0.01; s.value = float(look.get(cle, 0.0))
 	s.custom_minimum_size = Vector2(380, 22)
-	if lourd: s.value_changed.connect(func(v): look[cle] = v; _maj_attente = 0.12)
-	else: s.value_changed.connect(func(v): look[cle] = v; _maj())
+	# on n'applique pas le look à chaque cran du curseur : au plus une dizaine de fois par seconde
+	var attente := 0.14 if lourd else 0.07
+	s.value_changed.connect(func(v):
+		look[cle] = v
+		if _maj_attente <= 0.0: _maj_attente = attente)
 	vb.add_child(s)
 	var hb := HBoxContainer.new()
 	var lg := _etiquette(g, 12, Color(0.6, 0.6, 0.66)); lg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -506,7 +529,7 @@ func _p_magie() -> void:
 		b.add_theme_color_override("font_color", (e[2] as Color) if id != element else Color(0.08, 0.06, 0.04))
 		b.pressed.connect(func():
 			element = id
-			_maj_aura(); _maj()
+			_maj_aura(); _maj_nom()
 			_categorie("magie"))
 		contenu.add_child(b)
 		if id == element: _note(String(e[3]))
@@ -517,14 +540,14 @@ func _p_nom() -> void:
 	var le := LineEdit.new(); le.text = nom; le.max_length = 16; le.placeholder_text = "Ton nom"
 	le.custom_minimum_size = Vector2(380, 40)
 	le.add_theme_font_size_override("font_size", 18)
-	le.text_changed.connect(func(t): nom = t; _maj())
+	le.text_changed.connect(func(t): nom = t; _maj_nom())
 	contenu.add_child(le)
 	var b := _bouton("Un prénom au hasard")
 	b.pressed.connect(func():
 		var f := String(look.model) == "fille"
 		var lst: Array = PRENOMS_F if f else PRENOMS_M
 		nom = lst[_rng.randi_range(0, lst.size() - 1)]
-		le.text = nom; _maj())
+		le.text = nom; _maj_nom())
 	contenu.add_child(b)
 	_note("Seize lettres au plus. Tu pourras le voir au-dessus de ta tête quand tes amis te verront (étape 17).")
 

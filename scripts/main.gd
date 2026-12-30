@@ -13,7 +13,7 @@ var eaux: Eaux
 var ponts: Ponts
 var villes: Villes
 var sites: Sites
-const VERSION_JEU := "Refonte 0.12.0 (test)"
+const VERSION_JEU := "Refonte 0.12.1 (test)"
 var etat := "jeu"                   # « titre », « creation » ou « jeu »
 var titre: EcranTitre
 var creation: Creation
@@ -26,6 +26,8 @@ var deplacements: Deplacements     # monture (X) et barques (E)
 var habitants: Habitants           # les habitants des villes
 var dialogue: Dialogue             # la boîte de dialogue
 var sons: SonsMonde                # pas, ambiances, bruits du monde et musique
+var pause_menu: MenuPause          # Échap en jeu
+var crash_precedent := ""          # le jeu s'est fermé tout seul la dernière fois : pendant quoi
 var _parle_a: Habitants.Habitant = null
 var _dehors := Vector3.ZERO        # où l'on ressort
 var _dehors_regard := Vector3.FORWARD
@@ -188,12 +190,13 @@ func _setup_inputs():
 
 func _ready():
 	var heure := -1.0
+	var q_donnee := false
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--vue="): vue = a.substr(6)
 		elif a.begins_with("--out="): out_path = a.substr(6)
 		elif a.begins_with("--frames="): frames = int(a.substr(9))
 		elif a.begins_with("--heure="): heure = float(a.substr(8))
-		elif a.begins_with("--q="): quality = int(a.substr(4))
+		elif a.begins_with("--q="): quality = int(a.substr(4)); q_donnee = true
 		elif a.begins_with("--test="): test = a.substr(7)
 		elif a.begins_with("--arbres="): Foret.mode_test = int(a.substr(9))
 		elif a == "--sans_taa": get_viewport().use_taa = false
@@ -201,6 +204,10 @@ func _ready():
 		elif a.begins_with("--heures="):
 			for h in a.substr(9).split(","): heures_test.append(float(h))
 	if vue == "" and test == "": DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
+	# les réglages du joueur (qualité, plein écran, souris…) ; le journal de session (fermeture brutale ?)
+	Reglages.charger()
+	if not q_donnee and vue == "" and test == "": quality = clampi(int(Reglages.valeurs.qualite), 0, 3)
+	if vue == "" and test == "": _debut_session()
 	_setup_inputs()
 	WD.load_all()
 	sky = SkyCycle.new(); sky.name = "Ciel"; add_child(sky)
@@ -240,7 +247,9 @@ func _ready():
 	dialogue = Dialogue.new(); dialogue.name = "Dialogue"; interface.add_child(dialogue)
 	dialogue.fini.connect(_fin_dialogue)
 	sons = SonsMonde.new(); sons.name = "Sons"; add_child(sons)
+	sons.process_mode = Node.PROCESS_MODE_ALWAYS     # la musique continue pendant la pause
 	sons.setup(self)
+	if vue == "" and test == "": Reglages.appliquer(self)
 	if heure >= 0.0: sky.hour = heure
 	if nuages_test >= 0.0: sky.couverture = nuages_test
 	if test != "":
@@ -294,7 +303,9 @@ func _ouvrir_titre() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	titre = EcranTitre.new(); titre.name = "Titre"
 	interface.add_child(titre)
-	titre.construire(Sauvegarde.charger(), VERSION_JEU)
+	titre.construire(Sauvegarde.charger(), VERSION_JEU, self, crash_precedent)
+	crash_precedent = ""
+	_etape("écran titre")
 	titre.nouvelle_partie.connect(_nouvelle_partie)
 	titre.continuer.connect(_continuer)
 	titre.quitter.connect(func(): get_tree().quit())
@@ -311,6 +322,7 @@ func _camera_titre(delta: float) -> void:
 func _nouvelle_partie() -> void:
 	if titre: titre.queue_free(); titre = null
 	etat = "creation"
+	_etape("création du personnage")
 	_monde_visible(false)
 	sky.sous_terre = true; sky.ambiance_donjon = Color(0.05, 0.05, 0.07); sky.exposition_sous_terre = 1.15
 	var m: Dictionary = WD.lieu("magnolia")
@@ -356,6 +368,7 @@ func _continuer() -> void:
 
 func _entrer_en_jeu() -> void:
 	etat = "jeu"
+	_etape("en jeu (après la création ou « Continuer »)")
 	flying = false; fly_cam.current = false; rig.cam.current = true
 	player.frozen = false
 	hud.visible = true; help.visible = true
@@ -394,7 +407,84 @@ func _sauver() -> void:
 		"lieu": String(l.n) if not l.is_empty() else "royaume de Fiora"})
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST and etat == "jeu": _sauver()
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		if etat == "jeu": _sauver()
+		_fin_session()
+
+func _exit_tree() -> void:
+	_fin_session()
+
+# ---------------------------------------------------------------- journal de session : le jeu s'est-il fermé tout seul ?
+const SESSION := "user://session.json"
+var _session := false
+
+func _debut_session() -> void:
+	_session = true
+	if FileAccess.file_exists(SESSION):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(SESSION))
+		if d is Dictionary and bool(d.get("en_cours", false)): crash_precedent = String(d.get("etape", "le jeu"))
+	_etape("démarrage")
+
+## ce que fait le joueur (écrit seulement quand ça change) : en cas de fermeture brutale, on saura pendant quoi
+func _etape(e: String) -> void:
+	if not _session: return
+	var f := FileAccess.open(SESSION, FileAccess.WRITE)
+	if f: f.store_string(JSON.stringify({"en_cours": true, "etape": e, "version": VERSION_JEU, "quand": Time.get_datetime_string_from_system()}))
+
+func _fin_session() -> void:
+	if not _session: return
+	var f := FileAccess.open(SESSION, FileAccess.WRITE)
+	if f: f.store_string(JSON.stringify({"en_cours": false, "version": VERSION_JEU}))
+
+# ---------------------------------------------------------------- réglages, menu de pause
+func regler_qualite(q: int) -> void:
+	q = clampi(q, 0, 3)
+	if q == quality: return
+	quality = q
+	if terrain: terrain.set_quality(q)
+	if sky: sky.apply_quality(q)
+	if couvert: couvert.set_quality(q)
+	if foret: foret.set_quality(q)
+
+func _ouvrir_pause() -> void:
+	if pause_menu or etat != "jeu": return
+	pause_menu = MenuPause.new(); pause_menu.name = "Pause"
+	interface.add_child(pause_menu)
+	var lieu := WD.lieu_proche(player.global_position.x, player.global_position.z, 900.0)
+	var ou: String = String(donjon.def.get("nom", "un donjon")) if donjon else (String(lieu.n) if not lieu.is_empty() else String(WD.region_at(player.global_position.x, player.global_position.z).get("n", "Fiora")))
+	pause_menu.construire(self, "%s  ·  %s" % [String(perso_actuel.get("nom", "Mage")), ou])
+	pause_menu.reprendre.connect(_fermer_pause)
+	pause_menu.vers_titre.connect(func():
+		_fermer_pause(false)
+		_sauver()
+		_retour_titre())
+	pause_menu.quitter.connect(func():
+		_sauver()
+		_fin_session()
+		get_tree().quit())
+	get_tree().paused = true
+	rig.menu_open = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	SonsMonde.ui("ouvrir")
+	_sauver()
+
+func _fermer_pause(reprendre_jeu := true) -> void:
+	if pause_menu: pause_menu.queue_free(); pause_menu = null
+	get_tree().paused = false
+	rig.menu_open = false
+	if reprendre_jeu:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		SonsMonde.ui("fermer")
+
+## « Sauvegarder et revenir au titre » : on quitte la barque, la monture, le donjon, on range les habitants
+func _retour_titre() -> void:
+	if deplacements: deplacements.quitter_tout(player.global_position)
+	if dialogue and dialogue.ouvert(): dialogue.fermer()
+	if donjon: _sortir_donjon(false)
+	if habitants: habitants.vider()
+	if flying: set_flying(false)
+	if map_ui and map_ui.visible: _toggle_map()
+	_ouvrir_titre()
 
 # ---------------------------------------------------------------- habitants et dialogues
 func _parler(h: Habitants.Habitant) -> void:
@@ -444,6 +534,7 @@ func _entrer_donjon(def: Dictionary, dehors: Vector3, regard: Vector3) -> void:
 	donjon.construire(def, Vector3(dehors.x, -2600.0, dehors.z))
 	donjon.sortie.connect(func(): _sortir_donjon.call_deferred(true))
 	_monde_visible(false)
+	_etape("dans le donjon « %s »" % String(def.get("nom", "?")))
 	sky.sous_terre = true; sky.ambiance_donjon = donjon.ambiance; sky.exposition_sous_terre = 1.9
 	player.sous_terre = true
 	_placer.call_deferred(donjon.depart, donjon.regard)
@@ -549,8 +640,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		var fs := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED if fs else DisplayServer.WINDOW_MODE_FULLSCREEN)
 	elif e.is_action_pressed("qualite"):
-		quality = (quality + 1) % 4
-		terrain.set_quality(quality); sky.apply_quality(quality); couvert.set_quality(quality); foret.set_quality(quality)
+		regler_qualite((quality + 1) % 4)
+		Reglages.valeurs.qualite = quality; Reglages.sauver()
 		_toast("Qualité : %s" % ["basse", "moyenne", "haute", "ultra"][quality])
 	elif e.is_action_pressed("heure_moins"): sky.hour = fmod(sky.hour + 23.5, 24.0)
 	elif e.is_action_pressed("heure_plus"): sky.hour = fmod(sky.hour + 0.5, 24.0)
@@ -560,10 +651,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e.is_action_pressed("menu") and dialogue and dialogue.ouvert():
 		dialogue.fermer()
 	elif e.is_action_pressed("menu"):
-		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED: Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		else:
-			_sauver()
-			get_tree().quit()
+		_ouvrir_pause()
 	elif flying and e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		fly_yaw -= e.relative.x * 0.0026
 		fly_pitch = clampf(fly_pitch - e.relative.y * 0.0026, -1.5, 1.5)
@@ -705,6 +793,9 @@ func _one_vue(nm: String, path: String) -> void:
 		return
 	if nm.begins_with("pose:"):
 		await _vue_pose(nm, path)
+		return
+	if nm == "pause":
+		await _vue_pause(path)
 		return
 	if nm.begins_with("habitants:"):
 		await _vue_habitants(nm, path)
@@ -889,7 +980,7 @@ func _vue_creation(nm: String, path: String) -> void:
 	if nm.begins_with("titre"):
 		_ouvrir_titre()
 		sky.hour = 17.4
-		if parts.size() > 1: titre._ouvrir_panneau(parts[1])
+		if parts.size() > 1: titre.ouvrir_panneau(parts[1])
 		for i in frames + 3:
 			_camera_titre(1.0 / 60.0)
 			terrain.update_view(fly_cam.global_position); eaux.follow(fly_cam.global_position)
@@ -911,6 +1002,27 @@ func _vue_creation(nm: String, path: String) -> void:
 	creation.fermer(); creation = null
 	_monde_visible(true); sky.sous_terre = false
 	perso_actuel = {}
+
+## capture du menu de pause, en jeu devant la guilde de Magnélia
+func _vue_pause(path: String) -> void:
+	etat = "jeu"
+	perso_actuel = (EXEMPLES_PERSO[0] as Dictionary).duplicate(true)
+	_appliquer_perso(perso_actuel)
+	var d := _depart_guilde()
+	teleport(d[0].x, d[0].z)
+	rig.yaw = atan2(-(d[1] as Vector3).x, -(d[1] as Vector3).z) + PI
+	player.facing = atan2((d[1] as Vector3).x, (d[1] as Vector3).z)
+	sky.hour = 10.5; sky.frozen = true
+	flying = false; fly_cam.current = false; rig.cam.current = true; rig.enabled = true
+	for i in 4: await get_tree().process_frame
+	_ouvrir_pause()
+	for i in frames + 2:
+		terrain.update_view(rig.cam.global_position); eaux.follow(rig.cam.global_position)
+		couvert.update_view(rig.cam.global_position); foret.update_view(rig.cam.global_position)
+		await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png(path)
+	print("vue enregistrée : ", path)
+	_fermer_pause(false)
 
 ## capture dans un donjon : « donjon:<id>:<salle> »
 func _vue_donjon(nm: String, path: String) -> void:
@@ -948,6 +1060,8 @@ func _vue_donjon(nm: String, path: String) -> void:
 # ---------------------------------------------------------------- test : marcher sur le nouveau sol
 func _run_test() -> void:
 	hud.visible = false
+	# la création commence comme dans le jeu : sur l'écran titre (pas d'habitants qui apparaissent avant)
+	if test.begins_with("creation"): _ouvrir_titre()
 	await get_tree().create_timer(0.5).timeout
 	if test == "tronc":
 		await _test_tronc()
@@ -983,6 +1097,10 @@ func _run_test() -> void:
 		return
 	if test == "sons":
 		await _test_sons()
+		get_tree().quit()
+		return
+	if test == "creation_stress":
+		await _test_creation_stress()
 		get_tree().quit()
 		return
 	var ok := true
@@ -1392,15 +1510,92 @@ func _test_montures() -> void:
 
 ## écran titre -> nouvelle partie -> création -> en jeu devant la guilde -> sauvegarde -> « Continuer » la recharge
 ## (dans un fichier d'essai : la vraie partie du joueur n'est jamais touchée)
+## la création malmenée : modèles, coiffures, couleurs, traits, « Au hasard » à la suite, puis l'entrée en jeu ;
+## la mémoire et le nombre d'objets ne doivent pas grimper
+func _memoire() -> String:
+	var rss := Habitants.rss()
+	return "mém %d Mo (rss %d) · objets %d · ressources %d · nœuds %d · vidéo %d Mo" % [OS.get_static_memory_usage() / 1048576, rss,
+		Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT),
+		Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576]
+
+func _test_creation_stress() -> void:
+	var ok := true
+	var n := 120
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--n="): n = int(a.substr(4))
+	var vrai := Sauvegarde.fichier
+	Sauvegarde.fichier = "user://essai_creation.json"
+	Sauvegarde.effacer()
+	if titre: titre.queue_free(); titre = null
+	_ouvrir_titre()
+	for i in 3: await get_tree().process_frame
+	print("titre : ", _memoire())
+	_nouvelle_partie()
+	for i in 5: await get_tree().process_frame
+	print("départ : ", _memoire())
+	var rng := RandomNumberGenerator.new(); rng.seed = 42
+	var m0 := OS.get_static_memory_usage(); var o0 := 0
+	for it in n:
+		var op := rng.randi_range(0, 6)
+		match op:
+			0: creation._hasard()
+			1:
+				var m: String = ["fille", "homme"][rng.randi_range(0, 1)]
+				creation._changer_modele(m); creation._categorie("base")
+			2:
+				creation._categorie("cheveux")
+				var c: String = Creation.COIFFURES[rng.randi_range(0, Creation.COIFFURES.size() - 1)]
+				creation.look.coiffure = "" if c == String(creation.look.model) else c
+				creation._changer_modele(String(creation.look.model)); creation._categorie("cheveux")
+			3:
+				creation._categorie("visage")
+				for k in 6:
+					creation.look[Visage.TRAITS[rng.randi_range(0, Visage.TRAITS.size() - 1)]] = rng.randf_range(-1.0, 1.0)
+					creation._maj()
+					await get_tree().process_frame
+			4:
+				creation._categorie("couleurs")
+				for k in 6:
+					creation.look[["peau", "cheveux", "yeux", "haut", "bas"][rng.randi_range(0, 4)]] = Color(rng.randf(), rng.randf(), rng.randf())
+					creation._maj()
+			5:
+				creation._categorie("corps")
+				for k in 10:
+					creation.look[["taille", "corpulence", "carrure", "tete"][rng.randi_range(0, 3)]] = rng.randf_range(0.9, 1.1)
+					creation._maj()
+			6:
+				creation._categorie("marque")
+				creation.look.marque = Creation.PLACES[rng.randi_range(0, Creation.PLACES.size() - 1)][0]
+				creation._maj()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		# la première moitié charge tout (les deux modèles, les coiffures, les textures teintes) ; ensuite rien ne doit grimper
+		if it == n / 2: m0 = OS.get_static_memory_usage(); o0 = Performance.get_monitor(Performance.OBJECT_COUNT)
+		if it % 20 == 19: print("après %d changements : %s" % [it + 1, _memoire()])
+	for i in 10: await get_tree().process_frame
+	var dm := (OS.get_static_memory_usage() - m0) / 1048576.0
+	var do_ := Performance.get_monitor(Performance.OBJECT_COUNT) - o0
+	print("création : %+.0f Mo et %+d objets pendant la seconde moitié" % [dm, do_])
+	if dm > 80.0: print("ÉCHEC : la mémoire grimpe dans la création"); ok = false
+	creation.nom = "Essai"
+	creation.termine.emit(creation.perso())
+	for i in 240: await get_tree().physics_frame
+	print("en jeu : ", _memoire(), " · habitants ", habitants.vivants.size())
+	if etat != "jeu": print("ÉCHEC : pas en jeu"); ok = false
+	Sauvegarde.effacer()
+	Sauvegarde.fichier = vrai
+	print("TEST CRÉATION STRESS : ", "OK" if ok else "ÉCHEC")
+
 func _test_creation() -> void:
 	var ok := true
 	var vrai := Sauvegarde.fichier
 	Sauvegarde.fichier = "user://essai_creation.json"
 	Sauvegarde.effacer()
+	if titre: titre.queue_free(); titre = null
 	_ouvrir_titre()
 	for i in 3: await get_tree().process_frame
 	var textes := []
-	for b in titre.find_children("*", "Button", true, false): textes.append((b as Button).text)
+	for b in titre.find_children("*", "Button", true, false): textes.append((b as Button).text.strip_edges())
 	if "Continuer" in textes: print("ÉCHEC titre : « Continuer » sans partie enregistrée"); ok = false
 	if not "Nouvelle partie" in textes: print("ÉCHEC titre : pas de « Nouvelle partie »"); ok = false
 	_nouvelle_partie()
@@ -1440,7 +1635,7 @@ func _test_creation() -> void:
 	etat = "titre"; _ouvrir_titre()
 	for i in 3: await get_tree().process_frame
 	textes.clear()
-	for b in titre.find_children("*", "Button", true, false): textes.append((b as Button).text)
+	for b in titre.find_children("*", "Button", true, false): textes.append((b as Button).text.strip_edges())
 	if not "Continuer" in textes: print("ÉCHEC titre : pas de « Continuer » avec une partie"); ok = false
 	_continuer()
 	for i in 30: await get_tree().physics_frame
