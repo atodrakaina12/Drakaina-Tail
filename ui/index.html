@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Drakaina Launcher</title><link rel="icon" href="logo.png">
+<style>
+:root{--bg:#0d0b16;--pan:#15121f;--pan2:#1c1829;--line:#2a2440;--tx:#ece6ff;--mu:#9a90b8;--gold:#e9be5c;--gold2:#ffd98a;--vio:#7a4ad8;--ok:#3ec27a;--bad:#ff5a6a}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:14px "Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none}
+button{font:inherit;cursor:pointer}a{color:var(--gold2)}
+.top{height:58px;display:flex;align-items:center;gap:18px;padding:0 20px;background:linear-gradient(#17132a,#100d1b);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:800 17px Georgia,serif;letter-spacing:3px;color:var(--gold2)}.brand img{width:34px;height:34px}
+.tabs{display:flex;gap:4px;margin-left:16px}.tabs button{background:none;border:0;color:var(--mu);padding:8px 14px;border-radius:8px;font-weight:700;letter-spacing:.5px}
+.tabs button.on,.tabs button:hover{color:var(--tx);background:#ffffff0d}.tabs button.on{box-shadow:inset 0 -2px 0 var(--gold)}
+.top .sp{flex:1}.ver{color:var(--mu);font-size:12px}
+.wrap{display:flex;height:calc(100% - 58px)}
+.side{width:250px;background:var(--pan);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:6px}
+.side h5{margin:4px 8px 8px;color:var(--mu);font-size:11px;letter-spacing:2px}
+.gi{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.gi:hover{background:#ffffff08}.gi.on{background:linear-gradient(90deg,#7a4ad833,#7a4ad80a);border-color:#7a4ad855}
+.gi img{width:46px;height:46px;border-radius:8px;object-fit:cover}.gi b{display:block;font-size:13.5px}.gi small{color:var(--mu);font-size:11.5px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#555;margin-right:5px;vertical-align:1px}.dot.ok{background:var(--ok)}.dot.up{background:var(--gold)}.dot.run{background:#5ab0ff;box-shadow:0 0 8px #5ab0ff}
+.main{flex:1;overflow:auto}
+.hero{position:relative;height:56%;min-height:330px;background-size:cover;background-position:center 30%}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0d0b16f0 0%,#0d0b16a0 38%,#0d0b1620 70%),linear-gradient(0deg,var(--bg) 0%,transparent 40%)}
+.hin{position:absolute;left:36px;bottom:30px;z-index:2;max-width:560px}
+.hin h1{margin:0 0 6px;font:800 42px Georgia,serif;letter-spacing:1px;text-shadow:0 3px 14px #000}.hin p{margin:0 0 18px;color:#d8d0f0;line-height:1.5}
+.act{display:flex;align-items:center;gap:12px}
+.big{min-width:240px;height:58px;border:0;border-radius:12px;font:800 20px "Segoe UI",sans-serif;letter-spacing:2px;color:#1a1208;background:linear-gradient(#ffd98a,#e0a83a);box-shadow:0 6px 24px #e9be5c55,inset 0 -3px 0 #0003;transition:transform .1s,filter .2s}
+.big:hover{filter:brightness(1.1);transform:translateY(-1px)}.big:disabled{filter:grayscale(.7) brightness(.7);cursor:default;transform:none}
+.big.dl{background:linear-gradient(#a98aff,#6a3ad8);color:#fff;box-shadow:0 6px 24px #7a4ad866}.big.up{background:linear-gradient(#7af0b0,#2aa86a);color:#062a18}
+.sq{width:58px;height:58px;border-radius:12px;border:1px solid var(--line);background:#ffffff0d;color:var(--tx);font-size:20px}.sq:hover{background:#ffffff1a}
+.prog{margin-top:14px;width:420px;display:none}.prog .bar{height:8px;border-radius:5px;background:#ffffff1a;overflow:hidden}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a98aff,#ffd98a);transition:width .3s}
+.prog small{display:block;margin-top:6px;color:var(--mu)}
+.err{margin-top:12px;color:#ffb0b8;max-width:520px;display:none;background:#ff5a6a1a;border:1px solid #ff5a6a55;padding:8px 12px;border-radius:9px}
+.menu{position:absolute;z-index:5;background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:6px;display:none;min-width:220px;box-shadow:0 10px 30px #0008}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx);padding:9px 12px;border-radius:7px}.menu button:hover{background:#ffffff12}.menu .dang{color:#ff8a98}
+.grid{display:grid;grid-template-columns:1fr 300px;gap:18px;padding:6px 36px 30px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px 18px}.card h3{margin:0 0 12px;font-size:13px;letter-spacing:2px;color:var(--gold2)}
+.news article{padding:12px 0;border-bottom:1px solid var(--line)}.news article:last-child{border:0}.news h4{margin:0 0 4px;font-size:15px}.news .d{color:var(--mu);font-size:12px;margin-bottom:6px}
+.news .body{color:#d6cfee;line-height:1.55;font-size:13.5px;user-select:text}.news .body ul{margin:4px 0;padding-left:20px}.news .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:9px;background:#7a4ad833;color:#cbb8ff;margin-left:6px}
+.kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}.kv:last-child{border:0}.kv span{color:var(--mu)}
+.page{display:none;padding:28px 36px;max-width:900px}.page.on{display:block}.page h2{font:800 24px Georgia,serif;margin:0 0 16px}
+.field{margin:14px 0}.field label{display:block;font-weight:700;margin-bottom:6px}.field small{display:block;color:var(--mu);margin-top:6px;line-height:1.45}
+.field input[type=text]{width:100%;max-width:520px;padding:11px 13px;border-radius:9px;border:1px solid var(--line);background:#0b0912;color:var(--tx);font:14px Consolas,monospace;user-select:text}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.btn{padding:10px 16px;border-radius:9px;border:1px solid var(--line);background:#ffffff0f;color:var(--tx);font-weight:700}.btn:hover{background:#ffffff1c}.btn.g{background:linear-gradient(#ffd98a,#e0a83a);color:#1a1208;border:0}
+.chk{display:flex;gap:10px;align-items:center;margin:10px 0}.chk input{width:18px;height:18px;accent-color:#e9be5c}
+.steps{counter-reset:s;list-style:none;padding:0}.steps li{counter-increment:s;position:relative;padding:10px 0 10px 44px;line-height:1.55;border-bottom:1px solid var(--line);user-select:text}
+.steps li:before{content:counter(s);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;background:#7a4ad844;color:var(--gold2);font-weight:800;display:grid;place-items:center}
+code{background:#0b0912;border:1px solid var(--line);padding:1px 6px;border-radius:5px;font-size:12.5px;user-select:text}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--pan2);border:1px solid var(--line);padding:12px 16px;border-radius:10px;box-shadow:0 10px 30px #0008;display:none;max-width:380px;z-index:9}
+.empty{color:var(--mu);line-height:1.6}
+</style></head><body>
+<div class="top"><div class="brand"><img src="logo.png" alt="">DRAKAINA</div>
+  <nav class="tabs"><button class="on" data-p="lib">BIBLIOTHÈQUE</button><button data-p="news">ACTUALITÉS</button><button data-p="set">RÉGLAGES</button><button data-p="help">AIDE</button></nav>
+  <div class="sp"></div><div class="ver" id="ver"></div></div>
+<div class="wrap">
+  <aside class="side"><h5>MES JEUX</h5><div id="glist"></div></aside>
+  <main class="main">
+    <section class="pg" id="p-lib">
+      <div class="hero" id="hero"><div class="hin"><h1 id="gt"></h1><p id="gd"></p>
+        <div class="act"><button class="big" id="bigBtn">…</button><button class="sq" id="moreBtn" title="Options">⚙</button></div>
+        <div class="prog" id="prog"><div class="bar"><i id="pb"></i></div><small id="pt"></small></div><div class="err" id="err"></div></div>
+        <div class="menu" id="menu"><button data-m="check">🔄 Vérifier les mises à jour</button><button data-m="repair">🛠️ Réparer (retélécharger)</button><button data-m="folder">📂 Ouvrir le dossier du jeu</button><button data-m="uninstall" class="dang">🗑️ Désinstaller</button></div></div>
+      <div class="grid"><div class="card news"><h3>NOTES DE MISE À JOUR</h3><div id="notes"></div></div>
+        <div class="card"><h3>INFORMATIONS</h3><div id="info"></div></div></div>
+    </section>
+    <section class="page" id="p-news"><h2>Actualités</h2><div class="card news" id="allnews"></div></section>
+    <section class="page" id="p-set"><h2>Réglages</h2><div id="setRepos"></div>
+      <div class="card" style="margin-top:16px"><h3>LANCEMENT</h3>
+        <label class="chk"><input type="checkbox" id="optClose"> Fermer la fenêtre du launcher quand le jeu démarre</label>
+        <label class="chk"><input type="checkbox" id="optFull"> Lancer le jeu en plein écran</label>
+        <label class="chk"><input type="checkbox" id="optFps"> Débloquer les images par seconde (jusqu'à 240 i/s ou illimité, au-delà de la fréquence de l'écran)</label>
+        <div class="row" style="margin-top:12px"><button class="btn" id="openDir">📂 Ouvrir le dossier des jeux</button><button class="btn" id="mkShort">🖥️ Créer le raccourci sur le bureau</button></div><small class="empty" id="dirTxt"></small></div></section>
+    <section class="page" id="p-help"><h2>Aide</h2>
+      <div class="card"><h3>POUR TES AMIS</h3><ol class="steps">
+        <li>Télécharge <b>Drakaina Launcher.exe</b> et lance-le. Si Windows affiche « Windows a protégé votre ordinateur », clique sur <b>Informations complémentaires</b> puis <b>Exécuter quand même</b> (le launcher n'a pas de signature payante).</li>
+        <li>Clique sur <b>TÉLÉCHARGER</b> : le jeu s'installe tout seul.</li>
+        <li>Clique sur <b>JOUER</b>. Quand une nouvelle version sort, le bouton devient <b>METTRE À JOUR</b>.</li></ol></div>
+      <div class="card" style="margin-top:16px"><h3>PUBLIER UNE MISE À JOUR (CRÉATEUR)</h3><ol class="steps">
+        <li>Sur <b>github.com</b>, ouvre ton dépôt du jeu (il doit être <b>public</b>).</li>
+        <li>À droite, clique sur <b>Releases</b>, puis <b>Draft a new release</b> (ou « Create a new release »).</li>
+        <li>Dans <b>Choose a tag</b>, écris un nouveau numéro, par exemple <code>v1.1.0</code>, puis « Create new tag ».</li>
+        <li>Donne un titre et écris tes nouveautés dans la description : elles s'afficheront dans les notes de mise à jour du launcher (une ligne qui commence par <code>- </code> devient une puce).</li>
+        <li>Glisse le fichier <code>Drakaina-Tail-jeu.zip</code> dans la zone « Attach binaries », attends la fin de l'envoi, puis clique sur <b>Publish release</b>.</li>
+        <li>C'est tout : au prochain lancement, le launcher de tes amis propose la mise à jour.</li></ol></div></section>
+  </main></div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);let S=null,sel="tail",busyClick=false;
+const gimg=g=>g.image||IMG[g.id]||"tail.jpg";const IMG={tail:"godot.jpg",tail221:"godot.jpg",abyss:"abyss.jpg"},DESC={tail:"Drakaina Tail 3 : le nouveau royaume de Fiora (32 km de côté), ses villes, ses donjons et ses monstres ; crée ton mage, suis l'histoire de ta guilde, bats-toi avec ta magie et retrouve tes amis en ligne.",tail221:"L'ancienne version de Drakaina Tail (2.2.1), toujours jouable : 74 villes et villages, l'océan et ses îles en voilier, ton cheval dès le début, diligences, auberges et inventaire.",abyss:"Ton autre jeu Drakaina. Ajoute son dépôt GitHub dans les Réglages pour l'installer ici."};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md=t=>{const L=esc(t||"").split(/\r?\n/);let h="",ul=false;for(let l of L){l=l.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");if(/^\s*[-*] /.test(l)){if(!ul){h+="<ul>";ul=true}h+="<li>"+l.replace(/^\s*[-*] /,"")+"</li>"}else{if(ul){h+="</ul>";ul=false}if(/^#+ /.test(l))h+="<b>"+l.replace(/^#+ /,"")+"</b><br>";else if(l.trim())h+=l+"<br>"}}if(ul)h+="</ul>";return h||"<i>Pas de notes pour cette version.</i>"};
+const fmtB=b=>b>1e9?(b/1e9).toFixed(2)+" Go":b>1e6?(b/1e6).toFixed(1)+" Mo":b>1e3?(b/1e3).toFixed(0)+" Ko":(b||0)+" o";
+const fmtD=d=>{if(!d)return"";try{return new Date(d).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}catch(e){return d}};
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",4200)}
+async function call(p){try{const r=await fetch("/api/"+p);return r.headers.get("content-type")?.includes("json")?r.json():{}}catch(e){return{err:"Le launcher ne répond plus."}}}
+function G(){return S&&S.games.find(g=>g.id===sel)}
+function stateOf(g){if(g.status==="downloading")return"dl";if(g.status==="extracting")return"ex";if(g.status==="checking"&&!g.installed)return"chk";if(!g.installed)return"none";if(g.latest&&g.latest.tag&&g.latest.tag!==g.installed)return"up";return"ok"}
+function render(){if(!S)return;const vv=$("ver");if(S.launcherUpdate){if(!$("lupd")){vv.innerHTML='<button id="lupd" style="background:linear-gradient(180deg,#fff1b8,#eec463 45%,#c8912f);color:#241606;border:0;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer">⬆ Mettre à jour le launcher (v'+esc(S.launcherUpdate)+')</button>';$("lupd").onclick=async()=>{const b=$("lupd");b.disabled=true;b.textContent="Mise à jour du launcher…";const r=await call("selfupdate");if(r&&r.ok){b.textContent="Redémarrage…";setTimeout(()=>window.close(),900)}else{b.disabled=false;b.textContent="⚠ "+((r&&r.err)||"échec")+" · réessayer"}}}}else vv.textContent="Launcher v"+S.version;
+  $("glist").innerHTML=S.games.map(g=>{const s=stateOf(g),t=g.running?'<span class="dot run"></span>En cours':s==="ok"?'<span class="dot ok"></span>Installé · '+esc(g.installed):s==="up"?'<span class="dot up"></span>Mise à jour dispo':s==="dl"||s==="ex"?'<span class="dot up"></span>Installation…':g.repo?'<span class="dot"></span>Non installé':'<span class="dot"></span>À configurer';
+    return '<div class="gi'+(g.id===sel?" on":"")+'" data-g="'+g.id+'"><img src="'+esc(gimg(g))+'" alt=""><div><b>'+esc(g.title)+"</b><small>"+t+"</small></div></div>"}).join("");
+  document.querySelectorAll(".gi").forEach(e=>e.onclick=()=>{sel=e.dataset.g;$("menu").style.display="none";render()});
+  const g=G();if(!g)return;$("hero").style.backgroundImage='url("'+gimg(g).replace(/["\\]/g,"")+'")';$("gt").textContent=g.title;$("gd").textContent=g.desc||DESC[g.id]||"";
+  const s=stateOf(g),b=$("bigBtn");b.className="big";b.disabled=false;
+  if(!g.repo){b.textContent="CONFIGURER";b.className="big dl"}
+  else if(s==="none"){b.textContent="TÉLÉCHARGER";b.className="big dl";b.disabled=!g.latest&&g.status!=="checking"&&!!g.err}
+  else if(s==="chk"){b.textContent="RECHERCHE…";b.disabled=true}
+  else if(s==="dl"||s==="ex"){b.textContent=s==="dl"?"TÉLÉCHARGEMENT":"INSTALLATION";b.disabled=true;b.className="big dl"}
+  else if(s==="up"){b.textContent="METTRE À JOUR";b.className="big up"}
+  else{b.textContent=g.running?"EN COURS":"JOUER";}
+  const pr=$("prog");if(s==="dl"||s==="ex"){pr.style.display="block";const p=g.total>0?Math.min(100,g.done/g.total*100):0;$("pb").style.width=(s==="ex"?100:p)+"%";$("pt").textContent=s==="ex"?"Installation des fichiers…":fmtB(g.done)+(g.total>0?" / "+fmtB(g.total)+" · "+p.toFixed(0)+" %":"")}else pr.style.display="none";
+  const er=$("err");if(g.err){er.style.display="block";er.textContent="⚠ "+g.err}else er.style.display="none";
+  const rel=g.releases||[];$("notes").innerHTML=rel.length?rel.slice(0,4).map(r=>'<article><h4>'+esc(r.name||r.tag)+'<span class="tag">'+esc(r.tag)+"</span>"+(r.tag===g.installed?'<span class="tag" style="background:#3ec27a33;color:#9af0c0">installée</span>':"")+'</h4><div class="d">'+fmtD(r.date)+'</div><div class="body">'+md(r.notes)+"</div></article>").join(""):'<p class="empty">'+(g.repo?"Aucune version publiée pour l'instant.":"Indique le dépôt GitHub de ce jeu dans les Réglages.")+"</p>";
+  const L=g.latest;$("info").innerHTML=[["Version installée",g.installed||"—"],["Dernière version",L?L.tag:"—"],["Taille du téléchargement",L&&L.size?fmtB(L.size):"—"],["Fichier",L?L.asset:"—"],["Dépôt",g.repo||"non configuré"]].map(([k,v])=>'<div class="kv"><span>'+k+"</span><b>"+esc(v)+"</b></div>").join("");
+  $("allnews").innerHTML=S.games.flatMap(x=>(x.releases||[]).map(r=>({x,r}))).sort((a,b)=>(b.r.date||"").localeCompare(a.r.date||"")).map(({x,r})=>'<article><h4>'+esc(x.title)+" · "+esc(r.name||r.tag)+'<span class="tag">'+esc(r.tag)+'</span></h4><div class="d">'+fmtD(r.date)+'</div><div class="body">'+md(r.notes)+"</div></article>").join("")||'<p class="empty">Pas encore d\'actualités.</p>';
+  if(!document.activeElement||document.activeElement.tagName!=="INPUT"){$("setRepos").innerHTML=S.games.map(x=>'<div class="card" style="margin-top:12px"><h3>'+esc(x.title.toUpperCase())+'</h3><div class="field"><label>Dépôt GitHub</label><div class="row"><input type="text" id="repo_'+x.id+'" placeholder="pseudo/nom-du-depot" value="'+esc(x.repo)+'"><button class="btn g" data-save="'+x.id+'">Enregistrer</button></div><small>Format : <code>pseudo/nom-du-depot</code> (ou colle l\'adresse complète github.com/…). Le dépôt doit être public et contenir une « Release » avec un fichier .zip.</small></div></div>').join("");
+    document.querySelectorAll("[data-save]").forEach(b=>b.onclick=async()=>{const id=b.dataset.save,v=$("repo_"+id).value;await call("repo?g="+id+"&v="+encodeURIComponent(v));toast("Dépôt enregistré, recherche de la dernière version…");refresh()})}
+  $("optClose").checked=S.closeOnRun;$("optFull").checked=S.fullscreen;$("optFps").checked=S.unlockFps!==false;$("dirTxt").textContent="Les jeux sont installés dans : "+S.dir}
+async function refresh(){const r=await call("state");if(r&&r.games){S=r;render()}}
+$("bigBtn").onclick=async()=>{const g=G();if(!g||busyClick)return;busyClick=true;setTimeout(()=>busyClick=false,900);const s=stateOf(g);
+  if(!g.repo){show("set");return}
+  if(s==="none"||s==="up"){await call("install?g="+g.id);toast(s==="up"?"Mise à jour en cours…":"Téléchargement lancé !");refresh();return}
+  if(s==="ok"){const r=await call("play?g="+g.id);if(r.err)toast("⚠ "+r.err);else{toast("Bon jeu dans le royaume de Fiora !");if(r.close)setTimeout(()=>window.close(),1500)}refresh()}};
+$("moreBtn").onclick=e=>{const m=$("menu");m.style.display=m.style.display==="block"?"none":"block";const r=$("moreBtn").getBoundingClientRect(),h=$("hero").getBoundingClientRect();m.style.left=(r.left-h.left)+"px";m.style.top=(r.bottom-h.top+8)+"px";e.stopPropagation()};
+document.addEventListener("click",()=>$("menu").style.display="none");
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=async()=>{const g=G(),m=b.dataset.m;if(!g)return;
+  if(m==="check"){await call("check?g="+g.id);toast("Recherche de mises à jour…")}
+  if(m==="repair"){if(!g.repo)return show("set");await call("install?g="+g.id);toast("Réparation : le jeu est retéléchargé…")}
+  if(m==="folder")await call("folder?g="+g.id);
+  if(m==="uninstall"&&confirm("Désinstaller "+g.title+" ? Tes sauvegardes ne sont pas supprimées.")){await call("uninstall?g="+g.id);toast("Jeu désinstallé.")}refresh()});
+function show(p){document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));$("p-lib").style.display=p==="lib"?"":"none";["news","set","help"].forEach(x=>$("p-"+x).classList.toggle("on",x===p))}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>show(b.dataset.p));
+$("optClose").onchange=$("optFull").onchange=$("optFps").onchange=()=>call("opt?close="+($("optClose").checked?1:0)+"&full="+($("optFull").checked?1:0)+"&unlock="+($("optFps").checked?1:0));
+$("mkShort").onclick=async()=>{const r=await call("shortcut");toast(r.err?"⚠ "+r.err:"Raccourci « Drakaina Tail » créé sur le bureau et dans le menu Démarrer !")};
+$("openDir").onclick=()=>call("folder");
+document.addEventListener("contextmenu",e=>{if(e.target.tagName!=="INPUT")e.preventDefault()});
+refresh();setInterval(refresh,700);setInterval(()=>fetch("/api/ping").catch(()=>{}),3000);addEventListener("pagehide",()=>{try{navigator.sendBeacon("/api/bye")}catch(e){}});
+</script></body></html>
