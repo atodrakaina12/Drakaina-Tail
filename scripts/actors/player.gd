@@ -3,6 +3,7 @@ class_name Player extends CharacterBody3D
 ## accélère et ralentit progressivement, court par défaut, marche (Ctrl) ou sprinte (Maj).
 ## À cheval (X) on va bien plus vite ; dans l'eau profonde on nage ; en bateau on navigue.
 
+var sous_terre := false        # dans un donjon (sous le monde) : ni eau ni sol du monde
 var actor: Actor
 var cam: CameraRig
 var facing := 0.0           # angle du corps
@@ -264,16 +265,17 @@ func _physics_process(delta: float) -> void:
 		var wl: float = ex.water_level(global_position.x, global_position.z)
 		lvl = wl if wl > -999.0 else ground - 10.0
 	var depth := lvl - ground
-	swimming = depth > 1.25 and global_position.y < lvl - 0.9
-	if mount and depth > 0.95:
+	swimming = depth > 1.25 and global_position.y < lvl - 0.9 and not sous_terre
+	if mount and depth > 0.95 and not sous_terre:
 		dismount("Ta monture refuse d'aller plus loin dans l'eau.")
 	if swimming:
 		velocity.y = maxf(velocity.y, 0.0) * 0.5
 	move_and_slide()
-	if depth > 1.25 and global_position.y < lvl - 1.25: global_position.y = lvl - 1.25
-	# sécurité : jamais sous le sol
-	var gh := WD.h(global_position.x, global_position.z)
-	if global_position.y < gh - 1.2: global_position.y = gh + 0.2
+	if not sous_terre:
+		if depth > 1.25 and global_position.y < lvl - 1.25: global_position.y = lvl - 1.25
+		# sécurité : jamais sous le sol (sauf dans les donjons, bâtis sous le monde)
+		var gh := WD.h(global_position.x, global_position.z)
+		if global_position.y < gh - 1.2: global_position.y = gh + 0.2
 	var accel := (spd - prev_spd) / maxf(delta, 0.001)
 	var real := Vector2(get_real_velocity().x, get_real_velocity().z).length() if is_on_floor() else spd
 	if mount:

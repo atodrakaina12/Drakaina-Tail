@@ -131,7 +131,9 @@ func _collision_boite(c: Vector3, ax: Vector3, az: Vector3, y0: float, y1: float
 	b.size = Vector3(ax.length() * 2.0, y1 - y0, az.length() * 2.0)
 	cs.shape = b
 	var bx := ax.normalized(); var bz := az.normalized()
-	cs.transform = Transform3D(Basis(bx, Vector3.UP, bz), Vector3(c.x, (y0 + y1) * 0.5, c.z))
+	var bs := Basis(bx, Vector3.UP, bz)
+	if bs.determinant() < 0.0: bs = Basis(bx, Vector3.UP, -bz)      # repère direct (la boîte est symétrique)
+	cs.transform = Transform3D(bs, Vector3(c.x, (y0 + y1) * 0.5, c.z))
 	corps.add_child(cs)
 
 ## toit à deux pans : rectangle (c, ax le long du faîtage, az en travers), égout à y_egout, hauteur h ;

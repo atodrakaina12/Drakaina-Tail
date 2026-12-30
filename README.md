@@ -41,7 +41,15 @@ Projet Godot 4.8 de la refonte (branche « refonte » = version jouable pour le 
   en chaume, Edoria blanche et bleue) ; capitale avec cathédrale, palais et esplanade ; églises, chapelles et puits des villages ;
   maisons des guildes avec leurs bannières ; adoucit le relief des villes, retire arbres et champs.
   Ordre complet : ruisseaux.py → rives.py → plan_ville.py (/tmp/orig2 → /tmp/orig3) → plan_villes.py --sauf magnolia
-  (→ /tmp/orig4) → routes.py --origine /tmp/orig4 --reprendre (les rues des villes y sont pavées et aplanies)
+  (→ /tmp/orig4) → routes.py --origine /tmp/orig4 --reprendre (les rues des villes y sont pavées et aplanies) → sites.py
+- tools/sites/sites.py : les lieux remarquables (ruines de l'ancienne guilde d'Oaklen, refuge du mont Hakoré, manoir
+  abandonné, ruines du sud, cité de Nirvanis, cimetière des Dragons, tour du Paradis, tombe du premier maître, tour de la
+  Queue du Corbeau, cube de Tartare, sanctuaire des Aurores, temple de la Lune, grande grotte de Tenrya) : position,
+  orientation (vers le chemin), donjons ; retire les arbres sous les sites. À lancer après routes.py ; écrit assets/sites/sites.json
+- scripts/world/sites.gd : construit ces lieux (pierre, os, roche, métal du Cube, cristaux, braseros) et les entrées des donjons
+- scripts/world/donjon.gd : l'intérieur d'un donjon, bâti à la demande 2 600 m sous son entrée : salles et couloirs tirés
+  d'une graine, neuf thèmes (grotte, cristal, crypte, Lune, Nirvanis, tour, Corbeau, Cube, manoir), torches, cristaux,
+  coffres, salle du gardien ; on ressort par le cercle de lumière de la première salle. Test : --test=donjons
 - scripts/world/villes.gd + shaders/batiment.gdshader : maisons et grands bâtiments construits au chargement, par carreaux
   de 64 m (façades, fenêtres, volets, colombages, bardages, moucharabiehs, tuiles, ardoises, chaume, terrasses et neige
   dessinés par le shader ; fenêtres et vitraux allumés la nuit ; murs solides, un corps de collision par carreau)

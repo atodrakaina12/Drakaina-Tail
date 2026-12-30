@@ -222,16 +222,21 @@ void fragment() {
 	} else if (genre == 2) {
 		float jn;
 		col = pierre(uv, 0.32, jn);
+		if ((bits & 1) != 0) col *= vec3(0.34, 0.32, 0.37);       // pierre noire (tour du Corbeau)
 		rough = 0.93;
 		ao = mix(0.8, 1.0, jn);
 	} else if (genre == 4) {
 		float grain = texture(bruit, vec2(uv.x * 0.3, uv.y * 4.0)).r;
 		col = vec3(0.14, 0.09, 0.05) * (0.7 + 0.6 * grain);
+		// planches : un joint sombre toutes les 20 cm, des planches de teintes un peu différentes
+		float pl = fract(uv.y / 0.2);
+		col *= mix(0.55, 1.0, smoothstep(0.0, 0.06, pl) * smoothstep(1.0, 0.94, pl)) * (0.85 + 0.3 * h1(vec2(floor(uv.y / 0.2), floor(uv.x / 2.4 + floor(uv.y / 0.2) * 0.37))));
 		rough = 0.85;
 	} else if (genre == 5) {
 		// ---------------------------------------------------------------- cathédrale, tours
 		float jn;
 		col = pierre(uv, 0.36, jn) * vec3(1.05, 1.02, 0.96);
+		if ((bits & 64) != 0) col *= vec3(0.34, 0.32, 0.37);      // pierre noire (tour du Corbeau)
 		rough = 0.92;
 		// 2 : baies des clochers, 8 : fenêtres hautes de la nef, 1 : bas-côtés et chevet, 4 : façade
 		float sp0 = (bits & 2) != 0 ? 2.6 : 4.6;
@@ -312,6 +317,7 @@ void fragment() {
 			if (gi == 7) { rouge = vec3(0.45, 0.12, 0.25); dore = vec3(0.75, 0.72, 0.65); }      // Collines-aux-Fées
 			if (gi == 8) { rouge = vec3(0.03, 0.03, 0.035); dore = vec3(0.45, 0.04, 0.03); }     // Ogre du Crépuscule
 			if (gi == 9) { rouge = vec3(0.06, 0.12, 0.05); dore = vec3(0.40, 0.38, 0.34); }      // Bois-de-Fer
+			if (gi == 10) { rouge = vec3(0.02, 0.018, 0.025); dore = vec3(0.40, 0.04, 0.09); }  // Queue du Corbeau
 			col = rouge;
 			float bord = step(min(min(q.x, 1.0 - q.x), q.y), 0.06);
 			vec2 e = vec2((q.x - 0.5) * 2.6, (q.y - 0.62) * 4.6);
@@ -342,14 +348,15 @@ void fragment() {
 	} else if (genre == 9) {
 		// ---------------------------------------------------------------- os (cimetière des dragons)
 		float n1 = texture(bruit, uv / 3.0).r, n2 = texture(bruit, uv / 0.7 + 0.3).g;
-		col = mix(vec3(0.50, 0.46, 0.38), vec3(0.70, 0.66, 0.56), n1) * (0.85 + 0.25 * n2);
+		col = mix(vec3(0.36, 0.33, 0.26), vec3(0.56, 0.52, 0.43), n1) * (0.8 + 0.3 * n2);
+		col = mix(col, vec3(0.20, 0.22, 0.12), smoothstep(0.6, 0.85, texture(bruit, uv / 5.0 + 0.2).g) * 0.5);     // mousse
 		col *= 1.0 - 0.45 * step(0.93, texture(bruit, uv / 1.9 + 0.7).b);     // fissures
 		rough = 0.8;
 	} else if (genre == 10) {
 		// ---------------------------------------------------------------- roche (grottes)
 		vec3 q = wp / 2.3;
 		float n1 = texture(bruit, q.xz + q.y * 0.37).r * 0.5 + texture(bruit, q.xy * 0.7).g * 0.3 + texture(bruit, q.zy * 0.9 + 0.5).b * 0.2;
-		vec3 c0 = coul == 1 ? vec3(0.10, 0.11, 0.14) : (coul == 2 ? vec3(0.20, 0.13, 0.09) : vec3(0.17, 0.16, 0.14));
+		vec3 c0 = coul == 1 ? vec3(0.15, 0.17, 0.23) : (coul == 2 ? vec3(0.20, 0.13, 0.09) : (coul == 3 ? vec3(0.004, 0.004, 0.005) : vec3(0.17, 0.16, 0.14)));
 		col = c0 * (0.6 + 0.9 * n1);
 		rough = 0.95;
 		ao = 0.75 + 0.25 * n1;

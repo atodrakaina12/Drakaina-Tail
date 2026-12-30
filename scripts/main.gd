@@ -12,6 +12,10 @@ var heure_vue := -1.0
 var eaux: Eaux
 var ponts: Ponts
 var villes: Villes
+var sites: Sites
+var donjon: Donjon = null          # le donjon où l'on est (null : dehors)
+var _dehors := Vector3.ZERO        # où l'on ressort
+var _dehors_regard := Vector3.FORWARD
 var sky: SkyCycle
 var rig: CameraRig
 var player: Player
@@ -87,6 +91,19 @@ const VUES := {
 	"ville_place2": [0.37093, 0.49104, 1.8, 0.36993, 0.48955, 7.0, 12.5, 0.3, 1],
 	"hosenka_rue": [0.46205, 0.35656, 1.7, 0.4625, 0.35716, 3.0, 15.0, 0.3, 1],
 	"hosenka_ruelle": [0.46664, 0.36005, 1.7, 0.46706, 0.36064, 2.2, 15.0, 0.3, 1],
+	"site_oakruines": [0.331, 0.5573, 4, 0.32983, 0.55786, 3, 15.5, 0.3, 1],
+	"site_refuge": [0.39795, 0.414, 3, 0.39722, 0.41431, 4, 14, 0.3, 1],
+	"site_manoir": [0.46442, 0.39612, 4, 0.46387, 0.39795, 8, 15.0, 0.3, 1],
+	"site_ruines": [0.46881, 0.58447, 3, 0.46997, 0.58496, 3, 16, 0.3, 1],
+	"site_nirvanis": [0.3905, 0.6936, 31.5, 0.39478, 0.69482, 22, 15, 0.3, 1],
+	"site_dragons": [0.51924, 0.6781, 8, 0.51978, 0.67993, 1, 15, 0.3, 1],
+	"site_tour": [0.27267, 0.42638, 118.4, 0.26733, 0.427, 95, 15, 0.3, 1],
+	"site_tombe": [0.21451, 0.48642, 7.7, 0.21436, 0.48682, 1.2, 15.5, 0.3, 1],
+	"site_corbeau": [0.35529, 0.26061, 5, 0.35522, 0.26196, 28, 15.5, 0.3, 1],
+	"site_tartare": [0.44559, 0.22464, 40, 0.44482, 0.22998, 110, 15, 0.3, 1],
+	"site_aurores": [0.19912, 0.06197, 41.2, 0.19946, 0.06274, 2, 13, 0.3, 1],
+	"site_lune": [0.2585, 0.62555, 11.8, 0.25747, 0.62442, 7, 16, 0.3, 1],
+	"site_tenrya": [0.23268, 0.50017, 24.8, 0.23224, 0.49971, 4, 15, 0.3, 1],
 	"crocus_vue": [0.48412, 0.50174, 114.4, 0.50024, 0.49243, 0.0, 14.0, 0.3, 1],
 	"crocus_palais": [0.49903, 0.49341, 1.8, 0.49737, 0.49475, 12.0, 15.0, 0.3, 1],
 	"crocus_cathedrale": [0.50083, 0.49378, 1.7, 0.50155, 0.49396, 17.0, 15.0, 0.3, 1],
@@ -188,6 +205,9 @@ func _ready():
 	foret.setup(terrain.mat, quality)
 	villes = Villes.new(); villes.name = "Villes"; add_child(villes)
 	villes.setup(foret)
+	sites = Sites.new(); sites.name = "Sites"; add_child(sites)
+	sites.construire(foret)
+	sites.entree.connect(_entrer_donjon)
 	var obst := Colliders.new(); obst.name = "Obstacles"; add_child(obst); obst.setup_group()
 	rig = CameraRig.new(); rig.name = "CameraRig"; add_child(rig)
 	rig.cam.far = 40000.0
@@ -216,6 +236,7 @@ func _big_world_air() -> void:
 	pass
 
 func teleport(x: float, z: float) -> void:
+	if donjon: _sortir_donjon(false)
 	# si l'on vise la mer ou un lac, on cherche la terre ferme la plus proche
 	if _wet(x, z):
 		var best := Vector2(x, z); var found := false
@@ -241,12 +262,81 @@ func teleport(x: float, z: float) -> void:
 	rig.focus = Vector3.ZERO
 	terrain.update_view(player.global_position + Vector3(0, 3, 0))
 
+# ---------------------------------------------------------------- donjons
+func _monde_visible(v: bool) -> void:
+	for nd in [terrain, eaux, ponts, couvert, foret, villes, sites]:
+		if nd: nd.visible = v
+
+func _placer(p: Vector3, regard: Vector3) -> void:
+	player.global_position = p
+	player.velocity = Vector3.ZERO
+	rig.yaw = atan2(-regard.x, -regard.z)
+	rig.focus = Vector3.ZERO
+
+## un fondu au noir quand on passe une porte de donjon
+var _voile: ColorRect
+func _fondu() -> void:
+	if vue != "" or test != "": return
+	if _voile == null:
+		_voile = ColorRect.new(); _voile.color = Color(0, 0, 0, 1)
+		_voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_voile.set_anchors_preset(Control.PRESET_FULL_RECT)
+		var cl := CanvasLayer.new(); cl.layer = 50; add_child(cl); cl.add_child(_voile)
+	_voile.modulate.a = 1.0
+	var tw := create_tween()
+	tw.tween_interval(0.15)
+	tw.tween_property(_voile, "modulate:a", 0.0, 0.7)
+
+func _entrer_donjon(def: Dictionary, dehors: Vector3, regard: Vector3) -> void:
+	if donjon or vue != "" and test == "": return
+	_dehors = dehors; _dehors_regard = regard
+	donjon = Donjon.new(); donjon.name = "Donjon"; add_child(donjon)
+	donjon.construire(def, Vector3(dehors.x, -2600.0, dehors.z))
+	donjon.sortie.connect(func(): _sortir_donjon.call_deferred(true))
+	_monde_visible(false)
+	sky.sous_terre = true; sky.ambiance_donjon = donjon.ambiance
+	player.sous_terre = true
+	_placer.call_deferred(donjon.depart, donjon.regard)
+	_fondu()
+	_toast("%s" % String(def.get("nom", "Donjon")))
+
+func _sortir_donjon(replacer := true) -> void:
+	if donjon == null: return
+	donjon.queue_free(); donjon = null
+	_monde_visible(true)
+	sky.sous_terre = false
+	player.sous_terre = false
+	if replacer:
+		var p := Vector3(_dehors.x, WD.h0(_dehors.x, _dehors.z), _dehors.z)
+		terrain.update_physics(p, true)
+		if foret: foret.update_physics(p)
+		p.y = _sol_reel(p.x, p.z, p.y + 25.0)
+		_placer(p + Vector3(0, 0.25, 0), _dehors_regard)
+		_fondu()
+
+## hauteur du premier sol solide sous (x, y_haut, z) : terrain, perron, soubassement…
+func _sol_reel(x: float, z: float, y_haut: float) -> float:
+	var q := PhysicsRayQueryParameters3D.create(Vector3(x, y_haut, z), Vector3(x, y_haut - 80.0, z))
+	q.exclude = [player.get_rid()]
+	var r := get_world_3d().direct_space_state.intersect_ray(q)
+	return float((r.position as Vector3).y) if not r.is_empty() else WD.h0(x, z)
+
 func _wet(x: float, z: float) -> bool:
 	return WD.h0(x, z) < WD.SEA + 0.4 or (eaux != null and eaux.water_level(x, z) > -999.0)
 
 func _process(delta: float) -> void:
 	var cp: Vector3 = fly_cam.global_position if flying else rig.cam.global_position
 	if flying and vue == "": _fly(delta)
+	if donjon:
+		# sous terre : le monde du dessus est caché ; on ne tombe pas dans le vide
+		if player.global_position.y < donjon.origine.y - 60.0: _placer(donjon.depart, donjon.regard)
+		RenderingServer.global_shader_parameter_set("player_pos", player.global_position)
+		RenderingServer.global_shader_parameter_set("lod_center", cp)
+		hud_t -= delta
+		if hud_t <= 0.0 and hud:
+			hud_t = 0.25
+			hud.text = "%s\n%d salles  ·  %d img/s" % [String(donjon.def.get("nom", "Donjon")), donjon.salles.size(), Engine.get_frames_per_second()]
+		return
 	terrain.update_view(cp)
 	terrain.update_physics(player.global_position)
 	eaux.follow(cp)
@@ -346,7 +436,7 @@ func _build_ui() -> void:
 	hud.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75)); hud.add_theme_constant_override("outline_size", 6)
 	cl.add_child(hud)
 	help = Label.new()
-	help.text = "Refonte (test) · ZQSD / WASD : marcher · Maj : courir · Espace : sauter · F : voler · M : carte et téléportation · [ ] : heure · P : figer l'heure · F2 : qualité · F11 : plein écran · Échap : souris / quitter"
+	help.text = "Refonte (test) · ZQSD / WASD : marcher · Maj : courir · Espace : sauter · F : voler · M : carte et téléportation · donjons : entre par la porte, ressors par le cercle de lumière · [ ] : heure · P : figer l'heure · F2 : qualité · F11 : plein écran · Échap : souris / quitter"
 	help.anchor_top = 1.0; help.anchor_bottom = 1.0; help.offset_top = -34; help.offset_left = 18
 	help.add_theme_font_override("font", font); help.add_theme_font_size_override("font_size", 16)
 	help.add_theme_color_override("font_color", Color(1, 1, 1, 0.92))
@@ -428,6 +518,9 @@ func _run_vue() -> void:
 	get_tree().quit()
 
 func _one_vue(nm: String, path: String) -> void:
+	if nm.begins_with("donjon:"):
+		await _vue_donjon(nm, path)
+		return
 	var v: Array = VUES.get(nm, VUES.plaines)
 	var x := float(v[0]) * WD.WORLD - WD.HALF; var z := float(v[1]) * WD.WORLD - WD.HALF
 	var tx := float(v[3]) * WD.WORLD - WD.HALF; var tz := float(v[4]) * WD.WORLD - WD.HALF
@@ -459,6 +552,39 @@ func _one_vue(nm: String, path: String) -> void:
 	img.save_png(path)
 	print("vue enregistrée : ", path)
 
+## capture dans un donjon : « donjon:<id>:<salle> »
+func _vue_donjon(nm: String, path: String) -> void:
+	var parts := nm.split(":")
+	var id := parts[1]; var k := int(parts[2]) if parts.size() > 2 else 1
+	var e := {}
+	for en in sites.entrees:
+		if String(en.def.id) == id: e = en
+	if e.is_empty():
+		print("pas de donjon ", id); return
+	sky.hour = 12.0; sky.frozen = true
+	donjon = Donjon.new(); donjon.name = "Donjon"; add_child(donjon)
+	donjon.construire(e.def, Vector3((e.sortie as Vector3).x, -2600.0, (e.sortie as Vector3).z))
+	_monde_visible(false)
+	sky.sous_terre = true; sky.ambiance_donjon = donjon.ambiance
+	k = clampi(k, 0, donjon.salles.size() - 1)
+	var s: Dictionary = donjon.salles[k]
+	var c := donjon.origine + Vector3((s.c as Vector2).x, float(s.y), (s.c as Vector2).y)
+	var a: float = s.a; var b: float = s.b
+	var cam := c + Vector3(-a * 0.72, 1.75, -b * 0.72)
+	var cible := c + Vector3(a * 0.3, float(s.h) * 0.3, b * 0.3)
+	player.global_position = c + Vector3(-a * 0.85, 0.3, -b * 0.85); player.frozen = true
+	fly_cam.global_transform = Transform3D(Basis.IDENTITY, cam).looking_at(cible, Vector3.UP)
+	fly_cam.current = true; flying = true
+	var t0 := Time.get_ticks_msec()
+	for i in frames:
+		if i < 2 or i == frames - 1: print("  image %d : %d ms  (lumières %d)" % [i, Time.get_ticks_msec() - t0, donjon.nb_lumieres])
+		await get_tree().process_frame
+	var img := get_viewport().get_texture().get_image()
+	img.save_png(path)
+	print("vue enregistrée : ", path)
+	donjon.queue_free(); donjon = null
+	_monde_visible(true); sky.sous_terre = false
+
 # ---------------------------------------------------------------- test : marcher sur le nouveau sol
 func _run_test() -> void:
 	hud.visible = false
@@ -477,6 +603,10 @@ func _run_test() -> void:
 		return
 	if test == "murs":
 		await _test_murs()
+		get_tree().quit()
+		return
+	if test == "donjons":
+		await _test_donjons()
 		get_tree().quit()
 		return
 	var ok := true
@@ -510,6 +640,71 @@ func _run_test() -> void:
 		if dist < 15.0 or absf(p1.y - g1) > 0.6 or p1.y < g1 - 1.0: ok = false
 	print("TEST MARCHE : ", "OK" if ok else "ÉCHEC")
 	get_tree().quit()
+
+## donjons : on entre par chaque porte, on marche dans le premier couloir, on ressort par le cercle
+func _test_donjons() -> void:
+	var ok := true
+	print("sites : %d, entrées : %d" % [sites.sites.size(), sites.entrees.size()])
+	for e in sites.entrees:
+		var def: Dictionary = e.def
+		# on arrive devant la porte et on avance vers elle
+		var dehors: Vector3 = e.dehors
+		var sortie: Vector3 = e.sortie
+		terrain.update_physics(sortie, true)
+		await get_tree().physics_frame
+		_placer(Vector3(sortie.x, _sol_reel(sortie.x, sortie.z, sortie.y + 25.0) + 0.3, sortie.z), -dehors)
+		await get_tree().create_timer(0.4).timeout
+		player.auto_input = Vector2(0.0, -1.0)
+		var t := 0.0
+		while t < 5.0 and donjon == null:
+			rig.yaw = atan2(dehors.x, dehors.z)
+			await get_tree().physics_frame
+			t += 1.0 / 60.0
+		player.auto_input = Vector2.ZERO
+		if donjon == null:
+			var pp := player.global_position
+			var q := PhysicsRayQueryParameters3D.create(pp + Vector3(0, 0.6, 0), pp + Vector3(0, 0.6, 0) - dehors * 3.0)
+			q.exclude = [player.get_rid()]
+			var hit := get_world_3d().direct_space_state.intersect_ray(q)
+			print("%-32s ÉCHEC : la porte ne mène nulle part (joueur à %.1f m de l'entrée ; joueur %s, sortie %s, au sol %s ; devant : %s)" % [def.nom, Vector2(pp.x - (e.p as Vector3).x, pp.z - (e.p as Vector3).z).length(),
+				str(pp), str(sortie), str(player.is_on_floor()), (str(hit.position) + " " + str(hit.collider.name)) if not hit.is_empty() else "rien"])
+			ok = false; continue
+		await get_tree().create_timer(0.8).timeout
+		var sol_ok := player.is_on_floor() and absf(player.global_position.y - donjon.depart.y) < 1.5
+		# on suit le premier couloir jusqu'à la salle suivante
+		var c1: Dictionary = donjon.couloirs[0] if not donjon.couloirs.is_empty() else {}
+		var loin := 0.0
+		if not c1.is_empty():
+			var s1: Dictionary = donjon.salles[int(c1.vers)]
+			var cible := donjon.origine + Vector3((s1.c as Vector2).x, float(s1.y), (s1.c as Vector2).y)
+			player.auto_input = Vector2(0.0, -1.0); player.auto_sprint = true
+			t = 0.0
+			while t < 7.0:
+				var pp := player.global_position
+				rig.yaw = atan2(-(cible.x - pp.x), -(cible.z - pp.z))
+				await get_tree().physics_frame
+				t += 1.0 / 60.0
+				if Vector2(cible.x - pp.x, cible.z - pp.z).length() < 2.0: break
+			player.auto_input = Vector2.ZERO; player.auto_sprint = false
+			loin = Vector2(player.global_position.x - cible.x, player.global_position.z - cible.z).length()
+		var dedans := player.global_position.y > donjon.origine.y - 5.0
+		if loin >= 4.0 or not sol_ok:
+			var pp := player.global_position
+			var q := PhysicsRayQueryParameters3D.create(pp + Vector3(0, 0.6, 0), pp + Vector3(0, 0.6, 0) + Vector3(-sin(rig.yaw), 0, -cos(rig.yaw)) * 3.0)
+			q.exclude = [player.get_rid()]
+			var hit := get_world_3d().direct_space_state.intersect_ray(q)
+			print("   joueur %s (départ %s, au sol %s) · devant : %s" % [str(pp - donjon.origine), str(donjon.depart - donjon.origine), str(player.is_on_floor()),
+				(str((hit.position as Vector3) - donjon.origine) + " " + str(hit.collider.name)) if not hit.is_empty() else "rien"])
+		var nb := donjon.salles.size(); var nl := donjon.nb_lumieres
+		var r_ok := sol_ok and dedans and loin < 4.0
+		# la sortie
+		_sortir_donjon(true)
+		await get_tree().create_timer(0.5).timeout
+		var dehors_ok := player.global_position.y > -100.0 and donjon == null
+		print("%-32s %2d salles %3d lumières · arrivée %s · salle suivante à %.1f m · sortie %s" % [def.nom, nb, nl, "OK" if sol_ok else "NON", loin, "OK" if dehors_ok else "NON"])
+		if not (r_ok and dehors_ok): ok = false
+		await get_tree().create_timer(0.6).timeout
+	print("TEST DONJONS : ", "OK" if ok else "ÉCHEC")
 
 ## la plus longue rue d'une ville (pour le test de marche), en points (x, z)
 func _grande_rue(id: String) -> Array:

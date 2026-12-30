@@ -18,6 +18,9 @@ var vent := Vector2.ZERO         # déplacement des nuages (m)
 var ombre := 1.0                 # part du soleil qui passe à travers les nuages (1 : ciel dégagé)
 var _nimg: Image                 # la texture des nuages, lue aussi ici pour savoir si un nuage cache le soleil
 var balance := Vector3.ONE
+var sous_terre := false          # dans un donjon : ni soleil ni ciel, une lumière d'ambiance sombre
+var ambiance_donjon := Color(0.04, 0.04, 0.045)
+var _etait_sous_terre := false
 
 # même atmosphère que le shader du ciel
 const RE := 6360000.0
@@ -259,6 +262,32 @@ static func ciel(rd: Vector3, s: Vector3, alt: float) -> Vector3:
 
 func update_sky():
 	if sun == null: return
+	if sous_terre:
+		sun.visible = false; moon.visible = false
+		if not _etait_sous_terre:
+			_etait_sous_terre = true
+			env.background_mode = Environment.BG_COLOR
+			env.background_color = Color(0, 0, 0)
+			env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+			env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+			env.fog_aerial_perspective = 0.0
+		env.ambient_light_color = ambiance_donjon
+		env.ambient_light_energy = 1.0
+		env.fog_density = 0.006
+		env.fog_height_density = 0.0
+		env.fog_light_color = ambiance_donjon * 0.6
+		env.fog_light_energy = 1.0
+		env.volumetric_fog_density = 0.006
+		env.volumetric_fog_albedo = Color(0.8, 0.78, 0.75)
+		env.tonemap_exposure = 1.9
+		RenderingServer.global_shader_parameter_set("night", 0.0)
+		return
+	if _etait_sous_terre:
+		_etait_sous_terre = false
+		env.background_mode = Environment.BG_SKY
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+		env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+		env.fog_aerial_perspective = 0.85
 	var dir := sun_direction()
 	var e := dir.y
 	var alt := 300.0

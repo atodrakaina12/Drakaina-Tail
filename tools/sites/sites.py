@@ -48,7 +48,7 @@ def pres_de(lid, dmin, dmax, cherche="plat"):
             h = sol(x, z); p = pente(x, z)
             if h < 3.0: continue
             if any(math.hypot(x - o["x"], z - o["z"]) < 150 for o in LIEUX.values() if o["id"] != lid and o["t"] != "site"): continue
-            s = p if cherche == "plat" else -min(p, 0.9) + (0.0 if p < 0.9 else 5.0)
+            s = p if cherche == "plat" else abs(p - 0.4) + (0.0 if p < 0.55 else 5.0)
             if best is None or s < best[0]: best = (s, x, z)
     return best[1], best[2]
 
@@ -75,17 +75,17 @@ site("dragons", "dragons", L["dragons"]["x"], L["dragons"]["z"], 120, "Cimetièr
 site("tour", "tour_paradis", L["tour"]["x"], L["tour"]["z"], 60, "Tour du Paradis",
      donjon={"id": "paradis", "nom": "Tour du Paradis", "theme": "tour", "salles": 9})
 site("tombe", "tombe", L["tombe"]["x"], L["tombe"]["z"], 26, "Tombe du premier maître")
-site("corbeau", "tour_corbeau", L["corbeau"]["x"], L["corbeau"]["z"], 32, "Tour de la Queue du Corbeau",
+site("corbeau", "tour_corbeau", L["corbeau"]["x"], L["corbeau"]["z"], 46, "Tour de la Queue du Corbeau",
      donjon={"id": "corbeau", "nom": "Tour de la Queue du Corbeau", "theme": "corbeau", "salles": 6})
 site("tartare", "cube", L["tartare"]["x"], L["tartare"]["z"], 100, "Cube de Tartare",
      donjon={"id": "tartare", "nom": "Cube de Tartare", "theme": "cube", "salles": 10})
 site("aurores", "sanctuaire", L["aurores"]["x"], L["aurores"]["z"], 36, "Sanctuaire des Aurores",
      donjon={"id": "abysses", "nom": "Abysses de Cristal", "theme": "cristal", "salles": 10})
 x, z = pres_de("galuna", 170, 300, "plat")
-site("lune", "temple_lune", x, z, 34, "Temple de la Lune",
+site("lune", "temple_lune", x, z, 46, "Temple de la Lune",
      donjon={"id": "lune", "nom": "Temple de la Lune", "theme": "lune", "salles": 8})
 x, z = pres_de("camptenro", 160, 320, "pente")
-e = site("tenrya", "grotte", x, z, 16, "Grande grotte de Tenrya",
+e = site("tenrya", "grotte", x, z, 26, "Grande grotte de Tenrya",
          donjon={"id": "tenrya", "nom": "Grande grotte de Tenrya", "theme": "grotte", "salles": 9})
 # l'entrée de la grotte regarde vers le bas de la pente
 gx = float(ndimage.map_coordinates(GX, _ij(e["x"], e["z"]), order=1)[0]); gz = float(ndimage.map_coordinates(GZ, _ij(e["x"], e["z"]), order=1)[0])
@@ -108,6 +108,20 @@ for s in SITES:
     sub = arb[j0:j1, i0:i1]
     retires += int(np.count_nonzero(sub[m])); sub[m] = 0
 arb.tofile(os.path.join(MONDE, "arbres.u8"))
+# ---------------------------------------------------------------- ni sous-bois ni champs sur les sites : une prairie
+from PIL import Image
+NG = 2049
+c16 = -HALF + np.arange(NG) * 16.0
+gx16, gz16 = np.meshgrid(c16, c16)
+masque = np.zeros((NG, NG), np.float32)
+for s in SITES:
+    R = s["R"] + 10.0
+    d = np.hypot(gx16 - s["x"], gz16 - s["z"])
+    masque = np.maximum(masque, np.clip((R + 24.0 - d) / 24.0, 0.0, 1.0))
+for f in ("ctl1.png", "ctl2.png"):
+    im = np.asarray(Image.open(os.path.join(MONDE, f)).convert("RGBA")).astype(np.float32)
+    im[..., 0] *= 1.0 - masque[:im.shape[0], :im.shape[1]]
+    Image.fromarray(np.clip(np.round(im), 0, 255).astype(np.uint8), "RGBA").save(os.path.join(MONDE, f), optimize=True)
 for s in SITES:
     print("%-30s %-13s (%7.0f, %7.0f)  sol %6.1f m  pente %.2f  %s" % (s["nom"], s["type"], s["x"], s["z"], s["y"], pente(s["x"], s["z"]),
           ("donjon : " + s["donjon"]["nom"]) if "donjon" in s else ""))

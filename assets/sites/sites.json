@@ -1,0 +1,201 @@
+{
+ "sites": [
+  {
+   "id": "oakruines",
+   "type": "ruine_guilde",
+   "nom": "Ancienne guilde d'Oaklen",
+   "x": -5576.0,
+   "z": 1896.0,
+   "y": 55.9,
+   "angle": 0.7854,
+   "R": 40,
+   "graine": 1377484883,
+   "donjon": {
+    "id": "caveau",
+    "nom": "Caveau de l'ancienne guilde",
+    "theme": "crypte",
+    "salles": 5
+   }
+  },
+  {
+   "id": "refuge",
+   "type": "refuge",
+   "nom": "Refuge du mont Hakoré",
+   "x": -3368.0,
+   "z": -2808.0,
+   "y": 1178.46,
+   "angle": 0.7854,
+   "R": 20,
+   "graine": 2112462727
+  },
+  {
+   "id": "manoir",
+   "type": "manoir",
+   "nom": "Manoir abandonné",
+   "x": -1184.0,
+   "z": -3344.0,
+   "y": 297.44,
+   "angle": 0.0,
+   "R": 58,
+   "graine": 867970825,
+   "donjon": {
+    "id": "manoir",
+    "nom": "Manoir abandonné",
+    "theme": "manoir",
+    "salles": 8
+   }
+  },
+  {
+   "id": "ruines",
+   "type": "ruines",
+   "nom": "Ruines du sud",
+   "x": -984.0,
+   "z": 2784.0,
+   "y": 128.65,
+   "angle": -1.5708,
+   "R": 45,
+   "graine": 335250193
+  },
+  {
+   "id": "nirvanis",
+   "type": "nirvanis",
+   "nom": "Cité de Nirvanis",
+   "x": -3448.0,
+   "z": 6384.0,
+   "y": 82.33,
+   "angle": -1.5708,
+   "R": 150,
+   "graine": 854940503,
+   "donjon": {
+    "id": "nirvanis",
+    "nom": "Cité de Nirvanis",
+    "theme": "nirvanis",
+    "salles": 10
+   }
+  },
+  {
+   "id": "dragons",
+   "type": "dragons",
+   "nom": "Cimetière des Dragons",
+   "x": 648.0,
+   "z": 5896.0,
+   "y": 56.79,
+   "angle": -0.7854,
+   "R": 120,
+   "graine": 1462067383
+  },
+  {
+   "id": "tour",
+   "type": "tour_paradis",
+   "nom": "Tour du Paradis",
+   "x": -7624.0,
+   "z": -2392.0,
+   "y": 68.12,
+   "angle": 1.3407,
+   "R": 60,
+   "graine": 1792145769,
+   "donjon": {
+    "id": "paradis",
+    "nom": "Tour du Paradis",
+    "theme": "tour",
+    "salles": 9
+   }
+  },
+  {
+   "id": "tombe",
+   "type": "tombe",
+   "nom": "Tombe du premier maître",
+   "x": -9360.0,
+   "z": -432.0,
+   "y": 438.02,
+   "angle": 0.0,
+   "R": 26,
+   "graine": 53056198
+  },
+  {
+   "id": "corbeau",
+   "type": "tour_corbeau",
+   "nom": "Tour de la Queue du Corbeau",
+   "x": -4744.0,
+   "z": -7800.0,
+   "y": 208.95,
+   "angle": -0.2767,
+   "R": 46,
+   "graine": 1580756528,
+   "donjon": {
+    "id": "corbeau",
+    "nom": "Tour de la Queue du Corbeau",
+    "theme": "corbeau",
+    "salles": 6
+   }
+  },
+  {
+   "id": "tartare",
+   "type": "cube",
+   "nom": "Cube de Tartare",
+   "x": -1808.0,
+   "z": -8848.0,
+   "y": 138.41,
+   "angle": 0.0,
+   "R": 100,
+   "graine": 1214798953,
+   "donjon": {
+    "id": "tartare",
+    "nom": "Cube de Tartare",
+    "theme": "cube",
+    "salles": 10
+   }
+  },
+  {
+   "id": "aurores",
+   "type": "sanctuaire",
+   "nom": "Sanctuaire des Aurores",
+   "x": -9848.0,
+   "z": -14328.0,
+   "y": 1409.99,
+   "angle": -0.7854,
+   "R": 36,
+   "graine": 233198589,
+   "donjon": {
+    "id": "abysses",
+    "nom": "Abysses de Cristal",
+    "theme": "cristal",
+    "salles": 10
+   }
+  },
+  {
+   "id": "lune",
+   "type": "temple_lune",
+   "nom": "Temple de la Lune",
+   "x": -7947.22,
+   "z": 4077.0,
+   "y": 264.08,
+   "angle": 1.905,
+   "R": 46,
+   "graine": 1143533282,
+   "donjon": {
+    "id": "lune",
+    "nom": "Temple de la Lune",
+    "theme": "lune",
+    "salles": 8
+   }
+  },
+  {
+   "id": "tenrya",
+   "type": "grotte",
+   "nom": "Grande grotte de Tenrya",
+   "x": -8774.0,
+   "z": -9.47,
+   "y": 498.38,
+   "angle": 2.0792,
+   "R": 26,
+   "graine": 946321718,
+   "donjon": {
+    "id": "tenrya",
+    "nom": "Grande grotte de Tenrya",
+    "theme": "grotte",
+    "salles": 9
+   }
+  }
+ ]
+}
