@@ -62,11 +62,24 @@ static func _source_kaykit():
 	if not _src.has(p): _src[p] = RT.load_source(p, RT.MAP_KAYKIT, "T-Pose")
 	return _src[p]
 
+## le modèle peut-il être chargé ? (un fichier absent du jeu ne doit jamais le fermer)
+static func modele_dispo(nom: String) -> bool:
+	return MODELS.has(nom) and ResourceLoader.exists(String(MODELS[nom]))
+
+static func _scene_modele(nom: String) -> PackedScene:
+	if not modele_dispo(nom): return null
+	return load(String(MODELS[nom])) as PackedScene
+
 func setup(name_: String, coiffure := "") -> void:
+	if not MODELS.has(name_): name_ = "fille"
+	var ps := _scene_modele(name_)
+	if ps == null and name_ != "fille":
+		push_error("Modèle « %s » introuvable : la Fille le remplace." % name_)
+		name_ = "fille"; coiffure = ""
+		ps = _scene_modele(name_)
 	model_name = name_
-	if not MODELS.has(name_): model_name = "fille"; name_ = "fille"
 	pivot = Node3D.new(); pivot.name = "Pivot"; add_child(pivot)
-	model = load(MODELS[name_]).instantiate()
+	model = ps.instantiate()
 	pivot.add_child(model)
 	skel = model.find_children("*", "Skeleton3D", true, false)[0]
 	ap = model.find_children("*", "AnimationPlayer", true, false)[0]
@@ -117,11 +130,12 @@ static func _kit(id: String) -> Coiffure:
 	var c: Coiffure = null
 	if d.has("kit"):
 		if ResourceLoader.exists(String(d.kit)):
-			c = load(String(d.kit))
-			c.charger_textures()
+			c = load(String(d.kit)) as Coiffure
+			if c: c.charger_textures()
 	elif String(d.get("source", "")) != "":
-		var src := String(d.source)
-		var inst: Node = load(MODELS[src]).instantiate()
+		var ps := _scene_modele(String(d.source))
+		if ps == null: return null      # modèle source absent : pas de greffe (sans mettre en cache)
+		var inst: Node = ps.instantiate()
 		c = Coiffure.extraire(inst, String(d.nom), "c_%s_" % id, PackedStringArray(d.get("sans", [])))
 		inst.free()
 	if c and d.has("coupe"): c = c.coupee(float(d.coupe))
@@ -131,11 +145,16 @@ static func _kit(id: String) -> Coiffure:
 func _poser_coiffure(id: String) -> void:
 	coiffure_id = id if COIFFURES.has(id) else ""
 	if coiffure_native(model_name, coiffure_id): return
-	var c: Coiffure = null
-	if String(COIFFURES[coiffure_id].get("source", "-")) != "": c = _kit(coiffure_id)
+	var c: Coiffure = _kit(coiffure_id)
+	if c == null:
+		coiffure_id = ""   # coiffure indisponible : on garde les cheveux du modèle plutôt qu'une tête sans cheveux
+		return
 	_cacher_cheveux()
-	if c: _greffer(c)
-	if secondary and secondary.has_method("_ready"): secondary._ready()
+	_greffer(c)
+	if secondary and secondary.has_method("_ready"):
+		# les ressorts sont repris de zéro (le module VRM ne vide pas lui-même cette liste)
+		if "springs_centers" in secondary: secondary.springs_centers = PackedInt32Array()
+		secondary._ready()
 
 ## cache les cheveux du modèle (maillage ou surfaces) et retire les ressorts de ses mèches
 func _cacher_cheveux() -> void:

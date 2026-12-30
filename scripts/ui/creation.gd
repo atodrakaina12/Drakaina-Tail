@@ -441,6 +441,7 @@ func _p_base() -> void:
 	grille.add_theme_constant_override("h_separation", 8); grille.add_theme_constant_override("v_separation", 8)
 	for m in MODELES:
 		var id: String = m[0]
+		if not Actor.modele_dispo(id): continue
 		var b := _bouton(String(m[1]), id == String(look.model)); b.custom_minimum_size = Vector2(190, 52)
 		b.pressed.connect(func():
 			_changer_modele(id)
@@ -488,6 +489,7 @@ func _p_cheveux() -> void:
 		if not Actor.COIFFURES.has(id): continue
 		var d: Dictionary = Actor.COIFFURES[id]
 		if d.has("kit") and not ResourceLoader.exists(String(d.kit)): continue
+		if d.has("source") and not Actor.modele_dispo(String(d.source)): continue
 		var b := _bouton(String(d.nom), id == actuelle); b.custom_minimum_size = Vector2(190, 46)
 		b.pressed.connect(func():
 			look.coiffure = "" if id == String(look.model) else id

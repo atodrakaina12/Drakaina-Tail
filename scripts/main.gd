@@ -13,7 +13,7 @@ var eaux: Eaux
 var ponts: Ponts
 var villes: Villes
 var sites: Sites
-const VERSION_JEU := "Version 3.0.0"
+const VERSION_JEU := "Version 3.0.1"
 var etat := "jeu"                   # « titre », « creation » ou « jeu »
 var titre: EcranTitre
 var creation: Creation
@@ -1452,6 +1452,10 @@ func _run_test() -> void:
 		await _test_creation_stress()
 		get_tree().quit()
 		return
+	if test == "ressources":
+		_test_ressources()
+		get_tree().quit()
+		return
 	var ok := true
 	# on marche dans la grande rue de chaque ville (le joueur suit la rue)
 	for spot in [["hargeon", Vector2(60, 40)], ["givrelune", Vector2(30, 0)], ["sablor", Vector2(80, 40)], ["kharzem", Vector2(-60, 20)], ["era", Vector2(0, 30)]]:
@@ -1935,6 +1939,35 @@ func _test_creation_stress() -> void:
 	Sauvegarde.fichier = vrai
 	print("TEST CRÉATION STRESS : ", "OK" if ok else "ÉCHEC")
 
+## --test=ressources : tout ce que le jeu charge par son nom existe et se charge (à lancer sur le paquet publié,
+## hors du dossier du projet : un fichier oublié par l'export fermait le jeu, sans qu'un essai le voie)
+func _test_ressources() -> void:
+	var ok := true
+	var n := 0
+	for nm in Actor.MODELS:
+		n += 1
+		var ps := load(String(Actor.MODELS[nm])) as PackedScene if ResourceLoader.exists(String(Actor.MODELS[nm])) else null
+		var inst: Node = ps.instantiate() if ps else null
+		if inst == null or inst.find_children("*", "Skeleton3D", true, false).is_empty(): print("ÉCHEC : modèle « %s » (%s)" % [nm, Actor.MODELS[nm]]); ok = false
+		if inst: inst.free()
+	for id in Actor.COIFFURES:
+		n += 1
+		var d: Dictionary = Actor.COIFFURES[id]
+		if d.has("kit") and not (ResourceLoader.exists(String(d.kit)) and load(String(d.kit)) != null): print("ÉCHEC : coiffure « %s » (%s)" % [id, d.kit]); ok = false
+		if d.has("source") and not Actor.modele_dispo(String(d.source)): print("ÉCHEC : coiffure « %s » : modèle %s absent" % [id, d.source]); ok = false
+	var vus := {}
+	for id in Bestiaire.M:
+		var md := String((Bestiaire.M[id] as Dictionary).get("modele", ""))
+		if md == "" or vus.has(md): continue
+		vus[md] = true; n += 1
+		var p := "res://assets/monstres/%s.glb" % md
+		if not ResourceLoader.exists(p) or load(p) == null: print("ÉCHEC : monstre « %s » (%s)" % [id, p]); ok = false
+	for p in ["res://assets/anims/Xbot.glb", "res://assets/anims/kaykit.glb", "res://assets/quetes/quetes.json", "res://assets/ui/marque.png"]:
+		n += 1
+		if not ResourceLoader.exists(p) and not FileAccess.file_exists(p): print("ÉCHEC : ", p); ok = false
+	print("ressources vérifiées : %d" % n)
+	print("TEST RESSOURCES : ", "OK" if ok else "ÉCHEC")
+
 func _test_creation() -> void:
 	var ok := true
 	var vrai := Sauvegarde.fichier
@@ -1966,6 +1999,7 @@ func _test_creation() -> void:
 	for i in 90: await get_tree().physics_frame
 	if etat != "jeu": print("ÉCHEC : pas en jeu après « Terminer » (", etat, ")"); ok = false
 	if player.actor.model_name != "homme": print("ÉCHEC : modèle ", player.actor.model_name); ok = false
+	if player.actor.model == null or not player.actor.model.scene_file_path.ends_with("homme.vrm"): print("ÉCHEC : le modèle du Garçon n'est pas chargé"); ok = false
 	if player.actor.coiffure_id != "vita" or player.actor.model.find_children("Coiffure_*", "MeshInstance3D", true, false).is_empty(): print("ÉCHEC : coiffure ", player.actor.coiffure_id); ok = false
 	var d := _depart_guilde()
 	var ecart := Vector2(player.global_position.x - d[0].x, player.global_position.z - d[0].z).length()
