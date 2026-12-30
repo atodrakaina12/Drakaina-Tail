@@ -54,7 +54,7 @@ func construire(partie: Dictionary, version: String, jeu: Node = null, crash := 
 	t2.add_theme_color_override("font_outline_color", Color(0.14, 0.05, 0.02)); t2.add_theme_constant_override("outline_size", 12)
 	t2.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6)); t2.add_theme_constant_override("shadow_offset_y", 5)
 	noms.add_child(t2)
-	var st := StyleUI.etiquette("La Refonte  ·  le royaume de Fiora", 23, Color(0.96, 0.93, 0.88), "cinzel")
+	var st := StyleUI.etiquette("Le royaume de Fiora", 23, Color(0.96, 0.93, 0.88), "cinzel")
 	st.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8)); st.add_theme_constant_override("outline_size", 5)
 	col.add_child(st)
 	var filet := ColorRect.new(); filet.color = Color(OR, 0.55); filet.custom_minimum_size = Vector2(430, 2)

@@ -98,4 +98,4 @@ func _connecte() -> void:
 		b.pressed.connect(func(): reprendre.emit(p))
 		ligne.add_child(b)
 	else:
-		etat.text = "Pas encore de partie de la Refonte en ligne : elle partira à ton prochain enregistrement."
+		etat.text = "Pas encore de partie en ligne : elle partira à ton prochain enregistrement."

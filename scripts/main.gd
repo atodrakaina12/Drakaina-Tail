@@ -1,5 +1,5 @@
 extends Node3D
-## Drakaina Tail · Refonte (test) — le nouveau royaume de Fiora, étape 2 : le sol réaliste.
+## Drakaina Tail 3 — le nouveau royaume de Fiora (la Refonte, reconstruite étape par étape, devenue le jeu en 3.0.0).
 ## On s'y promène à pied, on peut voler (F) et se téléporter en cliquant sur la carte (M).
 ## Arguments de test : --vue=<nom> [--out=fichier.png] [--frames=N] [--heure=H] [--q=0..3]
 
@@ -13,7 +13,7 @@ var eaux: Eaux
 var ponts: Ponts
 var villes: Villes
 var sites: Sites
-const VERSION_JEU := "Refonte 0.16.0 (test)"
+const VERSION_JEU := "Version 3.0.0"
 var etat := "jeu"                   # « titre », « creation » ou « jeu »
 var titre: EcranTitre
 var creation: Creation
@@ -201,6 +201,8 @@ func _setup_inputs():
 		InputMap.action_add_event(pair[0], e)
 
 func _ready():
+	# le nom du projet (« Drakaina Tail - Refonte ») reste tel quel : c'est lui qui range les parties sur l'ordinateur
+	get_window().title = "Drakaina Tail"
 	var heure := -1.0
 	var q_donnee := false
 	for a in OS.get_cmdline_user_args():
@@ -1190,7 +1192,8 @@ func _vue_creation(nm: String, path: String) -> void:
 	if nm.begins_with("titre"):
 		_ouvrir_titre()
 		sky.hour = 17.4
-		if parts.size() > 1: titre.ouvrir_panneau(parts[1])
+		if parts.size() > 1 and parts[1] == "vide": titre.visible = false     # le survol de Magnélia seul (aperçu, site)
+		elif parts.size() > 1: titre.ouvrir_panneau(parts[1])
 		for i in frames + 3:
 			_camera_titre(1.0 / 60.0)
 			terrain.update_view(fly_cam.global_position); eaux.follow(fly_cam.global_position)

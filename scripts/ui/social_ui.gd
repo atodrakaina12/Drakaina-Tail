@@ -118,7 +118,7 @@ func _amis() -> void:
 		var en_ligne := S.is_online(p)
 		var g: Dictionary = S.ghosts.get(id, {})
 		var ou := ""
-		if en_ligne: ou = "en ligne" + ("  ·  dans la Refonte" if String(g.get("monde", "")) == "refonte" else "  ·  dans une autre version")
+		if en_ligne: ou = "en ligne" + ("  ·  dans cette version" if String(g.get("monde", "")) == "refonte" else "  ·  dans une autre version")
 		else: ou = "hors ligne"
 		var bt := [["Discuter", func(): jeu.ouvrir_discussion(S.dm_chan(id))]]
 		if en_ligne: bt.append(["Inviter", func(): S.invite(id)])
