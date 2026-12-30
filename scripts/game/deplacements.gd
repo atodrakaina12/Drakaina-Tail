@@ -301,7 +301,10 @@ func tick(delta: float) -> void:
 	if _t_invite <= 0.0:
 		_t_invite = 0.15
 		var t := ""
-		if jeu.etat == "jeu" and not jeu.flying and jeu.donjon == null:
+		var h = jeu.habitants.proche(pl.global_position) if jeu.habitants and not pl.boat else null
+		if jeu.dialogue and jeu.dialogue.ouvert(): t = ""
+		elif h and jeu.etat == "jeu" and not jeu.flying and jeu.donjon == null: t = "E : parler à %s" % h.nom()
+		elif jeu.etat == "jeu" and not jeu.flying and jeu.donjon == null:
 			if pl.boat:
 				t = "E : accoster" if pl.boat.landing_point() != Vector3.INF else "ZQSD : naviguer · approche-toi d'un rivage pour accoster"
 			elif pl.ride_t <= 0.0:

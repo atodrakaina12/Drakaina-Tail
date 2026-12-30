@@ -51,11 +51,11 @@ func setup(model: String, cam_rig: CameraRig):
 	cam.target = self
 
 ## changer de modèle (création du personnage, chargement d'une partie)
-func changer_modele(m: String) -> void:
+func changer_modele(m: String, coiffure := "") -> void:
 	if mount: dismount()
 	var a := actor
 	actor = Actor.new(); actor.name = "Corps"; add_child(actor)
-	actor.setup(m)
+	actor.setup(m, coiffure)
 	_hh = -1.0
 	if a:
 		actor.rotation = a.rotation

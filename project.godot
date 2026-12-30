@@ -62,3 +62,7 @@ lod_center={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
 }
+
+[threading]
+
+worker_pool/max_threads=8

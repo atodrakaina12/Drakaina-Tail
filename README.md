@@ -67,3 +67,19 @@ Projet Godot 4.8 de la refonte (branche « refonte » = version jouable pour le 
   lacs ; scripts/actors/boat.gd suit le niveau de la mer, des lacs et des fleuves. Test : --test=montures
 - scripts/actors/poses.gd : poses ajoutées aux animations : saut (jambes repliées, bras écartés en retombant), réception,
   nage (crawl en avançant, sur place sinon). Captures : --vue=pose:saut,pose:chute,pose:reception,pose:nage,pose:crawl,pose:cheval,pose:barque
+- scripts/actors/visage.gd : les traits du visage (largeur, mâchoire, menton, joues, nez, écart et hauteur des yeux) : le
+  maillage du visage VRoid est déformé par des champs lisses ; toutes ses couches et ses expressions suivent le même champ
+- scripts/actors/coiffure.gd : les coiffures greffées sur la tête (maillages, os des mèches renommés, ressorts du VRM,
+  mise à l'échelle du crâne, coupe plus courte). Les coiffures de la Fille et du Garçon sont extraites au chargement ;
+  le carré court vient du modèle VRoid « ヴィータ » (VRoid Project : utilisation, modification et redistribution
+  autorisées, crédit non obligatoire), extrait une fois pour toutes dans assets/coiffures/vita.res (+ textures PNG) :
+  godot --headless --path . --script res://tools/coiffures/extraire.gd -- <vita.vrm importé> "Carré court" c_vita_ res://assets/coiffures/vita.res
+  (le modèle source n'est pas dans le projet)
+- project.godot : threading/worker_pool/max_threads=8 (avec 2 fils seulement, la compilation des shaders pouvait se bloquer)
+- tools/villes/habitants.py : les habitants (passants avec leur trajet dans les rues, marchands aux étals, gardes aux
+  entrées, bavards autour des fontaines, prêtres, intendants, mages devant les maisons de guilde ; à Magnélia, les
+  personnages de Drakaina Tail), leur apparence et leurs répliques (métier, région, villes voisines, rumeurs sur les
+  lieux remarquables) ; écrit assets/monde/habitants.json (python3 tools/villes/habitants.py, après sites.py)
+- scripts/world/habitants.gd : seuls les habitants proches du joueur existent (22 au plus, un créé toutes les deux
+  images) ; les passants marchent, s'arrêtent au bout de leur rue et rentrent la nuit. scripts/ui/dialogue.gd : la boîte
+  de dialogue (E). Test : --test=habitants ; captures : --vue=habitants:guilde,habitants:place

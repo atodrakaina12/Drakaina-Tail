@@ -1,7 +1,7 @@
 extends SceneTree
 ## essai : noms des os, formes (blend shapes) et matériaux des modèles VRM, tels que Godot les importe
 func _init() -> void:
-	for f in ["res://assets/chars/fille.vrm", "res://assets/chars/homme.vrm", "res://assets/chars/v243.vrm", "res://assets/chars/v242.vrm"]:
+	for f in ["res://assets/chars/fille.vrm", "res://assets/chars/homme.vrm"]:
 		var m: Node = load(f).instantiate()
 		var sk: Skeleton3D = m.find_children("*", "Skeleton3D", true, false)[0]
 		var noms := []

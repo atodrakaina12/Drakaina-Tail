@@ -1,0 +1,118 @@
+{
+	"res://assets/chars/fille.vrm::ImageTexture_5uyj8": [
+		"res://assets/teintes/g00.png",
+		0.85
+	],
+	"res://assets/chars/fille.vrm::ImageTexture_7tnea": [
+		"res://assets/teintes/g04.png",
+		0.85
+	],
+	"res://assets/chars/fille.vrm::ImageTexture_7toqu": [
+		"res://assets/teintes/g14.png",
+		0.85
+	],
+	"res://assets/chars/fille.vrm::ImageTexture_8qlfk": [
+		"res://assets/teintes/g07.png",
+		0.85
+	],
+	"res://assets/chars/fille.vrm::ImageTexture_dkk7c": [
+		"res://assets/teintes/g10.png",
+		0.85
+	],
+	"res://assets/chars/fille.vrm::ImageTexture_gncnf": [
+		"res://assets/teintes/g06.png",
+		0.85
+	],
+	"res://assets/chars/fille.vrm::ImageTexture_hjnas": [
+		"res://assets/teintes/g02.png",
+		0.742483685413996
+	],
+	"res://assets/chars/fille.vrm::ImageTexture_hqq10": [
+		"res://assets/teintes/g11.png",
+		0.85
+	],
+	"res://assets/chars/fille.vrm::ImageTexture_ik7eg": [
+		"res://assets/teintes/g09.png",
+		0.85
+	],
+	"res://assets/chars/fille.vrm::ImageTexture_pqxdo": [
+		"res://assets/teintes/g08.png",
+		0.85
+	],
+	"res://assets/chars/fille.vrm::ImageTexture_pw806": [
+		"res://assets/teintes/g05.png",
+		0.85
+	],
+	"res://assets/chars/fille.vrm::ImageTexture_qpcc5": [
+		"res://assets/teintes/g13.png",
+		0.85
+	],
+	"res://assets/chars/fille.vrm::ImageTexture_qyxx7": [
+		"res://assets/teintes/g12.png",
+		0.85
+	],
+	"res://assets/chars/fille.vrm::ImageTexture_ruuim": [
+		"res://assets/teintes/g01.png",
+		0.85
+	],
+	"res://assets/chars/fille.vrm::ImageTexture_tf8i8": [
+		"res://assets/teintes/g03.png",
+		0.85
+	],
+	"res://assets/chars/homme.vrm::ImageTexture_c00oq": [
+		"res://assets/teintes/g17.png",
+		0.85
+	],
+	"res://assets/chars/homme.vrm::ImageTexture_cxe6r": [
+		"res://assets/teintes/g21.png",
+		0.85
+	],
+	"res://assets/chars/homme.vrm::ImageTexture_erpve": [
+		"res://assets/teintes/g20.png",
+		0.85
+	],
+	"res://assets/chars/homme.vrm::ImageTexture_ih70h": [
+		"res://assets/teintes/g22.png",
+		0.85
+	],
+	"res://assets/chars/homme.vrm::ImageTexture_n4scb": [
+		"res://assets/teintes/g15.png",
+		0.85
+	],
+	"res://assets/chars/homme.vrm::ImageTexture_o6ys0": [
+		"res://assets/teintes/g23.png",
+		0.85
+	],
+	"res://assets/chars/homme.vrm::ImageTexture_pf212": [
+		"res://assets/teintes/g16.png",
+		0.85
+	],
+	"res://assets/chars/homme.vrm::ImageTexture_qnsgo": [
+		"res://assets/teintes/g19.png",
+		0.85
+	],
+	"res://assets/chars/homme.vrm::ImageTexture_rqvj4": [
+		"res://assets/teintes/g24.png",
+		0.85
+	],
+	"res://assets/chars/homme.vrm::ImageTexture_vuh2i": [
+		"res://assets/teintes/g18.png",
+		0.85
+	],
+	"res://assets/coiffures/vita/t0.png": [
+		"res://assets/teintes/g25.png",
+		0.85
+	],
+	"res://assets/coiffures/vita/t4.png": [
+		"res://assets/teintes/g26.png",
+		0.85
+	],
+	"res://assets/coiffures/vita/t7.png": [
+		"res://assets/teintes/g27.png",
+		0.85
+	],
+	"res://assets/coiffures/vita/t8.png": [
+		"res://assets/teintes/g28.png",
+		0.85
+	]
+}

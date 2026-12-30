@@ -10,7 +10,7 @@ signal termine(perso: Dictionary)
 signal retour
 
 const OR := Color(0.95, 0.78, 0.35)
-const MODELES := [["fille", "Fille"], ["homme", "Garçon"], ["ato", "Ato"], ["violette", "Violette"]]
+const MODELES := [["fille", "Fille"], ["homme", "Garçon"]]
 const ELEMENTS := [
 	["feu", "Feu", Color(1.0, 0.42, 0.12), "La magie des chasseurs de dragons de feu : des poings brûlants et un souffle de flammes."],
 	["glace", "Glace", Color(0.55, 0.85, 1.0), "Façonner la glace : des armes, des boucliers, et l'ennemi figé sur place."],
@@ -23,7 +23,10 @@ const PLACES := [["main_droite", "Main droite"], ["main_gauche", "Main gauche"],
 const CROCS := [[0, "Aucun"], [1, "Petits"], [2, "Moyens"], [3, "Grands"]]
 const PRENOMS_F := ["Lyra", "Aïko", "Mirella", "Sélène", "Nayla", "Eléa", "Kaori", "Ilona", "Maëva", "Roxane", "Yuna", "Célia", "Ondine", "Saki"]
 const PRENOMS_M := ["Kaël", "Ryo", "Aldric", "Tobias", "Silas", "Ezio", "Hiro", "Lucan", "Marek", "Nolan", "Kenji", "Elias", "Darius", "Sora"]
-const CATS := [["base", "Base"], ["corps", "Corps"], ["visage", "Visage"], ["couleurs", "Couleurs"], ["tenue", "Tenue"], ["marque", "Marque"], ["magie", "Magie"], ["nom", "Nom"]]
+const CATS := [["base", "Base"], ["corps", "Corps"], ["visage", "Visage"], ["cheveux", "Cheveux"], ["couleurs", "Couleurs"],
+	["tenue", "Tenue"], ["marque", "Marque"], ["magie", "Magie"], ["nom", "Nom"]]
+## l'ordre des coiffures dans le panneau
+const COIFFURES := ["fille", "fille_libres", "fille_mi", "vita", "homme"]
 
 var studio: Node3D
 var cam: Camera3D
@@ -35,6 +38,7 @@ var look := {}
 var nom := ""
 var element := "feu"
 var cat := "base"
+var _maj_attente := -1.0         # > 0 : mise à jour du visage dans un instant (curseurs des traits)
 var contenu: VBoxContainer
 var boutons_cat := {}
 var etiquette_nom: Label
@@ -147,8 +151,8 @@ func _changer_modele(m: String) -> void:
 	acteur = Actor.new(); acteur.name = "Apercu"
 	studio.add_child(acteur)
 	acteur.position = Vector3(0, 0.16, 0)
-	acteur.setup(m)
 	look.model = m
+	acteur.setup(m, String(look.get("coiffure", "")))
 	acteur.apply_look(look)
 	var hb := acteur.skel.find_bone("Head")
 	_h_tete = (acteur.skel.get_bone_global_rest(hb).origin.y if hb >= 0 else 1.4) * float(look.taille) + 0.16
@@ -176,6 +180,9 @@ func _nom_element(id: String) -> String:
 # ---------------------------------------------------------------- caméra
 func _cadrer() -> void:
 	match cat:
+		"cheveux":
+			_dist = 1.45; _cible = Vector3(0, _h_tete - 0.12, 0); _pitch = -0.06
+			if absf(wrapf(_yaw, -PI, PI)) < 0.3: _yaw = 0.75
 		"visage", "couleurs":
 			_dist = 0.95; _cible = Vector3(0, _h_tete + 0.02, 0); _pitch = -0.03
 			if absf(wrapf(_yaw, -PI, PI)) > 1.2: _yaw = 0.0
@@ -200,6 +207,9 @@ func instantane() -> void:
 	_v_yaw = _yaw; _v_pitch = _pitch; _v_dist = _dist; _v_cible = _cible
 
 func _process(delta: float) -> void:
+	if _maj_attente > 0.0:
+		_maj_attente -= delta
+		if _maj_attente <= 0.0: _maj()
 	if cam == null: return
 	if Input.is_key_pressed(KEY_Q): _yaw -= delta * 1.8
 	if Input.is_key_pressed(KEY_E): _yaw += delta * 1.8
@@ -269,11 +279,11 @@ func _interface() -> void:
 	pan.add_child(vb)
 	vb.add_child(_etiquette("CRÉATION DU PERSONNAGE", 24, OR))
 	vb.add_child(_etiquette("Drakaina Tail · nouvelle partie", 13, Color(0.65, 0.65, 0.7)))
-	var grille := GridContainer.new(); grille.columns = 4
+	var grille := GridContainer.new(); grille.columns = 3
 	grille.add_theme_constant_override("h_separation", 6); grille.add_theme_constant_override("v_separation", 6)
 	vb.add_child(grille)
 	for c in CATS:
-		var b := _bouton(c[1]); b.custom_minimum_size = Vector2(98, 34)
+		var b := _bouton(c[1]); b.custom_minimum_size = Vector2(132, 32)
 		b.toggle_mode = true
 		var id: String = c[0]
 		b.pressed.connect(func(): _categorie(id))
@@ -317,6 +327,7 @@ func _categorie(id: String) -> void:
 		"base": _p_base()
 		"corps": _p_corps()
 		"visage": _p_visage()
+		"cheveux": _p_cheveux()
 		"couleurs": _p_couleurs()
 		"tenue": _p_tenue()
 		"marque": _p_marque()
@@ -331,12 +342,13 @@ func _note(t: String) -> void:
 	contenu.add_child(_etiquette(t, 13, Color(0.62, 0.62, 0.68)))
 
 ## curseur réglé de mini à maxi, avec ses deux extrêmes écrits en dessous
-func _curseur(t: String, cle: String, mini: float, maxi: float, g: String, d: String) -> void:
+func _curseur(t: String, cle: String, mini: float, maxi: float, g: String, d: String, lourd := false) -> void:
 	var vb := VBoxContainer.new()
 	vb.add_child(_etiquette(t, 15))
-	var s := HSlider.new(); s.min_value = mini; s.max_value = maxi; s.step = 0.01; s.value = float(look[cle])
+	var s := HSlider.new(); s.min_value = mini; s.max_value = maxi; s.step = 0.01; s.value = float(look.get(cle, 0.0))
 	s.custom_minimum_size = Vector2(380, 22)
-	s.value_changed.connect(func(v): look[cle] = v; _maj())
+	if lourd: s.value_changed.connect(func(v): look[cle] = v; _maj_attente = 0.12)
+	else: s.value_changed.connect(func(v): look[cle] = v; _maj())
 	vb.add_child(s)
 	var hb := HBoxContainer.new()
 	var lg := _etiquette(g, 12, Color(0.6, 0.6, 0.66)); lg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -399,7 +411,7 @@ func _nuancier(t: String, cle: String, palette: Array, origine := true) -> void:
 # ---------------------------------------------------------------- les catégories
 func _p_base() -> void:
 	_section("Personnage de base")
-	_note("Chaque modèle a sa coiffure et sa tenue ; tu les teins ensuite comme tu veux.")
+	_note("La silhouette et la tenue viennent du modèle ; tu choisis ensuite le visage, la coiffure et toutes les couleurs.")
 	var grille := GridContainer.new(); grille.columns = 2
 	grille.add_theme_constant_override("h_separation", 8); grille.add_theme_constant_override("v_separation", 8)
 	for m in MODELES:
@@ -410,8 +422,6 @@ func _p_base() -> void:
 			_categorie("base"))
 		grille.add_child(b)
 	contenu.add_child(grille)
-	if not acteur.supports("visage"):
-		_note("Ato et Violette sont des personnages faits à part : on peut changer leur peau, leur tenue, leur silhouette et leur marque, mais pas encore leur visage ni leurs cheveux.")
 
 func _p_corps() -> void:
 	_section("Silhouette")
@@ -424,8 +434,16 @@ func _p_visage() -> void:
 	if not acteur.supports("visage"):
 		_note("Le visage de ce modèle ne se règle pas encore. Choisis Fille ou Garçon pour le modifier.")
 		return
+	_section("Traits du visage")
+	_curseur("Largeur du visage", "visage_largeur", -1.0, 1.0, "Fin", "Large", true)
+	_curseur("Mâchoire", "machoire", -1.0, 1.0, "Douce", "Carrée", true)
+	_curseur("Menton", "menton", -1.0, 1.0, "Court", "Long", true)
+	_curseur("Joues", "joues", -1.0, 1.0, "Creuses", "Rondes", true)
+	_curseur("Nez", "nez", -1.0, 1.0, "Petit", "Grand", true)
 	_section("Yeux")
 	_curseur("Taille des yeux", "yeux_taille", 0.0, 1.0, "Normaux", "Grands")
+	_curseur("Écart des yeux", "yeux_ecart", -1.0, 1.0, "Rapprochés", "Écartés", true)
+	_curseur("Hauteur des yeux", "yeux_hauteur", -1.0, 1.0, "Bas", "Haut", true)
 	_curseur("Regard", "regard", -1.0, 1.0, "Doux", "Décidé")
 	_section("Sourcils")
 	_curseur("Forme des sourcils", "sourcils", -1.0, 1.0, "Inquiets", "Froncés")
@@ -433,6 +451,27 @@ func _p_visage() -> void:
 	_curseur("Taille de la bouche", "bouche", -1.0, 1.0, "Petite", "Grande")
 	_curseur("Coins de la bouche", "sourire", -1.0, 1.0, "Boudeuse", "Souriante")
 	_choix("Crocs", CROCS, int(look.crocs), func(v): look.crocs = int(v); _maj())
+
+func _p_cheveux() -> void:
+	_section("Coiffure")
+	_note("Chaque coiffure se pose sur la Fille comme sur le Garçon, et les mèches bougent quand tu cours.")
+	var grille := GridContainer.new(); grille.columns = 2
+	grille.add_theme_constant_override("h_separation", 8); grille.add_theme_constant_override("v_separation", 8)
+	var actuelle := String(look.get("coiffure", ""))
+	if actuelle == "": actuelle = String(look.model)
+	for id in COIFFURES:
+		if not Actor.COIFFURES.has(id): continue
+		var d: Dictionary = Actor.COIFFURES[id]
+		if d.has("kit") and not ResourceLoader.exists(String(d.kit)): continue
+		var b := _bouton(String(d.nom), id == actuelle); b.custom_minimum_size = Vector2(190, 46)
+		b.pressed.connect(func():
+			look.coiffure = "" if id == String(look.model) else id
+			_changer_modele(String(look.model))
+			_categorie("cheveux"))
+		grille.add_child(b)
+	contenu.add_child(grille)
+	_section("Couleur")
+	_nuancier("Couleur des cheveux (et des sourcils)", "cheveux", Actor.HAIRS)
 
 func _p_couleurs() -> void:
 	_section("Peau")
@@ -480,7 +519,7 @@ func _p_nom() -> void:
 	contenu.add_child(le)
 	var b := _bouton("Un prénom au hasard")
 	b.pressed.connect(func():
-		var f := String(look.model) in ["fille", "violette"]
+		var f := String(look.model) == "fille"
 		var lst: Array = PRENOMS_F if f else PRENOMS_M
 		nom = lst[_rng.randi_range(0, lst.size() - 1)]
 		le.text = nom; _maj())
@@ -492,6 +531,10 @@ func _hasard() -> void:
 	look.taille = r.randf_range(0.94, 1.06)
 	for k in ["corpulence", "carrure", "tete", "regard", "sourcils", "bouche", "sourire"]: look[k] = r.randf_range(-0.6, 0.6)
 	look.yeux_taille = r.randf_range(0.0, 0.7)
+	for k in Visage.TRAITS: look[k] = r.randf_range(-0.55, 0.55)
+	var ancienne := String(look.get("coiffure", ""))
+	var c: String = COIFFURES[r.randi_range(0, COIFFURES.size() - 1)]
+	look.coiffure = "" if c == String(look.model) else c
 	look.crocs = [0, 0, 0, 1, 2, 3][r.randi_range(0, 5)]
 	look.peau = Actor.SKINS[r.randi_range(1, 7)]
 	look.cheveux = Actor.HAIRS[r.randi_range(1, Actor.HAIRS.size() - 1)]
@@ -500,7 +543,8 @@ func _hasard() -> void:
 	look.marque = PLACES[r.randi_range(0, PLACES.size() - 2)][0]
 	look.marque_couleur = Actor.MARQUES[r.randi_range(0, Actor.MARQUES.size() - 1)]
 	element = ELEMENTS[r.randi_range(0, ELEMENTS.size() - 1)][0]
-	var f := String(look.model) in ["fille", "violette"]
+	if String(look.coiffure) != ancienne: _changer_modele(String(look.model))
+	var f := String(look.model) == "fille"
 	var lst: Array = PRENOMS_F if f else PRENOMS_M
 	nom = lst[r.randi_range(0, lst.size() - 1)]
 	_maj_aura()

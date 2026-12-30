@@ -6,9 +6,19 @@ const RT = preload("res://scripts/anim/retarget.gd")
 const MODELS := {
 	"fille": "res://assets/chars/fille.vrm",
 	"homme": "res://assets/chars/homme.vrm",
-	"ato": "res://assets/chars/v243.vrm",
-	"violette": "res://assets/chars/v242.vrm",
 }
+## les coiffures : source (modèle dont on prend les cheveux, « kit » : fichier extrait), coupe (hauteur sous la tête), surfaces laissées
+const COIFFURES := {
+	"fille": {"nom": "Longs à oreillettes", "source": "fille"},
+	"fille_libres": {"nom": "Longs", "source": "fille", "sans": ["HAIR_06"]},
+	"fille_mi": {"nom": "Mi-longs", "source": "fille", "coupe": -0.33, "sans": ["HAIR_06"]},
+	"homme": {"nom": "Courts en bataille", "source": "homme"},
+	"vita": {"nom": "Carré court", "kit": "res://assets/coiffures/vita.res"},
+}
+static var _kits := {}           # coiffure -> Coiffure prête à greffer
+static var _invisible: ShaderMaterial
+var coiffure_id := ""            # "" : les cheveux du modèle
+var _cle_visage := ""
 static var _libs := {}        # modèle -> [AnimationLibrary, vitesses]
 static var _src := {}         # source -> Retarget.Src
 
@@ -37,14 +47,16 @@ static func _source(path: String):
 	if not _src.has(path): _src[path] = RT.load_source(path)
 	return _src[path]
 
-func setup(name_: String) -> void:
+func setup(name_: String, coiffure := "") -> void:
 	model_name = name_
+	if not MODELS.has(name_): model_name = "fille"; name_ = "fille"
 	pivot = Node3D.new(); pivot.name = "Pivot"; add_child(pivot)
 	model = load(MODELS[name_]).instantiate()
 	pivot.add_child(model)
 	skel = model.find_children("*", "Skeleton3D", true, false)[0]
 	ap = model.find_children("*", "AnimationPlayer", true, false)[0]
 	secondary = model.find_child("secondary", true, false)
+	_poser_coiffure(coiffure)
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	var root: Node = ap.get_node(ap.root_node)
@@ -70,6 +82,107 @@ func setup(name_: String) -> void:
 	_build_tree()
 	poses = PosesDuCorps.new(); poses.name = "Poses"
 	skel.add_child(poses)
+
+# ---------------------------------------------------------------- coiffures
+## les cheveux d'origine du modèle, sans greffe ni coupe ?
+static func coiffure_native(model: String, id: String) -> bool:
+	if id == "" or not COIFFURES.has(id): return true
+	var d: Dictionary = COIFFURES[id]
+	return String(d.get("source", "-")) == model and not d.has("coupe") and not d.has("sans")
+
+static func _kit(id: String) -> Coiffure:
+	if _kits.has(id): return _kits[id]
+	var d: Dictionary = COIFFURES[id]
+	var c: Coiffure = null
+	if d.has("kit"):
+		if ResourceLoader.exists(String(d.kit)):
+			c = load(String(d.kit))
+			c.charger_textures()
+	elif String(d.get("source", "")) != "":
+		var src := String(d.source)
+		var inst: Node = load(MODELS[src]).instantiate()
+		c = Coiffure.extraire(inst, String(d.nom), "c_%s_" % id, PackedStringArray(d.get("sans", [])))
+		inst.free()
+	if c and d.has("coupe"): c = c.coupee(float(d.coupe))
+	_kits[id] = c
+	return c
+
+func _poser_coiffure(id: String) -> void:
+	coiffure_id = id if COIFFURES.has(id) else ""
+	if coiffure_native(model_name, coiffure_id): return
+	var c: Coiffure = null
+	if String(COIFFURES[coiffure_id].get("source", "-")) != "": c = _kit(coiffure_id)
+	_cacher_cheveux()
+	if c: _greffer(c)
+	if secondary and secondary.has_method("_ready"): secondary._ready()
+
+## cache les cheveux du modèle (maillage ou surfaces) et retire les ressorts de ses mèches
+func _cacher_cheveux() -> void:
+	if _invisible == null:
+		_invisible = ShaderMaterial.new(); _invisible.shader = Shader.new()
+		_invisible.shader.code = "shader_type spatial;\nrender_mode unshaded, cull_disabled;\nvoid fragment() { discard; }\n"
+	var natifs := {}
+	for b in Coiffure.os_meches(skel): natifs[skel.get_bone_name(b)] = true
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		var m: MeshInstance3D = mi
+		if m.mesh == null: continue
+		var caches := []; var tous := true
+		for i in m.mesh.get_surface_count():
+			var mat := m.mesh.surface_get_material(i)
+			if mat and Coiffure.est_cheveux(mat.resource_name): caches.append(i)
+			else: tous = false
+		if caches.is_empty(): continue
+		if tous: m.visible = false; m.set_meta("cache", true)
+		else:
+			m.set_meta("surfaces_cachees", caches)
+			for i in caches: m.set_surface_override_material(i, _invisible)
+	if secondary:
+		var garder := []
+		for sb in secondary.spring_bones:
+			if sb and not sb.joint_nodes.is_empty() and natifs.has(String(sb.joint_nodes[0])): continue
+			garder.append(sb)
+		var arr = secondary.spring_bones.duplicate()   # copie : le tableau peut être partagé par toutes les instances du modèle
+		arr.clear()
+		for sb in garder: arr.append(sb)
+		secondary.spring_bones = arr
+
+## greffe une coiffure sur la tête : os des mèches, maillages liés au squelette, ressorts ; à l'échelle du crâne
+func _greffer(c: Coiffure) -> void:
+	var hb := skel.find_bone("Head")
+	if hb < 0: return
+	var ht := skel.get_bone_global_rest(hb)
+	var crane := Coiffure.boite_crane(model, skel)
+	var cs := c.crane
+	var k := 1.0
+	if cs.size.x > 0.01 and crane.size.x > 0.01:
+		k = (crane.size.x / cs.size.x + crane.size.y / maxf(cs.size.y, 0.01) + crane.size.z / maxf(cs.size.z, 0.01)) / 3.0
+	# repère de la tête d'origine -> repère de la tête de ce personnage (centres des crânes alignés)
+	var a := Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * k), crane.get_center() - cs.get_center() * k)
+	for i in c.os_noms.size():
+		var idx := skel.find_bone(c.os_noms[i])
+		if idx < 0: idx = skel.add_bone(c.os_noms[i])
+		var pn := c.os_parents[i]
+		var pi := hb if pn == "" else skel.find_bone(pn)
+		skel.set_bone_parent(idx, pi)
+		var r: Transform3D = c.os_repos[i]
+		r = Transform3D(r.basis, a * r.origin) if pn == "" else Transform3D(r.basis, r.origin * k)
+		skel.set_bone_rest(idx, r)
+		skel.reset_bone_pose(idx)
+	for m in c.maillages.size():
+		var mi := MeshInstance3D.new(); mi.name = "Coiffure_%d" % m
+		mi.mesh = c.maillages[m]
+		var sk := Skin.new()
+		for nm in c.liaisons[m]:
+			var bi := skel.find_bone(nm)
+			var n2 := nm
+			if bi < 0: bi = hb; n2 = skel.get_bone_name(hb)
+			sk.add_named_bind(n2, skel.get_bone_global_rest(bi).affine_inverse() * ht * a)
+		mi.skin = sk
+		skel.add_child(mi)
+		mi.skeleton = NodePath("..")
+		mi.custom_aabb = AABB(Vector3(-1.5, -0.5, -1.5), Vector3(3.0, 3.0, 3.0))
+	if secondary:
+		for r in c.ressorts: secondary.spring_bones.append(r)
 
 func _build_tree():
 	tree = AnimationTree.new(); tree.name = "Anim"
@@ -191,11 +304,8 @@ static func _echantillons(img: Image) -> Array:
 
 ## texture en gris, ramenée pour que le ton de base du tissu (70e centile) vaille environ 0,85 : la couleur choisie
 ## devient alors celle du tissu, les plis plus sombres et les broderies plus claires restent visibles
-static func _texture_grise(t: Texture2D) -> Array:
-	if t == null: return [null, 1.0]
-	if _gris.has(t): return _gris[t]
-	var img := t.get_image()
-	if img == null: return [t, 1.0]
+## l'image en gris ramenée à son ton de base : [image, luminance obtenue]
+static func image_grise(img: Image) -> Array:
 	img = img.duplicate() as Image
 	if img.is_compressed(): img.decompress()
 	var e := _echantillons(img)
@@ -205,8 +315,31 @@ static func _texture_grise(t: Texture2D) -> Array:
 		base = maxf((c.r + c.g + c.b) / 3.0, 0.03)
 	var f := clampf(0.85 / base, 0.6, 4.0)
 	img.adjust_bcs(f, 1.0, 0.0)
-	img.generate_mipmaps()
-	var r := [ImageTexture.create_from_image(img), clampf(base * f, 0.1, 1.0)]
+	return [img, clampf(base * f, 0.1, 1.0)]
+
+## les textures en gris préparées une fois pour toutes (compressées pour la carte graphique) : tools/teintes/gris.gd
+static var _preparees := {}
+static func _charger_preparees() -> void:
+	if not _preparees.is_empty() or not FileAccess.file_exists("res://assets/teintes/teintes.json"): return
+	var d = JSON.parse_string(FileAccess.get_file_as_string("res://assets/teintes/teintes.json"))
+	if d is Dictionary: _preparees = d
+	if _preparees.is_empty(): _preparees = {"": []}
+
+static func _texture_grise(t: Texture2D) -> Array:
+	if t == null: return [null, 1.0]
+	if _gris.has(t): return _gris[t]
+	_charger_preparees()
+	var p: Array = _preparees.get(t.resource_path, [])
+	if p.size() == 2 and ResourceLoader.exists(String(p[0])):
+		var r0 := [load(String(p[0])), float(p[1])]
+		_gris[t] = r0
+		return r0
+	var img := t.get_image()
+	if img == null: return [t, 1.0]
+	var g := image_grise(img)
+	var gi: Image = g[0]
+	gi.generate_mipmaps()
+	var r := [ImageTexture.create_from_image(gi), g[1]]
 	_gris[t] = r
 	return r
 
@@ -250,7 +383,7 @@ static func look_complet(look: Dictionary) -> Dictionary:
 	var tenue: Color = _coul(look, "tenue")
 	var acc: Color = _coul(look, "accents")
 	return {
-		"model": String(look.get("model", "fille")),
+		"model": {"ato": "homme", "violette": "fille"}.get(String(look.get("model", "fille")), String(look.get("model", "fille"))),
 		"taille": float(look.get("taille", 1.0)), "corpulence": float(look.get("corpulence", 0.0)),
 		"carrure": float(look.get("carrure", 0.0)), "tete": float(look.get("tete", 0.0)),
 		"yeux_taille": float(look.get("yeux_taille", 0.0)), "regard": float(look.get("regard", 0.0)),
@@ -260,17 +393,35 @@ static func look_complet(look: Dictionary) -> Dictionary:
 		"haut": Sauvegarde.couleur(look.get("haut", tenue), tenue), "details": _coul(look, "details"),
 		"bas": Sauvegarde.couleur(look.get("bas", acc), acc), "chaussures": Sauvegarde.couleur(look.get("chaussures", acc), acc),
 		"marque": String(look.get("marque", "main_droite")), "marque_couleur": Sauvegarde.couleur(look.get("marque_couleur", MARQUES[0]), MARQUES[0]),
+		"coiffure": String(look.get("coiffure", "")),
+		"visage_largeur": float(look.get("visage_largeur", 0.0)), "machoire": float(look.get("machoire", 0.0)),
+		"menton": float(look.get("menton", 0.0)), "joues": float(look.get("joues", 0.0)), "nez": float(look.get("nez", 0.0)),
+		"yeux_ecart": float(look.get("yeux_ecart", 0.0)), "yeux_hauteur": float(look.get("yeux_hauteur", 0.0)),
 	}
 
 func apply_look(look_in: Dictionary):
 	var look := look_complet(look_in)
 	look_actuel = look
 	_mats_marque.clear()
+	# 0) traits du visage : le maillage du visage est déformé (seulement si les traits ont changé)
+	var face := model.find_child("Face", true, false) as MeshInstance3D
+	if face and supports("visage"):
+		if not face.has_meta("maillage_origine"): face.set_meta("maillage_origine", face.mesh)
+		var cle := ""
+		for n in Visage.TRAITS: cle += "%.3f," % float(look.get(n, 0.0))
+		if cle != _cle_visage:
+			_cle_visage = cle
+			var orig: ArrayMesh = face.get_meta("maillage_origine")
+			var dm := Visage.deformer(orig, look)
+			face.mesh = dm if dm else orig
 	# 1) couleurs : peau teintée, cheveux, yeux et vêtements teints à partir d'une texture en gris
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		var m: MeshInstance3D = mi
 		m.layers = 1 | 2
+		if m.has_meta("cache"): continue
+		var caches: Array = m.get_meta("surfaces_cachees", [])
 		for i in m.mesh.get_surface_count():
+			if i in caches: continue
 			var base: Material = m.mesh.surface_get_material(i)
 			if base == null: continue
 			var role := _role(base.resource_name, look)

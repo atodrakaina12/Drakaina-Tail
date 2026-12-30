@@ -13,7 +13,7 @@ var eaux: Eaux
 var ponts: Ponts
 var villes: Villes
 var sites: Sites
-const VERSION_JEU := "Refonte 0.10.0 (test)"
+const VERSION_JEU := "Refonte 0.11.0 (test)"
 var etat := "jeu"                   # « titre », « creation » ou « jeu »
 var titre: EcranTitre
 var creation: Creation
@@ -23,6 +23,9 @@ var _titre_t := 0.0
 var _t_sauve := 0.0
 var donjon: Donjon = null          # le donjon où l'on est (null : dehors)
 var deplacements: Deplacements     # monture (X) et barques (E)
+var habitants: Habitants           # les habitants des villes
+var dialogue: Dialogue             # la boîte de dialogue
+var _parle_a: Habitants.Habitant = null
 var _dehors := Vector3.ZERO        # où l'on ressort
 var _dehors_regard := Vector3.FORWARD
 var sky: SkyCycle
@@ -217,6 +220,8 @@ func _ready():
 	sites = Sites.new(); sites.name = "Sites"; add_child(sites)
 	sites.construire(foret)
 	sites.entree.connect(_entrer_donjon)
+	habitants = Habitants.new(); habitants.name = "Habitants"; add_child(habitants)
+	habitants.setup()
 	var obst := Colliders.new(); obst.name = "Obstacles"; add_child(obst); obst.setup_group()
 	rig = CameraRig.new(); rig.name = "CameraRig"; add_child(rig)
 	rig.cam.far = 40000.0
@@ -231,6 +236,8 @@ func _ready():
 	_build_ui()
 	deplacements = Deplacements.new(); deplacements.name = "Deplacements"; add_child(deplacements)
 	deplacements.setup(self)
+	dialogue = Dialogue.new(); dialogue.name = "Dialogue"; interface.add_child(dialogue)
+	dialogue.fini.connect(_fin_dialogue)
 	if heure >= 0.0: sky.hour = heure
 	if nuages_test >= 0.0: sky.couverture = nuages_test
 	if test != "":
@@ -355,15 +362,18 @@ func _entrer_en_jeu() -> void:
 
 ## l'apparence choisie : le bon modèle, ses couleurs, son visage, sa silhouette, sa marque
 func _appliquer_perso(p: Dictionary) -> void:
-	var look: Dictionary = p.get("look", {})
-	var m := String(look.get("model", "fille"))
-	if player.actor.model_name != m: player.changer_modele(m)
+	var look: Dictionary = Actor.look_complet(p.get("look", {}))
+	var m := String(look.model)
+	var c := String(look.coiffure)
+	if player.actor.model_name != m or player.actor.coiffure_id != c: player.changer_modele(m, c)
 	player.actor.apply_look(look)
 
 ## devant la maison de la guilde Drakaina Tail, à Magnélia : [position, direction de la guilde]
 func _depart_guilde() -> Array:
+	var m0: Dictionary = WD.lieu("magnolia")
 	for b in villes.liste:
-		if String(b.type) == "guilde" and int(b.get("banniere", -1)) == 0:
+		# la maison de la guilde de Magnélia (son plan n'écrit pas de bannière : c'est celle de Drakaina Tail)
+		if String(b.type) == "guilde" and int(b.get("banniere", 0)) == 0 and Vector2(float(b.c[0]) - float(m0.x), float(b.c[1]) - float(m0.z)).length() < 1500.0:
 			var a := float(b.angle)
 			var n := Vector3(-sin(a), 0.0, cos(a))
 			var c := Vector3(float(b.c[0]), 0.0, float(b.c[1]))
@@ -383,9 +393,22 @@ func _sauver() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and etat == "jeu": _sauver()
 
+# ---------------------------------------------------------------- habitants et dialogues
+func _parler(h: Habitants.Habitant) -> void:
+	_parle_a = h
+	h.parle = true
+	player.frozen = true
+	var lignes: Array = h.def.get("lignes", ["Bonjour !"])
+	dialogue.ouvrir(h.nom(), lignes, String(perso_actuel.get("nom", "mage")))
+
+func _fin_dialogue() -> void:
+	if _parle_a and is_instance_valid(_parle_a): _parle_a.parle = false
+	_parle_a = null
+	if etat == "jeu" and not flying: player.frozen = false
+
 # ---------------------------------------------------------------- donjons
 func _monde_visible(v: bool) -> void:
-	for nd in [terrain, eaux, ponts, couvert, foret, villes, sites]:
+	for nd in [terrain, eaux, ponts, couvert, foret, villes, sites, habitants]:
 		if nd: nd.visible = v
 
 func _placer(p: Vector3, regard: Vector3) -> void:
@@ -467,6 +490,9 @@ func _process(delta: float) -> void:
 		return
 	terrain.update_view(cp)
 	terrain.update_physics(player.global_position)
+	if etat == "jeu" and habitants:
+		habitants.nuit = sky.hour > 21.5 or sky.hour < 6.0
+		habitants.update(player.global_position, delta)
 	eaux.follow(cp)
 	couvert.update_view(cp)
 	foret.update_view(cp)
@@ -504,7 +530,12 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	if e.is_action_pressed("carte"): _toggle_map()
 	elif e.is_action_pressed("voler"): set_flying(not flying)
-	elif e.is_action_pressed("interagir") and not flying and donjon == null: deplacements.interagir()
+	elif e.is_action_pressed("interagir") and not flying and donjon == null:
+		if dialogue.ouvert(): dialogue.suivant()
+		else:
+			var h: Habitants.Habitant = habitants.proche(player.global_position) if habitants else null
+			if h and player.boat == null: _parler(h)
+			else: deplacements.interagir()
 	elif e.is_action_pressed("monture") and not flying: deplacements.touche_monture()
 	elif e.is_action_pressed("plein_ecran"):
 		var fs := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
@@ -518,6 +549,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e.is_action_pressed("heure_pause"):
 		sky.frozen = not sky.frozen
 		_toast("Heure figée" if sky.frozen else "Le temps passe")
+	elif e.is_action_pressed("menu") and dialogue and dialogue.ouvert():
+		dialogue.fermer()
 	elif e.is_action_pressed("menu"):
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED: Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		else:
@@ -574,7 +607,7 @@ func _build_ui() -> void:
 	hud.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75)); hud.add_theme_constant_override("outline_size", 6)
 	cl.add_child(hud)
 	help = Label.new()
-	help.text = "Refonte (test) · ZQSD / WASD : marcher · Maj : courir · Espace : sauter · X : siffler, monter ou descendre de cheval · E : barque · F : voler · M : carte et téléportation · donjons : entre par la porte, ressors par le cercle de lumière · [ ] : heure · P : figer l'heure · F2 : qualité · F11 : plein écran · Échap : souris / quitter"
+	help.text = "Refonte (test) · ZQSD / WASD : marcher · Maj : courir · Espace : sauter · X : siffler, monter ou descendre de cheval · E : parler, barque · F : voler · M : carte et téléportation · donjons : entre par la porte, ressors par le cercle de lumière · [ ] : heure · P : figer l'heure · F2 : qualité · F11 : plein écran · Échap : souris / quitter"
 	help.anchor_top = 1.0; help.anchor_bottom = 1.0; help.offset_top = -34; help.offset_left = 18
 	help.add_theme_font_override("font", font); help.add_theme_font_size_override("font_size", 16)
 	help.add_theme_color_override("font_color", Color(1, 1, 1, 0.92))
@@ -665,6 +698,9 @@ func _one_vue(nm: String, path: String) -> void:
 	if nm.begins_with("pose:"):
 		await _vue_pose(nm, path)
 		return
+	if nm.begins_with("habitants:"):
+		await _vue_habitants(nm, path)
+		return
 	var v: Array = VUES.get(nm, VUES.plaines)
 	var x := float(v[0]) * WD.WORLD - WD.HALF; var z := float(v[1]) * WD.WORLD - WD.HALF
 	var tx := float(v[3]) * WD.WORLD - WD.HALF; var tz := float(v[4]) * WD.WORLD - WD.HALF
@@ -695,6 +731,66 @@ func _one_vue(nm: String, path: String) -> void:
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(path)
 	print("vue enregistrée : ", path)
+
+## captures des habitants : « habitants:guilde » (devant la guilde, dialogue ouvert), « habitants:place », « habitants:crocea »
+func _vue_habitants(nm: String, path: String) -> void:
+	var sorte := nm.split(":")[1]
+	habitants.MAX = 16
+	habitants.trace = true
+	print("mémoire avant les habitants : %d Mo" % Habitants.rss())
+	sky.hour = 10.5 if heure_vue < 0.0 else heure_vue
+	sky.frozen = true; sky.couverture = 0.3
+	etat = "jeu"
+	perso_actuel = EXEMPLES_PERSO[0].duplicate(true)
+	_appliquer_perso(perso_actuel)
+	var cible := Vector3.ZERO; var cam_pos := Vector3.ZERO
+	match sorte:
+		"guilde":
+			var d := _depart_guilde()
+			var dg: Vector3 = d[1]
+			player.global_position = Vector3(d[0].x, WD.h(d[0].x, d[0].z), d[0].z) + dg * 5.0
+			player.facing = atan2(dg.x, dg.z)
+		"place":
+			# la vue « ville_place » : le joueur près de ce qu'elle regarde, la caméra à sa place
+			var v: Array = VUES.ville_place
+			var x := float(v[0]) * WD.WORLD - WD.HALF; var z := float(v[1]) * WD.WORLD - WD.HALF
+			var tx := float(v[3]) * WD.WORLD - WD.HALF; var tz := float(v[4]) * WD.WORLD - WD.HALF
+			var px := lerpf(x, tx, 0.35); var pz := lerpf(z, tz, 0.35)
+			player.global_position = Vector3(px, WD.h(px, pz), pz)
+			cam_pos = Vector3(x, WD.h(x, z) + float(v[2]) + 1.2, z)
+			cible = Vector3(tx, WD.h(tx, tz) + 2.5, tz)
+	player.frozen = true
+	# les habitants apparaissent (sans attendre une image à chaque fois : le rendu logiciel est lent)
+	for i in 70:
+		habitants.update(player.global_position, 1.0 / 30.0)
+		if i % 14 == 0:
+			terrain.update_view(player.global_position); terrain.update_physics(player.global_position)
+			await get_tree().process_frame
+	# la caméra derrière le joueur ; devant la guilde, on parle à la réceptionniste
+	var r: Habitants.Habitant = habitants.vivants.get("recept") if sorte == "guilde" else null
+	if r:
+		var f := Vector3(sin(r.cap), 0, cos(r.cap))
+		player.global_position = r.global_position + f * 1.7
+		player.facing = atan2(-f.x, -f.z); player.actor.rotation.y = player.facing
+		_parler(r)
+		for i in 40: r.tick(1.0 / 30.0, player.global_position)
+		dialogue.texte.visible_characters = -1
+		cible = r.global_position + Vector3(0, 1.3, 0)
+		cam_pos = player.global_position - Vector3(sin(player.facing), 0, cos(player.facing)) * 2.6 + Vector3(cos(player.facing), 0, -sin(player.facing)) * 0.9 + Vector3(0, 1.75, 0)
+	elif cam_pos == Vector3.ZERO:
+		cible = player.global_position + Vector3(0, 1.4, 0)
+		cam_pos = player.global_position + Vector3(6.0, 3.2, 6.0)
+	fly_cam.global_transform = Transform3D(Basis.IDENTITY, cam_pos).looking_at(cible, Vector3.UP)
+	fly_cam.current = true; flying = true
+	for i in frames + 1:
+		for id in habitants.vivants: (habitants.vivants[id] as Habitants.Habitant).tick(1.0 / 30.0, player.global_position)
+		terrain.update_view(fly_cam.global_position); eaux.follow(fly_cam.global_position)
+		couvert.update_view(fly_cam.global_position); foret.update_view(fly_cam.global_position)
+		RenderingServer.global_shader_parameter_set("lod_center", fly_cam.global_position)
+		await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png(path)
+	print("vue enregistrée : ", path, " · ", habitants.vivants.size(), " habitants")
+	if dialogue.ouvert(): dialogue.fermer()
 
 ## captures des poses : « pose:saut », « pose:chute », « pose:reception », « pose:nage », « pose:crawl », « pose:cheval », « pose:barque »
 func _vue_pose(nm: String, path: String) -> void:
@@ -774,8 +870,10 @@ const EXEMPLES_PERSO := [
 		"marque": "ventre", "marque_couleur": "#e6b340", "yeux_taille": 0.45, "regard": 0.35, "sourcils": 0.2, "sourire": 0.4, "crocs": 2, "taille": 1.02}},
 	{"nom": "Kaël", "element": "glace", "look": {"model": "homme", "cheveux": "#1a2159", "yeux": "#80bfff", "haut": "#264099", "details": "#f2f2ed", "bas": "#141417", "chaussures": "#141417",
 		"marque": "main_droite", "marque_couleur": "#d11f29", "regard": 0.6, "sourcils": 0.6, "corpulence": 0.5, "carrure": 0.7, "taille": 1.05, "peau": "#e6c7ad"}},
-	{"nom": "Orion", "element": "foudre", "look": {"model": "ato", "haut": "#e6b340", "peau": "#c8946e", "marque": "epaule_gauche", "marque_couleur": "#1a1a1f", "taille": 1.0}},
-	{"nom": "Selene", "element": "celeste", "look": {"model": "violette", "haut": "#2a6b4a", "peau": "#f2dcc8", "marque": "cuisse_gauche", "marque_couleur": "#8040cc", "taille": 0.98}},
+	{"nom": "Mira", "element": "celeste", "look": {"model": "fille", "coiffure": "vita", "cheveux": "#f2f2ed", "yeux": "#8c4dd9", "haut": "#26408c", "details": "#e6b340",
+		"peau": "#e8c4a8", "marque": "epaule_gauche", "marque_couleur": "#8040cc", "visage_largeur": -0.3, "menton": 0.3, "yeux_ecart": 0.3, "nez": -0.4, "taille": 0.98}},
+	{"nom": "Ren", "element": "tenebres", "look": {"model": "homme", "coiffure": "fille_libres", "cheveux": "#141417", "yeux": "#d9262e", "haut": "#141417", "details": "#8c1a26",
+		"marque": "cou", "marque_couleur": "#d11f29", "machoire": 0.6, "regard": 0.8, "sourcils": 0.7, "joues": -0.4, "taille": 1.06}},
 ]
 func _vue_creation(nm: String, path: String) -> void:
 	var parts := nm.split(":")
@@ -870,6 +968,10 @@ func _run_test() -> void:
 		await _test_montures()
 		get_tree().quit()
 		return
+	if test == "habitants":
+		await _test_habitants()
+		get_tree().quit()
+		return
 	var ok := true
 	# on marche dans la grande rue de chaque ville (le joueur suit la rue)
 	for spot in [["hargeon", Vector2(60, 40)], ["givrelune", Vector2(30, 0)], ["sablor", Vector2(80, 40)], ["kharzem", Vector2(-60, 20)], ["era", Vector2(0, 30)]]:
@@ -903,6 +1005,61 @@ func _run_test() -> void:
 	get_tree().quit()
 
 ## donjons : on entre par chaque porte, on marche dans le premier couloir, on ressort par le cercle
+## les habitants de Magnélia apparaissent près du joueur, les passants marchent, on parle à la réceptionniste de la guilde
+func _test_habitants() -> void:
+	var ok := true
+	etat = "jeu"
+	perso_actuel = {"nom": "Essai"}
+	var d := _depart_guilde()
+	print("mémoire avant les habitants : %d Mo" % (OS.get_static_memory_usage() / 1048576))
+	teleport(d[0].x, d[0].z)
+	for i in 60 * 4:
+		await get_tree().process_frame
+	var n := habitants.vivants.size()
+	print("mémoire avec %d habitants : %d Mo" % [n, OS.get_static_memory_usage() / 1048576])
+	var prep := 0
+	for t in Actor._gris:
+		if Actor._gris[t][0] is CompressedTexture2D: prep += 1
+	print("textures teintes : %d, dont %d préparées" % [Actor._gris.size(), prep])
+	if prep < Actor._gris.size(): print("ÉCHEC : des textures teintes ne sont pas préparées"); ok = false
+
+	print("habitants autour de la guilde : %d (sur %d dans le royaume)" % [n, habitants.defs.size()])
+	if n < 8: print("ÉCHEC : trop peu d'habitants"); ok = false
+	# un passant a-t-il marché ?
+	var pas: Habitants.Habitant = null
+	for id in habitants.vivants:
+		if (habitants.vivants[id] as Habitants.Habitant).chemin.size() >= 2: pas = habitants.vivants[id]; break
+	if pas:
+		var p0 := pas.global_position
+		for i in 60 * 3: await get_tree().process_frame
+		var marche := Vector2(pas.global_position.x - p0.x, pas.global_position.z - p0.z).length()
+		var sol := pas.global_position.y - WD.h(pas.global_position.x, pas.global_position.z)
+		print("un passant (%s) a marché %.1f m en 3 s, à %.2f m du sol" % [pas.nom(), marche, sol])
+		if marche < 0.8 and pas.pause <= 0.0: print("ÉCHEC : les passants ne marchent pas"); ok = false
+		if absf(sol) > 0.3: print("ÉCHEC : passant hors du sol"); ok = false
+	else:
+		print("ÉCHEC : pas de passant"); ok = false
+	# on parle à la réceptionniste
+	var r: Habitants.Habitant = habitants.vivants.get("recept")
+	if r == null: print("ÉCHEC : la réceptionniste n'est pas là"); ok = false
+	else:
+		var f := Vector3(sin(r.cap), 0, cos(r.cap))
+		player.global_position = r.global_position + f * 1.6
+		await get_tree().physics_frame
+		var h := habitants.proche(player.global_position)
+		if h != r: print("ÉCHEC : la réceptionniste n'est pas la plus proche"); ok = false
+		else:
+			_parler(h)
+			await get_tree().process_frame
+			print("dialogue : « %s » · %s" % [dialogue.titre.text, dialogue.texte.text])
+			if not dialogue.ouvert() or not dialogue.texte.text.contains("Essai"): print("ÉCHEC : dialogue"); ok = false
+			for k in 12:
+				dialogue.suivant()
+				await get_tree().process_frame
+				if not dialogue.ouvert(): break
+			if dialogue.ouvert() or player.frozen or r.parle: print("ÉCHEC : le dialogue ne se ferme pas"); ok = false
+	print("TEST HABITANTS : ", "OK" if ok else "ÉCHEC")
+
 ## la monture : on la siffle, elle arrive, on monte, on galope, on descend ; puis une barque : à bord, on navigue, on accoste
 func _attendre_physique(n: int) -> void:
 	for i in n: await get_tree().physics_frame
@@ -1001,14 +1158,16 @@ func _test_creation() -> void:
 			if creation.contenu.get_child_count() == 0: print("ÉCHEC création : catégorie vide ", cat); ok = false
 		creation._hasard()
 		await get_tree().process_frame
-		creation.look.model = "homme"; creation._changer_modele("homme")
+		creation.look.model = "homme"; creation.look.coiffure = "vita"; creation._changer_modele("homme")
 		creation.look.cheveux = Color(0.2, 0.55, 0.9); creation.look.marque = "bras_gauche"; creation.look.taille = 1.04
+		creation.look.machoire = 0.6; creation.look.yeux_ecart = -0.4
 		creation.nom = "Essai"; creation.element = "foudre"; creation._maj()
 		await get_tree().process_frame
 		creation.termine.emit(creation.perso())
 	for i in 90: await get_tree().physics_frame
 	if etat != "jeu": print("ÉCHEC : pas en jeu après « Terminer » (", etat, ")"); ok = false
 	if player.actor.model_name != "homme": print("ÉCHEC : modèle ", player.actor.model_name); ok = false
+	if player.actor.coiffure_id != "vita" or player.actor.model.find_children("Coiffure_*", "MeshInstance3D", true, false).is_empty(): print("ÉCHEC : coiffure ", player.actor.coiffure_id); ok = false
 	var d := _depart_guilde()
 	var ecart := Vector2(player.global_position.x - d[0].x, player.global_position.z - d[0].z).length()
 	var sol := WD.h0(player.global_position.x, player.global_position.z)
@@ -1032,7 +1191,8 @@ func _test_creation() -> void:
 	for i in 30: await get_tree().physics_frame
 	var c: Color = player.actor.look_actuel.get("cheveux", Color.WHITE)
 	var revenu := Vector2(player.global_position.x - d[0].x, player.global_position.z - d[0].z).length()
-	print("continuer : ", perso_actuel.get("nom", "?"), " · modèle ", player.actor.model_name, " · cheveux ", c.to_html(false), " · à %.1f m du départ" % revenu)
+	print("continuer : ", perso_actuel.get("nom", "?"), " · modèle ", player.actor.model_name, " · coiffure ", player.actor.coiffure_id, " · mâchoire %.1f" % float(player.actor.look_actuel.get("machoire", 0.0)), " · cheveux ", c.to_html(false), " · à %.1f m du départ" % revenu)
+	if player.actor.coiffure_id != "vita" or absf(float(player.actor.look_actuel.get("machoire", 0.0)) - 0.6) > 0.01: print("ÉCHEC : coiffure ou traits perdus"); ok = false
 	if player.actor.model_name != "homme" or String(perso_actuel.get("nom", "")) != "Essai": print("ÉCHEC : « Continuer » n'a pas rechargé le personnage"); ok = false
 	if absf(c.b - 0.9) > 0.02: print("ÉCHEC : couleur des cheveux perdue"); ok = false
 	if revenu > 8.0: print("ÉCHEC : « Continuer » ne ramène pas à l'endroit enregistré"); ok = false
