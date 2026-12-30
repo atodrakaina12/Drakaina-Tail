@@ -20,6 +20,7 @@ var _nimg: Image                 # la texture des nuages, lue aussi ici pour sav
 var balance := Vector3.ONE
 var sous_terre := false          # dans un donjon : ni soleil ni ciel, une lumière d'ambiance sombre
 var ambiance_donjon := Color(0.04, 0.04, 0.045)
+var exposition_sous_terre := 1.9
 var _etait_sous_terre := false
 
 # même atmosphère que le shader du ciel
@@ -279,7 +280,7 @@ func update_sky():
 		env.fog_light_energy = 1.0
 		env.volumetric_fog_density = 0.006
 		env.volumetric_fog_albedo = Color(0.8, 0.78, 0.75)
-		env.tonemap_exposure = 1.9
+		env.tonemap_exposure = exposition_sous_terre
 		RenderingServer.global_shader_parameter_set("night", 0.0)
 		return
 	if _etait_sous_terre:

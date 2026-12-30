@@ -50,7 +50,27 @@ func setup(model: String, cam_rig: CameraRig):
 	cam = cam_rig
 	cam.target = self
 
+## changer de modèle (création du personnage, chargement d'une partie)
+func changer_modele(m: String) -> void:
+	if mount: dismount()
+	var a := actor
+	actor = Actor.new(); actor.name = "Corps"; add_child(actor)
+	actor.setup(m)
+	_hh = -1.0
+	if a:
+		actor.rotation = a.rotation
+		a.queue_free()
+
 ## ---------- monture ----------
+var _corps_y := 0.0
+var _hh := -1.0
+var _hh_taille := 1.0
+## hauteur des hanches au repos (modèle et taille du personnage), gardée en mémoire
+func _hips_repos() -> float:
+	if _hh < 0.0 or actor.pivot.scale.x != _hh_taille:
+		_hh = _hips(); _hh_taille = actor.pivot.scale.x
+	return _hh
+
 func _hips() -> float:
 	var hb := actor.skel.find_bone("Hips")
 	if hb < 0: return 0.87
@@ -177,6 +197,7 @@ func _whistle_step(delta: float) -> void:
 func board(b: Barque):
 	dismount()
 	boat = b
+	b.pilote = true
 	spd = 0.0
 	col.disabled = true
 	cam.extra_height = 0.6
@@ -187,6 +208,7 @@ func board(b: Barque):
 func leave_boat(at: Vector3):
 	if boat == null: return
 	boat.speed = 0.0
+	boat.pilote = false
 	boat = null
 	col.disabled = false
 	global_position = at
@@ -283,7 +305,17 @@ func _physics_process(delta: float) -> void:
 		mount.drive(real, delta)
 		actor.position = _seat()
 	else:
-		actor.position = Vector3(0, -0.85 if swimming else 0.0, 0)
+		# poses : saut, réception, nage (le corps s'allonge à la surface en crawl, reste droit sur place)
+		actor.vy = velocity.y
+		actor.nage_cible = 1.0 if swimming else 0.0
+		actor.nage_vitesse = clampf(spd / 1.9, 0.0, 1.0) if swimming else 0.0
+		var rec: float = actor.poses.reception if actor.poses else 0.0
+		var cible_y := -0.1 * sin(rec * PI * 0.5)
+		if swimming:
+			var nv: float = actor.poses.nage_v if actor.poses else 0.0
+			cible_y = (lvl - global_position.y) - _hips_repos() - lerpf(0.42, 0.12, nv)
+		_corps_y = lerpf(_corps_y, cible_y, 1.0 - exp(-delta * (6.0 if swimming else 14.0)))
+		actor.position = Vector3(0, _corps_y, 0)
 		actor.drive(delta, real if not swimming else minf(real, actor.walk_speed), turn_rate, accel, not is_on_floor() and not swimming)
 
 func _unhandled_input(e: InputEvent) -> void:

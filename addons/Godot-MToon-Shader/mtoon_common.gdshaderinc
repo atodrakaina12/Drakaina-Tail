@@ -40,6 +40,10 @@ const bool CALCULATE_LIGHTING_IN_FRAGMENT = true;
 uniform float _AlphaCutoutEnable : hint_range(0,1,1) = 0.0;
 uniform float _Cutoff : hint_range(0,1) = 0.5;
 uniform vec4 _Color : source_color = vec4(1.0,1.0,1.0,1.0); // "Lit Texture + Alpha"
+// Drakaina Tail : la marque de guilde, projetée sur la peau et les vêtements depuis son repère (a = 0 : pas de marque)
+uniform sampler2D marque_tex : hint_default_transparent, filter_linear, repeat_disable;
+uniform mat4 marque_monde = mat4(1.0);
+uniform vec4 marque_couleur = vec4(0.0);
 uniform vec4 _ShadeColor : source_color = vec4(0.97, 0.81, 0.86, 1); // "Shade Color"
 uniform sampler2D _MainTex : source_color, hint_default_white;
 uniform vec4 _MainTex_ST = vec4(1.0,1.0,0.0,0.0);
@@ -239,6 +243,19 @@ void fragment() {
 
 	shade *= _ShadeColor;
 	lit *= _Color;
+	if (marque_couleur.a > 0.0) {
+		vec3 wpos = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		vec3 q = (marque_monde * vec4(wpos, 1.0)).xyz;
+		if (abs(q.x) < 1.0 && abs(q.z) < 1.0 && abs(q.y) < 1.0) {
+			// seulement les faces tournées du côté de la marque (pas l'autre côté d'une main ou d'un bras)
+			vec3 axe = normalize(vec3(marque_monde[0][1], marque_monde[1][1], marque_monde[2][1]));
+			vec3 nw = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+			float face = smoothstep(0.05, 0.35, dot(nw, axe));
+			float ma = texture(marque_tex, q.xz * 0.5 + 0.5).a * marque_couleur.a * face * (1.0 - smoothstep(0.7, 1.0, abs(q.y)));
+			lit.rgb = mix(lit.rgb, marque_couleur.rgb, ma);
+			shade.rgb = mix(shade.rgb, marque_couleur.rgb * 0.85, ma);
+		}
+	}
 	
 	//shade = min(shade, lit); ///// Mimic look of non-PBR min() clamp we commented out below.
 

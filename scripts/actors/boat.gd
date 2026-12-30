@@ -8,6 +8,8 @@ var speed := 0.0
 var heading := 0.0
 var t := 0.0
 var roll_amount := 1.0
+var eaux: Node                  # les eaux du monde : niveau de la mer, des lacs et des fleuves
+var niveau_ici := 0.0
 const MAXV := 11.0
 const ACC := 3.2
 
@@ -71,25 +73,47 @@ func sail_step(delta: float, inp: Vector2) -> float:
 	heading -= inp.x * delta * (0.35 + absf(speed) * 0.06)
 	var dir := Vector3(sin(heading), 0, cos(heading))
 	var np := global_position + dir * speed * delta
-	# on reste sur l'eau : la coque ne monte pas sur la plage
+	# on reste sur l'eau : la coque ne monte pas sur la plage ni sur les rochers
 	var probe := np + dir * signf(speed) * 3.2
-	if WD.h0(probe.x, probe.z) > WD.SEA - 0.35 or not WD.PLAY.has_point(Vector2(probe.x, probe.z)):
+	var lp := niveau(probe.x, probe.z)
+	if lp < -999.0 or WD.h0(probe.x, probe.z) > lp - 0.45 or not WD.PLAY.has_point(Vector2(probe.x, probe.z)):
 		speed = 0.0
 	else:
-		global_position = Vector3(np.x, WD.SEA, np.z)
+		global_position = Vector3(np.x, global_position.y, np.z)
+	var lv := niveau(global_position.x, global_position.z)
+	if lv > -999.0: niveau_ici = lerpf(niveau_ici, lv, 1.0 - exp(-delta * 3.0)) if absf(niveau_ici - lv) < 3.0 else lv
 	var bob := sin(t * 1.3) * 0.06 * roll_amount
 	rotation = Vector3(sin(t * 0.9) * 0.025 * roll_amount + speed * 0.004, heading, sin(t * 1.1) * 0.05 * roll_amount - inp.x * speed * 0.006)
-	position.y = WD.SEA + bob
+	position.y = niveau_ici + bob
 	return speed
 
-## point de la terre ferme le plus proche (pour accoster), ou Vector3.INF
+## niveau de l'eau en (x, z) : mer, lac ou fleuve (-1000 : pas d'eau)
+func niveau(x: float, z: float) -> float:
+	if eaux: return eaux.water_level(x, z)
+	return WD.SEA if WD.h0(x, z) < WD.SEA else -1000.0
+
+var pilote := false             # quelqu'un est à bord (le joueur fait avancer la barque)
+
+## amarrée : elle tangue doucement sur place
+func _process(delta: float) -> void:
+	if pilote: return
+	t += delta
+	var bob := sin(t * 1.3) * 0.06 * roll_amount
+	rotation = Vector3(sin(t * 0.9) * 0.025 * roll_amount, heading, sin(t * 1.1) * 0.05 * roll_amount)
+	position.y = niveau_ici + bob
+
+## point de la terre ferme le plus proche (pour accoster), ou Vector3.INF : rivage, ou quai bâti au-dessus de l'eau
+## (pas un toit : à plus de 4 m au-dessus de l'eau, ce n'est pas un endroit où descendre)
 func landing_point() -> Vector3:
-	var best := Vector3.INF; var bd := 1e9
-	for i in 24:
-		var a := TAU * i / 24.0
-		for r in [3.5, 5.0, 7.0, 9.0]:
-			var x = global_position.x + sin(a) * r; var z = global_position.z + cos(a) * r
+	var esp := get_world_3d().direct_space_state
+	for r in [3.5, 5.0, 7.0, 9.0, 12.0, 15.0]:
+		for i in 24:
+			var a := TAU * i / 24.0
+			var x: float = global_position.x + sin(a) * r; var z: float = global_position.z + cos(a) * r
 			var g := WD.h(x, z)
-			if g > WD.SEA + 0.25 and r < bd:
-				bd = r; best = Vector3(x, g + 0.2, z)
-	return best
+			var q := PhysicsRayQueryParameters3D.create(Vector3(x, niveau_ici + 8.0, z), Vector3(x, niveau_ici - 0.5, z))
+			var hit := esp.intersect_ray(q)
+			if not hit.is_empty(): g = (hit.position as Vector3).y
+			if g > niveau_ici + 0.25 and g < niveau_ici + 4.0:
+				return Vector3(x, g + 0.2, z)
+	return Vector3.INF

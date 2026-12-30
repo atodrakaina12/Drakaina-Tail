@@ -13,7 +13,16 @@ var eaux: Eaux
 var ponts: Ponts
 var villes: Villes
 var sites: Sites
+const VERSION_JEU := "Refonte 0.10.0 (test)"
+var etat := "jeu"                   # « titre », « creation » ou « jeu »
+var titre: EcranTitre
+var creation: Creation
+var perso_actuel := {}              # nom, magie, apparence
+var interface: CanvasLayer
+var _titre_t := 0.0
+var _t_sauve := 0.0
 var donjon: Donjon = null          # le donjon où l'on est (null : dehors)
+var deplacements: Deplacements     # monture (X) et barques (E)
 var _dehors := Vector3.ZERO        # où l'on ressort
 var _dehors_regard := Vector3.FORWARD
 var sky: SkyCycle
@@ -155,13 +164,13 @@ func _setup_inputs():
 		"cam_gauche": [KEY_LEFT], "cam_droite": [KEY_RIGHT], "cam_haut": [KEY_PAGEUP], "cam_bas": [KEY_PAGEDOWN],
 		"voler": [KEY_F], "carte": [KEY_M], "plein_ecran": [KEY_F11], "qualite": [KEY_F2],
 		"heure_moins": [KEY_BRACKETLEFT, KEY_KP_SUBTRACT], "heure_plus": [KEY_BRACKETRIGHT, KEY_KP_ADD], "heure_pause": [KEY_P],
-		"menu": [KEY_ESCAPE],
+		"menu": [KEY_ESCAPE], "interagir": [KEY_E], "monture": [KEY_X],
 	}
 	for a in keys:
 		if not InputMap.has_action(a): InputMap.add_action(a, 0.2)
 		for k in keys[a]:
 			var e := InputEventKey.new()
-			if k in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_V, KEY_F, KEY_M, KEY_P]: e.physical_keycode = k
+			if k in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_V, KEY_F, KEY_M, KEY_P, KEY_E, KEY_X]: e.physical_keycode = k
 			else: e.keycode = k
 			InputMap.action_add_event(a, e)
 	var pads := {"gauche": [JOY_AXIS_LEFT_X, -1.0], "droite": [JOY_AXIS_LEFT_X, 1.0], "avancer": [JOY_AXIS_LEFT_Y, -1.0], "reculer": [JOY_AXIS_LEFT_Y, 1.0],
@@ -169,7 +178,7 @@ func _setup_inputs():
 	for a in pads:
 		var e := InputEventJoypadMotion.new(); e.axis = pads[a][0]; e.axis_value = pads[a][1]
 		InputMap.action_add_event(a, e)
-	for pair in [["sauter", JOY_BUTTON_A], ["sprint", JOY_BUTTON_LEFT_SHOULDER], ["carte", JOY_BUTTON_BACK], ["voler", JOY_BUTTON_Y]]:
+	for pair in [["sauter", JOY_BUTTON_A], ["sprint", JOY_BUTTON_LEFT_SHOULDER], ["carte", JOY_BUTTON_BACK], ["voler", JOY_BUTTON_Y], ["interagir", JOY_BUTTON_X], ["monture", JOY_BUTTON_B]]:
 		var e := InputEventJoypadButton.new(); e.button_index = pair[1]
 		InputMap.action_add_event(pair[0], e)
 
@@ -220,6 +229,8 @@ func _ready():
 	teleport(float(start.get("x", -4000.0)), float(start.get("z", 0.0)))
 	rig.cam.current = true
 	_build_ui()
+	deplacements = Deplacements.new(); deplacements.name = "Deplacements"; add_child(deplacements)
+	deplacements.setup(self)
 	if heure >= 0.0: sky.hour = heure
 	if nuages_test >= 0.0: sky.couverture = nuages_test
 	if test != "":
@@ -227,9 +238,7 @@ func _ready():
 	elif vue != "":
 		_run_vue()
 	else:
-		sky.hour = 16.5
-		rig.enabled = true
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		_ouvrir_titre()
 
 ## un monde de 32 km : la brume et la perspective aérienne sont réglées par le ciel (SkyCycle)
 func _big_world_air() -> void:
@@ -237,6 +246,7 @@ func _big_world_air() -> void:
 
 func teleport(x: float, z: float) -> void:
 	if donjon: _sortir_donjon(false)
+	if deplacements: deplacements.quitter_tout(Vector3(x, WD.h0(x, z) + 0.2, z))
 	# si l'on vise la mer ou un lac, on cherche la terre ferme la plus proche
 	if _wet(x, z):
 		var best := Vector2(x, z); var found := false
@@ -261,6 +271,117 @@ func teleport(x: float, z: float) -> void:
 	if foret: foret.update_physics(player.global_position)
 	rig.focus = Vector3.ZERO
 	terrain.update_view(player.global_position + Vector3(0, 3, 0))
+
+# ---------------------------------------------------------------- écran titre, création du personnage, sauvegarde
+func _ouvrir_titre() -> void:
+	etat = "titre"
+	sky.hour = 17.4; sky.frozen = false
+	hud.visible = false; help.visible = false
+	rig.enabled = false
+	player.frozen = true
+	flying = true; fly_cam.current = true
+	_titre_t = 0.0
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	titre = EcranTitre.new(); titre.name = "Titre"
+	interface.add_child(titre)
+	titre.construire(Sauvegarde.charger(), VERSION_JEU)
+	titre.nouvelle_partie.connect(_nouvelle_partie)
+	titre.continuer.connect(_continuer)
+	titre.quitter.connect(func(): get_tree().quit())
+
+## derrière l'écran titre : la caméra tourne lentement au-dessus de Magnélia
+func _camera_titre(delta: float) -> void:
+	_titre_t += delta
+	var m: Dictionary = WD.lieu("magnolia")
+	var c := Vector3(float(m.x), WD.h0(float(m.x), float(m.z)) + 25.0, float(m.z))
+	var a := 2.3 + _titre_t * 0.018
+	fly_cam.global_position = c + Vector3(cos(a) * 560.0, 170.0, sin(a) * 560.0)
+	fly_cam.look_at(c + Vector3(0, 10, 0), Vector3.UP)
+
+func _nouvelle_partie() -> void:
+	if titre: titre.queue_free(); titre = null
+	etat = "creation"
+	_monde_visible(false)
+	sky.sous_terre = true; sky.ambiance_donjon = Color(0.05, 0.05, 0.07); sky.exposition_sous_terre = 1.15
+	var m: Dictionary = WD.lieu("magnolia")
+	creation = Creation.new(); creation.name = "Creation"
+	interface.add_child(creation)
+	creation.ouvrir(self, Vector3(float(m.x), -5000.0, float(m.z)), perso_actuel)
+	creation.termine.connect(_creation_terminee)
+	creation.retour.connect(func():
+		creation.fermer(); creation = null
+		_monde_visible(true); sky.sous_terre = false
+		_ouvrir_titre())
+
+func _creation_terminee(p: Dictionary) -> void:
+	perso_actuel = p
+	creation.fermer(); creation = null
+	_monde_visible(true); sky.sous_terre = false
+	_appliquer_perso(p)
+	_entrer_en_jeu()
+	var d := _depart_guilde()
+	teleport(d[0].x, d[0].z)
+	rig.yaw = atan2(-(d[1] as Vector3).x, -(d[1] as Vector3).z)
+	player.facing = atan2((d[1] as Vector3).x, (d[1] as Vector3).z)
+	sky.hour = 9.5
+	_sauver()
+	_toast("Bienvenue à Magnélia, %s ! Ta guilde, Drakaina Tail, est juste devant toi." % String(p.get("nom", "Mage")))
+
+func _continuer() -> void:
+	var sv := Sauvegarde.charger()
+	if sv.is_empty():
+		_nouvelle_partie(); return
+	if titre: titre.queue_free(); titre = null
+	perso_actuel = sv.get("perso", {})
+	_appliquer_perso(perso_actuel)
+	_entrer_en_jeu()
+	var pos = sv.get("position", null)
+	if pos is Array and (pos as Array).size() >= 3: teleport(float(pos[0]), float(pos[2]))
+	else:
+		var d := _depart_guilde()
+		teleport(d[0].x, d[0].z)
+	rig.yaw = float(sv.get("regard", 0.0))
+	sky.hour = float(sv.get("heure", 10.0))
+	_toast("Bon retour, %s !" % String(perso_actuel.get("nom", "Mage")))
+
+func _entrer_en_jeu() -> void:
+	etat = "jeu"
+	flying = false; fly_cam.current = false; rig.cam.current = true
+	player.frozen = false
+	hud.visible = true; help.visible = true
+	rig.enabled = true
+	sky.frozen = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+## l'apparence choisie : le bon modèle, ses couleurs, son visage, sa silhouette, sa marque
+func _appliquer_perso(p: Dictionary) -> void:
+	var look: Dictionary = p.get("look", {})
+	var m := String(look.get("model", "fille"))
+	if player.actor.model_name != m: player.changer_modele(m)
+	player.actor.apply_look(look)
+
+## devant la maison de la guilde Drakaina Tail, à Magnélia : [position, direction de la guilde]
+func _depart_guilde() -> Array:
+	for b in villes.liste:
+		if String(b.type) == "guilde" and int(b.get("banniere", -1)) == 0:
+			var a := float(b.angle)
+			var n := Vector3(-sin(a), 0.0, cos(a))
+			var c := Vector3(float(b.c[0]), 0.0, float(b.c[1]))
+			var p := c - n * (float(b.p) * 0.5 + 6.0 + 10.0)
+			return [p, n]
+	var m: Dictionary = WD.lieu("magnolia")
+	return [Vector3(float(m.x), 0, float(m.z)), Vector3.FORWARD]
+
+func _sauver() -> void:
+	if perso_actuel.is_empty() or vue != "" or (test != "" and test != "creation"): return
+	var p := player.global_position
+	if donjon: p = _dehors
+	var l := WD.lieu_proche(p.x, p.z, 1500.0)
+	Sauvegarde.enregistrer({"perso": perso_actuel, "position": [p.x, p.y, p.z], "regard": rig.yaw, "heure": sky.hour,
+		"lieu": String(l.n) if not l.is_empty() else "royaume de Fiora"})
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and etat == "jeu": _sauver()
 
 # ---------------------------------------------------------------- donjons
 func _monde_visible(v: bool) -> void:
@@ -289,12 +410,13 @@ func _fondu() -> void:
 
 func _entrer_donjon(def: Dictionary, dehors: Vector3, regard: Vector3) -> void:
 	if donjon or vue != "" and test == "": return
+	if deplacements: deplacements.quitter_tout(player.global_position)
 	_dehors = dehors; _dehors_regard = regard
 	donjon = Donjon.new(); donjon.name = "Donjon"; add_child(donjon)
 	donjon.construire(def, Vector3(dehors.x, -2600.0, dehors.z))
 	donjon.sortie.connect(func(): _sortir_donjon.call_deferred(true))
 	_monde_visible(false)
-	sky.sous_terre = true; sky.ambiance_donjon = donjon.ambiance
+	sky.sous_terre = true; sky.ambiance_donjon = donjon.ambiance; sky.exposition_sous_terre = 1.9
 	player.sous_terre = true
 	_placer.call_deferred(donjon.depart, donjon.regard)
 	_fondu()
@@ -326,7 +448,13 @@ func _wet(x: float, z: float) -> bool:
 
 func _process(delta: float) -> void:
 	var cp: Vector3 = fly_cam.global_position if flying else rig.cam.global_position
-	if flying and vue == "": _fly(delta)
+	if etat == "creation": return
+	if etat == "jeu" and deplacements: deplacements.tick(delta)
+	if etat == "titre": _camera_titre(delta)
+	elif flying and vue == "": _fly(delta)
+	if etat == "jeu" and vue == "" and test == "":
+		_t_sauve += delta
+		if _t_sauve > 45.0: _t_sauve = 0.0; _sauver()
 	if donjon:
 		# sous terre : le monde du dessus est caché ; on ne tombe pas dans le vide
 		if player.global_position.y < donjon.origine.y - 60.0: _placer(donjon.depart, donjon.regard)
@@ -363,6 +491,11 @@ func _update_hud(cp: Vector3) -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if vue != "": return
+	if etat != "jeu":
+		if e.is_action_pressed("plein_ecran"):
+			var fs0 := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED if fs0 else DisplayServer.WINDOW_MODE_FULLSCREEN)
+		return
 	if map_ui.visible:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			_map_click(e.position)
@@ -371,6 +504,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	if e.is_action_pressed("carte"): _toggle_map()
 	elif e.is_action_pressed("voler"): set_flying(not flying)
+	elif e.is_action_pressed("interagir") and not flying and donjon == null: deplacements.interagir()
+	elif e.is_action_pressed("monture") and not flying: deplacements.touche_monture()
 	elif e.is_action_pressed("plein_ecran"):
 		var fs := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED if fs else DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -385,7 +520,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		_toast("Heure figée" if sky.frozen else "Le temps passe")
 	elif e.is_action_pressed("menu"):
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED: Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		else: get_tree().quit()
+		else:
+			_sauver()
+			get_tree().quit()
 	elif flying and e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		fly_yaw -= e.relative.x * 0.0026
 		fly_pitch = clampf(fly_pitch - e.relative.y * 0.0026, -1.5, 1.5)
@@ -428,6 +565,7 @@ func _fly(delta: float) -> void:
 # ---------------------------------------------------------------- interface
 func _build_ui() -> void:
 	var cl := CanvasLayer.new(); cl.name = "Interface"; add_child(cl)
+	interface = cl
 	var font: Font = load("res://assets/fonts/AlegreyaSans-Medium.ttf")
 	var bold: Font = load("res://assets/fonts/AlegreyaSans-Bold.ttf")
 	hud = Label.new(); hud.position = Vector2(18, 14)
@@ -436,7 +574,7 @@ func _build_ui() -> void:
 	hud.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75)); hud.add_theme_constant_override("outline_size", 6)
 	cl.add_child(hud)
 	help = Label.new()
-	help.text = "Refonte (test) · ZQSD / WASD : marcher · Maj : courir · Espace : sauter · F : voler · M : carte et téléportation · donjons : entre par la porte, ressors par le cercle de lumière · [ ] : heure · P : figer l'heure · F2 : qualité · F11 : plein écran · Échap : souris / quitter"
+	help.text = "Refonte (test) · ZQSD / WASD : marcher · Maj : courir · Espace : sauter · X : siffler, monter ou descendre de cheval · E : barque · F : voler · M : carte et téléportation · donjons : entre par la porte, ressors par le cercle de lumière · [ ] : heure · P : figer l'heure · F2 : qualité · F11 : plein écran · Échap : souris / quitter"
 	help.anchor_top = 1.0; help.anchor_bottom = 1.0; help.offset_top = -34; help.offset_left = 18
 	help.add_theme_font_override("font", font); help.add_theme_font_size_override("font_size", 16)
 	help.add_theme_color_override("font_color", Color(1, 1, 1, 0.92))
@@ -521,6 +659,12 @@ func _one_vue(nm: String, path: String) -> void:
 	if nm.begins_with("donjon:"):
 		await _vue_donjon(nm, path)
 		return
+	if nm.begins_with("creation") or nm == "titre":
+		await _vue_creation(nm, path)
+		return
+	if nm.begins_with("pose:"):
+		await _vue_pose(nm, path)
+		return
 	var v: Array = VUES.get(nm, VUES.plaines)
 	var x := float(v[0]) * WD.WORLD - WD.HALF; var z := float(v[1]) * WD.WORLD - WD.HALF
 	var tx := float(v[3]) * WD.WORLD - WD.HALF; var tz := float(v[4]) * WD.WORLD - WD.HALF
@@ -552,6 +696,115 @@ func _one_vue(nm: String, path: String) -> void:
 	img.save_png(path)
 	print("vue enregistrée : ", path)
 
+## captures des poses : « pose:saut », « pose:chute », « pose:reception », « pose:nage », « pose:crawl », « pose:cheval », « pose:barque »
+func _vue_pose(nm: String, path: String) -> void:
+	var sorte := nm.split(":")[1]
+	sky.hour = 15.5 if heure_vue < 0.0 else heure_vue
+	sky.frozen = true; sky.couverture = 0.35
+	_appliquer_perso(EXEMPLES_PERSO[0])
+	await get_tree().process_frame
+	var bq: Barque = deplacements.barques[0] if not deplacements.barques.is_empty() else null
+	var d := _depart_guilde()
+	var p: Vector3 = d[0]
+	var face := atan2((d[1] as Vector3).x, (d[1] as Vector3).z)
+	var dist := 3.4; var haut := 1.25; var angle := 0.75; var vise := 1.0
+	player.frozen = true
+	var a := player.actor
+	match sorte:
+		"saut", "chute", "reception":
+			p.y = WD.h(p.x, p.z) + (0.75 if sorte != "reception" else 0.0)
+			player.global_position = p
+			a.poses.saut = 1.0 if sorte != "reception" else 0.0
+			a.poses.vy = 4.0 if sorte == "saut" else -8.0
+			a.poses.reception = 1.0 if sorte == "reception" else 0.0
+			a.air = 1.0 if sorte != "reception" else 0.0
+			a.position.y = -0.1 if sorte == "reception" else 0.0
+		"nage", "crawl":
+			if bq:
+				var cote := Vector3(cos(bq.heading), 0, -sin(bq.heading))
+				for k in [5.0, -5.0, 7.0, -7.0, 9.0]:
+					var q: Vector3 = bq.global_position + cote * float(k) + Vector3(sin(bq.heading), 0, cos(bq.heading)) * 2.0
+					if deplacements.profondeur(q.x, q.z) > 1.3: p = q; break
+				face = bq.heading + PI * 0.5
+			var lv: float = eaux.water_level(p.x, p.z)
+			player.global_position = Vector3(p.x, lv - 1.25, p.z)
+			player.swimming = true
+			a.poses.nage = 1.0; a.poses.nage_v = 1.0 if sorte == "crawl" else 0.0
+			a.poses.t = 0.35
+			a.position.y = 1.25 - player._hips_repos() - (0.12 if sorte == "crawl" else 0.42)
+			vise = lv - player.global_position.y + 0.05; haut = vise + 1.15; dist = 3.3; angle = 1.25
+		"cheval":
+			p.y = WD.h(p.x, p.z)
+			player.global_position = p
+			player.facing = face
+			player.mount_up("cheval")
+			a.position = player._seat()
+			dist = 6.0; haut = 1.9; vise = 1.6; angle = 1.0
+		"barque":
+			if bq:
+				player.global_position = bq.global_position
+				player.board(bq)
+				face = bq.heading
+			dist = 9.0; haut = 3.2; vise = 0.8; angle = 0.9
+	player.facing = face
+	a.rotation.y = face
+	var cible := player.global_position + Vector3(0, vise, 0)
+	var dir := Vector3(sin(face + angle), 0, cos(face + angle))
+	fly_cam.global_transform = Transform3D(Basis.IDENTITY, cible + dir * dist + Vector3(0, haut - vise, 0)).looking_at(cible, Vector3.UP)
+	fly_cam.current = true
+	flying = true
+	for i in frames + 2:
+		terrain.update_view(fly_cam.global_position); terrain.update_physics(player.global_position)
+		eaux.follow(fly_cam.global_position)
+		couvert.update_view(fly_cam.global_position)
+		foret.update_view(fly_cam.global_position)
+		RenderingServer.global_shader_parameter_set("lod_center", fly_cam.global_position)
+		RenderingServer.global_shader_parameter_set("player_pos", player.global_position)
+		await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png(path)
+	print("vue enregistrée : ", path)
+	if player.boat: player.leave_boat(p)
+	if player.mount: player.dismount()
+	player.swimming = false
+	a.poses.saut = 0.0; a.poses.reception = 0.0; a.poses.nage = 0.0; a.air = 0.0; a.position = Vector3.ZERO
+
+## captures de l'écran titre et de la création : « titre », « creation:<catégorie>:<exemple> »
+const EXEMPLES_PERSO := [
+	{"nom": "Lyra", "element": "feu", "look": {"model": "fille", "cheveux": "#f2738c", "yeux": "#d9262e", "haut": "#bf1f1f", "details": "#f2f2ed", "bas": "#141417", "chaussures": "#5c3a20",
+		"marque": "ventre", "marque_couleur": "#e6b340", "yeux_taille": 0.45, "regard": 0.35, "sourcils": 0.2, "sourire": 0.4, "crocs": 2, "taille": 1.02}},
+	{"nom": "Kaël", "element": "glace", "look": {"model": "homme", "cheveux": "#1a2159", "yeux": "#80bfff", "haut": "#264099", "details": "#f2f2ed", "bas": "#141417", "chaussures": "#141417",
+		"marque": "main_droite", "marque_couleur": "#d11f29", "regard": 0.6, "sourcils": 0.6, "corpulence": 0.5, "carrure": 0.7, "taille": 1.05, "peau": "#e6c7ad"}},
+	{"nom": "Orion", "element": "foudre", "look": {"model": "ato", "haut": "#e6b340", "peau": "#c8946e", "marque": "epaule_gauche", "marque_couleur": "#1a1a1f", "taille": 1.0}},
+	{"nom": "Selene", "element": "celeste", "look": {"model": "violette", "haut": "#2a6b4a", "peau": "#f2dcc8", "marque": "cuisse_gauche", "marque_couleur": "#8040cc", "taille": 0.98}},
+]
+func _vue_creation(nm: String, path: String) -> void:
+	var parts := nm.split(":")
+	sky.frozen = true
+	if nm == "titre":
+		_ouvrir_titre()
+		sky.hour = 17.4
+		for i in frames + 3:
+			_camera_titre(1.0 / 60.0)
+			terrain.update_view(fly_cam.global_position); eaux.follow(fly_cam.global_position)
+			couvert.update_view(fly_cam.global_position); foret.update_view(fly_cam.global_position)
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png(path)
+		print("vue enregistrée : ", path)
+		titre.queue_free(); titre = null
+		return
+	perso_actuel = (EXEMPLES_PERSO[int(parts[2]) if parts.size() > 2 else 0] as Dictionary).duplicate(true)
+	if parts.size() > 3: perso_actuel.look.marque = parts[3]
+	_nouvelle_partie()
+	creation._categorie(parts[1] if parts.size() > 1 else "base")
+	for i in frames + 20:
+		await get_tree().process_frame
+		if i == 4: creation.instantane()
+	get_viewport().get_texture().get_image().save_png(path)
+	print("vue enregistrée : ", path)
+	creation.fermer(); creation = null
+	_monde_visible(true); sky.sous_terre = false
+	perso_actuel = {}
+
 ## capture dans un donjon : « donjon:<id>:<salle> »
 func _vue_donjon(nm: String, path: String) -> void:
 	var parts := nm.split(":")
@@ -565,7 +818,7 @@ func _vue_donjon(nm: String, path: String) -> void:
 	donjon = Donjon.new(); donjon.name = "Donjon"; add_child(donjon)
 	donjon.construire(e.def, Vector3((e.sortie as Vector3).x, -2600.0, (e.sortie as Vector3).z))
 	_monde_visible(false)
-	sky.sous_terre = true; sky.ambiance_donjon = donjon.ambiance
+	sky.sous_terre = true; sky.ambiance_donjon = donjon.ambiance; sky.exposition_sous_terre = 1.9
 	k = clampi(k, 0, donjon.salles.size() - 1)
 	var s: Dictionary = donjon.salles[k]
 	var c := donjon.origine + Vector3((s.c as Vector2).x, float(s.y), (s.c as Vector2).y)
@@ -609,6 +862,14 @@ func _run_test() -> void:
 		await _test_donjons()
 		get_tree().quit()
 		return
+	if test == "creation":
+		await _test_creation()
+		get_tree().quit()
+		return
+	if test == "montures":
+		await _test_montures()
+		get_tree().quit()
+		return
 	var ok := true
 	# on marche dans la grande rue de chaque ville (le joueur suit la rue)
 	for spot in [["hargeon", Vector2(60, 40)], ["givrelune", Vector2(30, 0)], ["sablor", Vector2(80, 40)], ["kharzem", Vector2(-60, 20)], ["era", Vector2(0, 30)]]:
@@ -642,6 +903,143 @@ func _run_test() -> void:
 	get_tree().quit()
 
 ## donjons : on entre par chaque porte, on marche dans le premier couloir, on ressort par le cercle
+## la monture : on la siffle, elle arrive, on monte, on galope, on descend ; puis une barque : à bord, on navigue, on accoste
+func _attendre_physique(n: int) -> void:
+	for i in n: await get_tree().physics_frame
+
+func _test_montures() -> void:
+	var ok := true
+	etat = "jeu"
+	var d := _depart_guilde()
+	teleport(d[0].x, d[0].z)
+	player.facing = atan2((d[1] as Vector3).x, (d[1] as Vector3).z)
+	await _attendre_physique(30)
+	deplacements.siffler()
+	var arrive := false
+	for i in 60 * 14:
+		await get_tree().physics_frame
+		if deplacements.cheval and deplacements.cheval.state == "attend": arrive = true; break
+	var ch := deplacements.cheval
+	var dc := ch.global_position.distance_to(player.global_position) if ch else 999.0
+	print("monture : %s, à %.1f m" % ["arrivée" if arrive else "pas arrivée", dc])
+	if not arrive or dc > 4.0: print("ÉCHEC : la monture n'est pas venue"); ok = false
+	deplacements.touche_monture()
+	await _attendre_physique(70)
+	if player.mount == null: print("ÉCHEC : pas en selle"); ok = false
+	var p0 := player.global_position
+	player.auto_input = Vector2(0, -1); player.auto_sprint = true
+	await _attendre_physique(60 * 4)
+	player.auto_input = Vector2.ZERO; player.auto_sprint = false
+	await _attendre_physique(30)
+	var parcouru := Vector2(player.global_position.x - p0.x, player.global_position.z - p0.z).length()
+	print("galop : %.1f m en 4 s" % parcouru)
+	if parcouru < 12.0: print("ÉCHEC : la monture n'avance pas"); ok = false
+	deplacements.touche_monture()
+	await _attendre_physique(70)
+	if player.mount != null or deplacements.cheval == null or deplacements.cheval.state != "attend": print("ÉCHEC : descente"); ok = false
+	# barques
+	print("barques : ", deplacements.barques.size())
+	if deplacements.barques.size() < 4: print("ÉCHEC : trop peu de barques"); ok = false
+	for b in deplacements.barques:
+		print("  ", b.get_meta("lieu", "?"), " (%.0f, %.0f) eau %.1f m" % [b.global_position.x, b.global_position.z, deplacements.profondeur(b.global_position.x, b.global_position.z)])
+	if not deplacements.barques.is_empty():
+		var bq: Barque = deplacements.barques[0]
+		var terre := bq.landing_point()
+		var pt := get_node_or_null("Ponton_" + String(bq.name).trim_prefix("Barque_"))
+		if pt == null: print("ÉCHEC : pas de ponton pour la barque"); ok = false
+		if terre == Vector3.INF: print("ÉCHEC : barque %s sans rivage proche" % bq.get_meta("lieu", "?")); ok = false
+		else:
+			# on marche sur le ponton jusqu'au bout (à côté de la barque)
+			player.global_position = terre + Vector3(0, 0.3, 0)
+			await _attendre_physique(20)
+			print("rivage (%.1f, %.1f, %.1f) · joueur (%.1f, %.1f, %.1f) · à %.1f m de la barque · sol %.1f eau %.1f" % [terre.x, terre.y, terre.z,
+				player.global_position.x, player.global_position.y, player.global_position.z,
+				Vector2(player.global_position.x - bq.global_position.x, player.global_position.z - bq.global_position.z).length(), WD.h0(terre.x, terre.z), bq.niveau_ici])
+			deplacements.interagir()
+			if player.boat != bq: print("ÉCHEC : pas à bord"); ok = false
+			else:
+				var b0 := bq.global_position
+				player.auto_input = Vector2(0, -1)
+				await _attendre_physique(60 * 6)
+				player.auto_input = Vector2.ZERO
+				await _attendre_physique(20)
+				var nav := Vector2(bq.global_position.x - b0.x, bq.global_position.z - b0.z).length()
+				var pr := deplacements.profondeur(bq.global_position.x, bq.global_position.z)
+				print("navigation : %.1f m en 6 s, eau sous la coque %.1f m" % [nav, pr])
+				if nav < 10.0: print("ÉCHEC : la barque n'avance pas"); ok = false
+				if pr < 0.4: print("ÉCHEC : la barque est sortie de l'eau"); ok = false
+				# retour au quai, puis on accoste
+				bq.global_position = b0; bq.speed = 0.0
+				await _attendre_physique(5)
+				deplacements.interagir()
+				await _attendre_physique(20)
+				var hors := player.global_position.y - bq.niveau_ici
+				print("accostage : %s, les pieds à %.2f m au-dessus de l'eau" % ["à terre" if player.boat == null else "toujours à bord", hors])
+				if player.boat != null or hors < 0.2: print("ÉCHEC : accostage"); ok = false
+	print("TEST MONTURES : ", "OK" if ok else "ÉCHEC")
+
+## écran titre -> nouvelle partie -> création -> en jeu devant la guilde -> sauvegarde -> « Continuer » la recharge
+## (dans un fichier d'essai : la vraie partie du joueur n'est jamais touchée)
+func _test_creation() -> void:
+	var ok := true
+	var vrai := Sauvegarde.fichier
+	Sauvegarde.fichier = "user://essai_creation.json"
+	Sauvegarde.effacer()
+	_ouvrir_titre()
+	for i in 3: await get_tree().process_frame
+	var textes := []
+	for b in titre.find_children("*", "Button", true, false): textes.append((b as Button).text)
+	if "Continuer" in textes: print("ÉCHEC titre : « Continuer » sans partie enregistrée"); ok = false
+	if not "Nouvelle partie" in textes: print("ÉCHEC titre : pas de « Nouvelle partie »"); ok = false
+	_nouvelle_partie()
+	for i in 5: await get_tree().process_frame
+	if creation == null or creation.acteur == null: print("ÉCHEC création : pas de studio"); ok = false
+	else:
+		for cat in ["base", "corps", "visage", "couleurs", "tenue", "marque", "magie", "nom"]:
+			creation._categorie(cat)
+			await get_tree().process_frame
+			if creation.contenu.get_child_count() == 0: print("ÉCHEC création : catégorie vide ", cat); ok = false
+		creation._hasard()
+		await get_tree().process_frame
+		creation.look.model = "homme"; creation._changer_modele("homme")
+		creation.look.cheveux = Color(0.2, 0.55, 0.9); creation.look.marque = "bras_gauche"; creation.look.taille = 1.04
+		creation.nom = "Essai"; creation.element = "foudre"; creation._maj()
+		await get_tree().process_frame
+		creation.termine.emit(creation.perso())
+	for i in 90: await get_tree().physics_frame
+	if etat != "jeu": print("ÉCHEC : pas en jeu après « Terminer » (", etat, ")"); ok = false
+	if player.actor.model_name != "homme": print("ÉCHEC : modèle ", player.actor.model_name); ok = false
+	var d := _depart_guilde()
+	var ecart := Vector2(player.global_position.x - d[0].x, player.global_position.z - d[0].z).length()
+	var sol := WD.h0(player.global_position.x, player.global_position.z)
+	print("départ : à %.1f m du perron de la guilde, %.2f m au-dessus du sol" % [ecart, player.global_position.y - sol])
+	if ecart > 6.0: print("ÉCHEC : départ loin de la guilde"); ok = false
+	if absf(player.global_position.y - sol) > 3.0: print("ÉCHEC : le joueur n'est pas sur le sol"); ok = false
+	if not Sauvegarde.existe(): print("ÉCHEC : pas de sauvegarde"); ok = false
+	var sv := Sauvegarde.charger()
+	var pe: Dictionary = sv.get("perso", {})
+	print("sauvegarde : ", pe.get("nom", "?"), " · ", pe.get("element", "?"), " · cheveux ", (pe.get("look", {}) as Dictionary).get("cheveux", "?"), " · ", sv.get("lieu", "?"))
+	if String(pe.get("nom", "")) != "Essai" or String(pe.get("element", "")) != "foudre": print("ÉCHEC : sauvegarde incomplète"); ok = false
+	# on « relance » le jeu : écran titre, puis Continuer
+	player.changer_modele("fille"); perso_actuel = {}
+	teleport(float(d[0].x) + 300.0, float(d[0].z))
+	etat = "titre"; _ouvrir_titre()
+	for i in 3: await get_tree().process_frame
+	textes.clear()
+	for b in titre.find_children("*", "Button", true, false): textes.append((b as Button).text)
+	if not "Continuer" in textes: print("ÉCHEC titre : pas de « Continuer » avec une partie"); ok = false
+	_continuer()
+	for i in 30: await get_tree().physics_frame
+	var c: Color = player.actor.look_actuel.get("cheveux", Color.WHITE)
+	var revenu := Vector2(player.global_position.x - d[0].x, player.global_position.z - d[0].z).length()
+	print("continuer : ", perso_actuel.get("nom", "?"), " · modèle ", player.actor.model_name, " · cheveux ", c.to_html(false), " · à %.1f m du départ" % revenu)
+	if player.actor.model_name != "homme" or String(perso_actuel.get("nom", "")) != "Essai": print("ÉCHEC : « Continuer » n'a pas rechargé le personnage"); ok = false
+	if absf(c.b - 0.9) > 0.02: print("ÉCHEC : couleur des cheveux perdue"); ok = false
+	if revenu > 8.0: print("ÉCHEC : « Continuer » ne ramène pas à l'endroit enregistré"); ok = false
+	Sauvegarde.effacer()
+	Sauvegarde.fichier = vrai
+	print("TEST CRÉATION : ", "OK" if ok else "ÉCHEC")
+
 func _test_donjons() -> void:
 	var ok := true
 	print("sites : %d, entrées : %d" % [sites.sites.size(), sites.entrees.size()])

@@ -53,3 +53,17 @@ Projet Godot 4.8 de la refonte (branche « refonte » = version jouable pour le 
 - scripts/world/villes.gd + shaders/batiment.gdshader : maisons et grands bâtiments construits au chargement, par carreaux
   de 64 m (façades, fenêtres, volets, colombages, bardages, moucharabiehs, tuiles, ardoises, chaume, terrasses et neige
   dessinés par le shader ; fenêtres et vitraux allumés la nuit ; murs solides, un corps de collision par carreau)
+- scripts/ui/titre.gd : l'écran titre (Continuer · Nouvelle partie · Quitter), la caméra survole Magnélia derrière
+- scripts/ui/creation.gd : la création du personnage, façon GTA, dans un studio 5 000 m sous Magnélia : modèle, silhouette
+  (taille, corpulence, carrure, tête), visage (yeux, regard, sourcils, bouche, sourire, crocs), teint, cheveux, yeux, tenue
+  (haut, détails, bas, chaussures), marque de guilde (emplacement et couleur), magie, nom ; « Au hasard » et « Terminer ».
+  scripts/actors/actor.gd applique le look : textures teintes ramenées à leur ton de base (la couleur choisie devient celle
+  du tissu), peau teinte canal par canal, formes du visage VRoid, os mis à l'échelle ; la marque est peinte par le shader MToon
+  (addons/Godot-MToon-Shader/mtoon_common.gdshaderinc : marque_tex, marque_monde, marque_couleur) ; tools/ui/marque.py
+  dessine l'emblème. Test : --test=creation (écran titre → création → départ devant la guilde → sauvegarde → Continuer)
+- scripts/game/sauvegarde.gd : la partie de la Refonte (user://refonte_partie.json) : personnage, position, heure
+- scripts/game/deplacements.gd : la monture (X : siffler, elle accourt par un chemin dégagé ; monter, descendre) et les
+  barques (E : monter à bord, accoster) amarrées au bout d'un ponton près des ports, des villes au bord de l'eau et des
+  lacs ; scripts/actors/boat.gd suit le niveau de la mer, des lacs et des fleuves. Test : --test=montures
+- scripts/actors/poses.gd : poses ajoutées aux animations : saut (jambes repliées, bras écartés en retombant), réception,
+  nage (crawl en avançant, sur place sinon). Captures : --vue=pose:saut,pose:chute,pose:reception,pose:nage,pose:crawl,pose:cheval,pose:barque
