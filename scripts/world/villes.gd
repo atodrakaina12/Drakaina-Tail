@@ -18,9 +18,11 @@ const BOIS := 4
 const CATH := 5                # murs de la cathédrale (grandes fenêtres)
 const TOILE := 6               # toiles des étals, bannières
 const EAU := 7
+const TERRASSE := 8            # toit plat (désert)
 
 var mat: ShaderMaterial
-var corps: StaticBody3D
+var corps: StaticBody3D        # corps de collision du carreau en cours
+var corps_carreaux := {}
 var liste := []                # bâtiments chargés (pour les tests)
 
 class Lot:
@@ -38,7 +40,6 @@ var _u2 := Vector2.ZERO
 func setup(foret: Node) -> void:
 	mat = ShaderMaterial.new(); mat.shader = load("res://shaders/batiment.gdshader")
 	mat.set_shader_parameter("bruit", load("res://assets/terrain/bruit.png"))
-	corps = StaticBody3D.new(); corps.name = "Murs"; add_child(corps)
 	for f in DirAccess.get_files_at("res://assets/villes"):
 		if not f.ends_with(".json"): continue
 		var d = JSON.parse_string(FileAccess.get_file_as_string("res://assets/villes/" + f))
@@ -53,6 +54,11 @@ func _choisir(x: float, z: float) -> void:
 	var k := _carreau(x, z)
 	if not lots.has(k): lots[k] = Lot.new()
 	_lot = lots[k]
+	if not corps_carreaux.has(k):
+		var cb := StaticBody3D.new(); cb.name = "Murs_%d_%d" % [k.x, k.y]
+		add_child(cb)
+		corps_carreaux[k] = cb
+	corps = corps_carreaux[k]
 
 func _finir_lot(k: Vector2i) -> void:
 	var L: Lot = lots[k]
@@ -67,7 +73,7 @@ func _finir_lot(k: Vector2i) -> void:
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	m.surface_set_material(0, mat)
 	var mi := MeshInstance3D.new(); mi.mesh = m; mi.position = o
-	mi.visibility_range_end = 7000.0
+	mi.visibility_range_end = 9000.0
 	add_child(mi)
 
 ## couleur des sommets : genre, style (bits), couleurs, étages ; uv2 : longueur du mur, graine
@@ -79,7 +85,13 @@ func _tri(a: Vector3, b: Vector3, c: Vector3, dehors: Vector3, ua: Vector2, ub: 
 	var n := (b - a).cross(c - a)
 	if n.length_squared() < 1e-12: return
 	n = n.normalized()
-	if n.dot(dehors) < 0.0: n = -n
+	# Godot : face avant dans le sens des aiguilles d'une montre (vue de dehors) ;
+	# on remet les sommets dans le bon ordre pour que chaque face regarde vers l'extérieur
+	if n.dot(dehors) > 0.0:
+		var tb := b; b = c; c = tb
+		var tu := ub; ub = uc; uc = tu
+	else:
+		n = -n
 	for t in [[a, ua], [b, ub], [c, uc]]:
 		_lot.v.append(t[0]); _lot.n.append(n); _lot.uv.append(t[1]); _lot.uv2.append(_u2); _lot.c.append(_col)
 
@@ -114,23 +126,34 @@ func _collision_boite(c: Vector3, ax: Vector3, az: Vector3, y0: float, y1: float
 	cs.transform = Transform3D(Basis(bx, Vector3.UP, bz), Vector3(c.x, (y0 + y1) * 0.5, c.z))
 	corps.add_child(cs)
 
-## toit à deux pans : rectangle (c, ax le long du faîtage, az en travers), égout à y_egout, hauteur h
-func _toit(c: Vector3, ax: Vector3, az: Vector3, y_egout: float, h: float, debord: float, couleur: int, graine: float) -> void:
-	var ex := ax.normalized() * (ax.length() + debord)
-	var ez := az.normalized() * (az.length() + debord)
-	var pente_h := h * (az.length() + debord) / maxf(az.length(), 0.01)
-	var y_e := y_egout - (pente_h - h)
-	var f0 := c - ex; var f1 := c + ex          # faîtage
-	var lz := ez.length(); var lx := ex.length() * 2.0
-	var lpan := sqrt(lz * lz + pente_h * pente_h)
+## toit à deux pans : rectangle (c, ax le long du faîtage, az en travers), égout à y_egout, hauteur h ;
+## debord : avancée de l'égout (côtés longs), debord_pignon : avancée au-dessus des pignons
+func _toit(c: Vector3, ax: Vector3, az: Vector3, y_egout: float, h: float, debord: float, couleur: int, graine: float, debord_pignon := 0.05) -> void:
+	var ex := ax.normalized() * (ax.length() + debord_pignon)
+	var nz := az.normalized()
+	var lz0 := az.length()
+	var ez := nz * (lz0 + debord)
+	var y_e := y_egout - h * debord / maxf(lz0, 0.01)        # l'égout descend avec la pente sur l'avancée
+	var f0 := c - ex; var f1 := c + ex                        # faîtage
+	var lx := ex.length() * 2.0
+	var lpan := sqrt((lz0 + debord) * (lz0 + debord) + (h + y_egout - y_e) * (h + y_egout - y_e))
 	_style(TOIT, 0, couleur, 0, lx, graine)
 	for sg: float in [-1.0, 1.0]:
 		var e0 := f0 + ez * sg; var e1 := f1 + ez * sg
 		_quad(Vector3(e0.x, y_e, e0.z), Vector3(e1.x, y_e, e1.z), Vector3(f1.x, y_egout + h, f1.z), Vector3(f0.x, y_egout + h, f0.z),
-			Vector3(ez.x * sg, 2.0, ez.z * sg), Vector2(0.0, 0.0), Vector2(lx, 0.0), Vector2(lx, lpan), Vector2(0.0, lpan))
-		# dessous du débord (sombre, vu d'en bas)
-		_quad(Vector3(e0.x, y_e - 0.12, e0.z), Vector3(e1.x, y_e - 0.12, e1.z), Vector3(f1.x, y_egout + h - 0.12, f1.z), Vector3(f0.x, y_egout + h - 0.12, f0.z),
-			Vector3(-ez.x * sg, -2.0, -ez.z * sg), Vector2(0.0, 0.0), Vector2(lx, 0.0), Vector2(lx, lpan), Vector2(0.0, lpan))
+			Vector3(nz.x * sg, 2.0, nz.z * sg), Vector2(0.0, 0.0), Vector2(lx, 0.0), Vector2(lx, lpan), Vector2(0.0, lpan))
+		# dessous de l'avancée seulement (du bord du toit au mur)
+		if debord > 0.05:
+			var w0 := f0 + nz * lz0 * sg; var w1 := f1 + nz * lz0 * sg
+			_quad(Vector3(e0.x, y_e - 0.1, e0.z), Vector3(e1.x, y_e - 0.1, e1.z), Vector3(w1.x, y_egout - 0.1, w1.z), Vector3(w0.x, y_egout - 0.1, w0.z),
+				Vector3(-nz.x * sg * 0.2, -2.0, -nz.z * sg * 0.2), Vector2(0.0, 0.0), Vector2(lx, 0.0), Vector2(lx, debord), Vector2(0.0, debord))
+
+## case de la porte sur une façade (même découpage en fenêtres que le shader), -1 : pas de porte
+static func case_porte(L: float, pas: float, alea: float) -> int:
+	var nw := maxi(1, int(floor(L / pas)))
+	if L < 3.0: return -1
+	if nw >= 3: return 1 + mini(int(alea * float(nw - 2)), nw - 3)
+	return mini(int(alea * float(nw)), nw - 1)
 
 # ---------------------------------------------------------------- une ville
 func _ville(d: Dictionary, foret: Node) -> void:
@@ -143,6 +166,9 @@ func _ville(d: Dictionary, foret: Node) -> void:
 			"guilde": _guilde(b)
 			"fontaine": _fontaine(b)
 			"etal": _etal(b)
+			"eglise": _eglise(b)
+			"palais": _palais(b)
+			"puits": _puits(b)
 	for q in d.quais: _quai(q)
 	if foret: _arbres(d.arbres, foret)
 
@@ -171,6 +197,7 @@ func _maison(b: Dictionary) -> void:
 	var bas := g.y - 1.2
 	var et := int(b.etages)
 	var haut := base + ETAGE_RDC + ETAGE * float(et - 1)
+	var plat := int(b.get("plat", 0)) == 1
 	var face := int(b.face)
 	# façade sur rue : quel mur
 	var murs := [[c - hx - hz, c + hx - hz, -n], [c + hx - hz, c + hx + hz, t], [c + hx + hz, c - hx + hz, n], [c - hx + hz, c - hx - hz, -t]]
@@ -182,8 +209,18 @@ func _maison(b: Dictionary) -> void:
 		var m: Array = murs[i]
 		var bits := bits_base + (4 if i == face_mur else 0)
 		var L := ((m[1] as Vector3) - (m[0] as Vector3)).length()
-		_style(MUR, bits, couleurs, et, L, graine + 0.1 * i)
-		_mur(m[0], m[1], bas, haut, base, m[2])
+		var cp := case_porte(L, 2.6, float(b.get("porte", 0.5))) if i == face_mur else -1
+		_style(MUR, bits, couleurs, et + 8 * (cp + 1), L, graine + 0.1 * i)
+		_mur(m[0], m[1], bas, haut + (0.7 if plat else 0.0), base, m[2])
+	if plat:
+		# terrasse derrière un petit parapet
+		_style(TERRASSE, 0, couleurs, 0, 1.0, graine)
+		var q := [c - hx - hz, c + hx - hz, c + hx + hz, c - hx + hz]
+		var lx := hx.length() * 2.0; var lz := hz.length() * 2.0
+		_quad(Vector3(q[0].x, haut + 0.05, q[0].z), Vector3(q[1].x, haut + 0.05, q[1].z), Vector3(q[2].x, haut + 0.05, q[2].z), Vector3(q[3].x, haut + 0.05, q[3].z),
+			Vector3.UP, Vector2(0, 0), Vector2(lx, 0), Vector2(lx, lz), Vector2(0, lz))
+		_collision_boite(c, hx, hz, bas, haut + 0.7)
+		return
 	# toit : faîtage le long de la rue, ou pignon sur rue
 	var long_rue := face <= 1      # rue le long de t
 	var ridge_t := long_rue != bool(int(b.pignon))
@@ -198,7 +235,11 @@ func _maison(b: Dictionary) -> void:
 		_style(PIGNON, bits_base, couleurs, et, Lg, graine + 0.5 + 0.2 * sg)
 		_tri(Vector3(p0.x, haut, p0.z), Vector3(p1.x, haut, p1.z), Vector3(e.x, haut + hroof, e.z), rx * sg,
 			Vector2(0.0, haut - base), Vector2(Lg, haut - base), Vector2(Lg * 0.5, haut + hroof - base))
-	_toit(c, rx, rz, haut, hroof, 0.35, int(b.toit), graine)
+	# un peu moins d'ardoise : la ville reste rouge et orangée
+	var toit := int(b.toit)
+	if toit == 3 and int(b.graine) % 2 == 0: toit = 1
+	var deb := float(b.get("debord", 0.35))
+	_toit(c, rx, rz, haut, hroof, deb, toit, graine, 0.04 if deb < 0.5 else deb * 0.7)
 	# cheminée
 	if int(b.cheminee) == 1:
 		var k := 0.25 + 0.5 * graine
@@ -220,15 +261,17 @@ func _hotel_de_ville(b: Dictionary) -> void:
 	var murs := [[c - hx - hz, c + hx - hz, -n], [c + hx - hz, c + hx + hz, t], [c + hx + hz, c - hx + hz, n], [c - hx + hz, c - hx - hz, -t]]
 	for i in 4:
 		var m: Array = murs[i]
-		_style(MUR, 1 + (4 if i == 0 else 0) + 16, 2 * 8 + 3, 3 + 16, ((m[1] as Vector3) - (m[0] as Vector3)).length(), 0.3 + 0.1 * i)
+		var L := ((m[1] as Vector3) - (m[0] as Vector3)).length()
+		var cp := (maxi(1, int(floor(L / 3.6))) / 2) if i == 0 else -1
+		_style(MUR, 1 + (4 if i == 0 else 0) + 16, 2 * 8 + 3, 3 + 8 * (cp + 1), L, 0.3 + 0.1 * i)
 		_mur(m[0], m[1], bas, haut, base, m[2])
 	var hroof := hz.length() * 1.0
 	for sg: float in [-1.0, 1.0]:
 		var e := c + hx * sg
-		_style(PIGNON, 1 + 16, 2 * 8 + 3, 3 + 16, hz.length() * 2.0, 0.7)
+		_style(PIERRE, 0, 0, 0, hz.length() * 2.0, 0.7)
 		_tri(Vector3((e - hz).x, haut, (e - hz).z), Vector3((e + hz).x, haut, (e + hz).z), Vector3(e.x, haut + hroof, e.z), hx * sg,
 			Vector2(0.0, haut - base), Vector2(hz.length() * 2.0, haut - base), Vector2(hz.length(), haut + hroof - base))
-	_toit(c, hx, hz, haut, hroof, 0.5, 3, 0.4)
+	_toit(c, hx, hz, haut, hroof, 0.5, 3, 0.4, 0.15)
 	# beffroi au milieu de la façade (côté place)
 	var tc := c - n * (hz.length() - 3.5)
 	var tw := 3.4
@@ -236,7 +279,7 @@ func _hotel_de_ville(b: Dictionary) -> void:
 	_boite(tc, t * tw, n * tw, base - 1.0, haut + 12.0, base, false)
 	_style(CATH, 2, 0, 0, tw * 2.0, 0.25)
 	_boite(tc, t * (tw - 0.1), n * (tw - 0.1), haut + 4.0, haut + 11.0, haut + 4.0, false)
-	_fleche(tc, tw + 0.3, haut + 12.0, 14.0, 3)
+	_fleche(tc, tw + 0.12, haut + 12.0, 14.0, 3)
 	_collision_boite(c, hx, hz, bas, haut + hroof * 0.6)
 	_collision_boite(tc, t * tw, n * tw, bas, haut + 12.0)
 
@@ -287,15 +330,15 @@ func _cathedrale(b: Dictionary) -> void:
 	var murs := [[c - nef - hl, c + nef - hl, -n], [c + nef - hl, c + nef + hl, t], [c + nef + hl, c - nef + hl, n], [c - nef + hl, c - nef - hl, -t]]
 	for i in 4:
 		var m: Array = murs[i]
-		_style(CATH, 2 + (4 if i == 0 else 0), 0, 0, ((m[1] as Vector3) - (m[0] as Vector3)).length(), 0.5 + 0.1 * i)
+		_style(CATH, 4 if i == 0 else 8, 0, 0, ((m[1] as Vector3) - (m[0] as Vector3)).length(), 0.5 + 0.1 * i)
 		_mur(m[0], m[1], bas, y_nef, base, m[2])
 	var hroof := 7.0 * 1.5
 	for sg: float in [-1.0, 1.0]:
 		var e := c + hl * sg
-		_style(PIGNON, 1 + 16, 0, 0, 14.0, 0.6)
+		_style(PIERRE, 0, 0, 0, 14.0, 0.6)
 		_tri(Vector3((e - nef).x, y_nef, (e - nef).z), Vector3((e + nef).x, y_nef, (e + nef).z), Vector3(e.x, y_nef + hroof, e.z), hl * sg,
 			Vector2(0.0, y_nef - base), Vector2(14.0, y_nef - base), Vector2(7.0, y_nef + hroof - base))
-	_toit(c, hl, nef, y_nef, hroof, 0.4, 3, 0.8)
+	_toit(c, hl, nef, y_nef, hroof, 0.4, 3, 0.8, 0.0)
 	_collision_boite(c, nef, hl, bas, y_nef + hroof * 0.6)
 	# deux tours sur la façade, avec leurs flèches
 	for sg: float in [-1.0, 1.0]:
@@ -305,11 +348,11 @@ func _cathedrale(b: Dictionary) -> void:
 		_boite(tc, t * r, n * r, bas, base + 38.0, base, false)
 		_style(CATH, 2, 0, 0, r * 2.0, 0.7)
 		_boite(tc, t * (r - 0.05), n * (r - 0.05), base + 27.0, base + 37.0, base + 27.0, false)
-		_fleche(tc, r + 0.2, base + 38.0, 24.0, 3)
+		_fleche(tc, r + 0.1, base + 38.0, 24.0, 3)
 		_collision_boite(tc, t * r, n * r, bas, base + 38.0)
 	# chevet (abside) : demi-octogone au bout de la nef
 	var ac := c + hl
-	_style(CATH, 2, 0, 0, 5.4, 0.9)
+	_style(CATH, 1, 0, 0, 5.4, 0.9)
 	var pts := []
 	for k in 5:
 		var an := PI * float(k) / 4.0
@@ -321,7 +364,7 @@ func _cathedrale(b: Dictionary) -> void:
 		_style(TOIT, 1, 3, 0, 5.4, 0.9)
 		_tri(Vector3(a.x, base + 19.0, a.z), Vector3(b2.x, base + 19.0, b2.z), Vector3(ac.x, base + 27.0, ac.z), Vector3(mid.x, 1.5, mid.z),
 			Vector2(0, 0), Vector2(5.4, 0), Vector2(2.7, 9.0))
-		_style(CATH, 2, 0, 0, 5.4, 0.9)
+		_style(CATH, 1, 0, 0, 5.4, 0.9)
 	_collision_boite(ac + n * 3.5, t * 7.0, n * 3.5, bas, base + 19.0)
 
 # ---------------------------------------------------------------- maison de la guilde Drakaina Tail
@@ -338,24 +381,31 @@ func _guilde(b: Dictionary) -> void:
 	var murs := [[c - hx - hz, c + hx - hz, -n], [c + hx - hz, c + hx + hz, t], [c + hx + hz, c - hx + hz, n], [c - hx + hz, c - hx - hz, -t]]
 	for i in 4:
 		var m: Array = murs[i]
-		_style(MUR, 1 + 2 + (4 if i == 0 else 0) + 32, 1 * 8 + 1, 3 + 32, ((m[1] as Vector3) - (m[0] as Vector3)).length(), 0.2 + 0.1 * i)
+		_style(MUR, 1 + 2 + (4 if i == 0 else 0) + 32, 1 * 8 + 1, 3, ((m[1] as Vector3) - (m[0] as Vector3)).length(), 0.2 + 0.1 * i)
 		_mur(m[0], m[1], bas, haut, base, m[2])
 	var hroof := hz.length() * 1.15
 	for sg: float in [-1.0, 1.0]:
 		var e := c + hx * sg
-		_style(PIGNON, 1 + 2 + 32, 1 * 8 + 1, 3 + 32, hz.length() * 2.0, 0.6)
+		_style(PIGNON, 1 + 2 + 32, 1 * 8 + 1, 3, hz.length() * 2.0, 0.6)
 		_tri(Vector3((e - hz).x, haut, (e - hz).z), Vector3((e + hz).x, haut, (e + hz).z), Vector3(e.x, haut + hroof, e.z), hx * sg,
 			Vector2(0.0, haut - base), Vector2(hz.length() * 2.0, haut - base), Vector2(hz.length(), haut + hroof - base))
-	_toit(c, hx, hz, haut, hroof, 0.6, 0, 0.5)
+	_toit(c, hx, hz, haut, hroof, 0.6, 0, 0.5, 0.3)
 	# avant-corps de l'entrée, avec un pignon sur la façade
 	var ec := c - hz - n * 3.0
 	var ex := t * 6.0; var ez := n * 3.0
-	_style(MUR, 1 + 2 + 4 + 32, 1 * 8 + 1, 2 + 32, 12.0, 0.9)
-	_boite(ec, ex, ez, bas, base + 9.0, base, false)
+	# avant-corps : sa façade (vers la rivière) porte la grande entrée au milieu
+	var pe := [ec - ex - ez, ec + ex - ez, ec + ex + ez, ec - ex + ez]
+	for i in 4:
+		var a2: Vector3 = pe[i]; var b2: Vector3 = pe[(i + 1) % 4]
+		var mid := (a2 + b2) * 0.5 - ec
+		var L2 := (b2 - a2).length()
+		var cp2 := (maxi(1, int(floor(L2 / 2.6))) / 2) if i == 0 else -1
+		_style(MUR, 1 + 2 + 32 + (4 if i == 0 else 0), 1 * 8 + 1, 2 + 8 * (cp2 + 1), L2, 0.9)
+		_mur(a2, b2, bas, base + 9.0, base, Vector3(mid.x, 0, mid.z))
 	_style(PIGNON, 1 + 2 + 32, 1 * 8 + 1, 2 + 32, 12.0, 0.95)
 	_tri(Vector3((ec - ex - ez).x, base + 9.0, (ec - ex - ez).z), Vector3((ec + ex - ez).x, base + 9.0, (ec + ex - ez).z), Vector3((ec - ez).x, base + 15.0, (ec - ez).z),
 		-n, Vector2(0, 9.0), Vector2(12.0, 9.0), Vector2(6.0, 15.0))
-	_toit(ec, ez, ex, base + 9.0, 6.0, 0.4, 0, 0.7)
+	_toit(ec, ez, ex, base + 9.0, 6.0, 0.4, 0, 0.7, 0.2)
 	_collision_boite(ec, ex, ez, bas, base + 9.0)
 	# tour de la guilde (au coin), haute, avec sa flèche et ses bannières
 	var tc := c + hx - t * 4.5 - hz + n * 4.5
@@ -364,16 +414,145 @@ func _guilde(b: Dictionary) -> void:
 	_boite(tc, t * r, n * r, bas, base + 30.0, base, false)
 	_style(CATH, 2, 0, 0, r * 2.0, 0.45)
 	_boite(tc, t * (r - 0.05), n * (r - 0.05), base + 21.0, base + 29.0, base + 21.0, false)
-	_fleche(tc, r + 0.3, base + 30.0, 13.0, 0)
+	_fleche(tc, r + 0.12, base + 30.0, 13.0, 0)
 	_collision_boite(tc, t * r, n * r, bas, base + 30.0)
 	# bannières de la guilde sur la façade (rouge et or, l'emblème au milieu)
 	for k: float in [-1.0, 1.0]:
 		var bc := c - hz - n * 0.12 + t * (hx.length() * 0.55 * k)
-		_style(TOILE, 8, 0, 0, 2.6, 0.5)
+		_style(TOILE, 8, int(b.get("banniere", 0)), 0, 2.6, 0.5)
 		_quad(Vector3((bc - t * 1.3).x, base + 4.5, (bc - t * 1.3).z), Vector3((bc + t * 1.3).x, base + 4.5, (bc + t * 1.3).z),
 			Vector3((bc + t * 1.3).x, haut - 0.6, (bc + t * 1.3).z), Vector3((bc - t * 1.3).x, haut - 0.6, (bc - t * 1.3).z), -n,
 			Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1))
 	_collision_boite(c, hx, hz, bas, haut + hroof * 0.6)
+
+# ---------------------------------------------------------------- église (ou chapelle)
+func _eglise(b: Dictionary) -> void:
+	var ax: Array = _axes(b)
+	var t: Vector3 = ax[0]; var n: Vector3 = ax[1]
+	var c := Vector3(float(b.c[0]), 0.0, float(b.c[1]))
+	_choisir(c.x, c.z)
+	var grande := int(b.get("grande", 1)) == 1
+	var W := float(b.l); var Lg := float(b.p)
+	var hw := t * (W * 0.5)
+	var tour := 6.0 if grande else 3.6
+	var lnef := Lg - tour
+	var cn := c + n * (tour * 0.5)                     # nef derrière la tour (la façade et la tour du côté -n)
+	var hl := n * (lnef * 0.5)
+	var g := _sol_rect(c, hw, n * (Lg * 0.5))
+	var base := g.x + 0.3; var bas := g.y - 1.8
+	var hmur := 12.0 if grande else 6.5
+	var murs := [[cn - hw - hl, cn + hw - hl, -n], [cn + hw - hl, cn + hw + hl, t], [cn + hw + hl, cn - hw + hl, n], [cn - hw + hl, cn - hw - hl, -t]]
+	for i in 4:
+		var m: Array = murs[i]
+		_style(CATH, 1 + (0 if grande else 16), 0, 0, ((m[1] as Vector3) - (m[0] as Vector3)).length(), 0.3 + 0.1 * i)
+		_mur(m[0], m[1], bas, base + hmur, base, m[2])
+	var hroof := W * 0.5 * 1.25
+	for sg: float in [-1.0, 1.0]:
+		var e := cn + hl * sg
+		_style(PIERRE, 0, 0, 0, W, 0.6)
+		_tri(Vector3((e - hw).x, base + hmur, (e - hw).z), Vector3((e + hw).x, base + hmur, (e + hw).z), Vector3(e.x, base + hmur + hroof, e.z), hl * sg,
+			Vector2(0.0, hmur), Vector2(W, hmur), Vector2(W * 0.5, hmur + hroof))
+	_toit(cn, hl, hw, base + hmur, hroof, 0.35, 3 if grande else 2, 0.6, 0.05)
+	_collision_boite(cn, hw, hl, bas, base + hmur + hroof * 0.5)
+	# clocher en façade, avec sa flèche ; son mur de devant porte le portail
+	var tc := c - n * (Lg * 0.5 - tour * 0.5)
+	var r := tour * 0.5
+	var htour := (26.0 if grande else 12.0)
+	var pt := [tc - t * r - n * r, tc + t * r - n * r, tc + t * r + n * r, tc - t * r + n * r]
+	for i in 4:
+		var a2: Vector3 = pt[i]; var b2: Vector3 = pt[(i + 1) % 4]
+		var mid := (a2 + b2) * 0.5 - tc
+		_style(CATH, (4 + (0 if grande else 16)) if i == 0 else 2, 0, 0, (b2 - a2).length(), 0.7 + 0.05 * i)
+		_mur(a2, b2, bas, base + htour, base, Vector3(mid.x, 0, mid.z))
+	_fleche(tc, r + 0.08, base + htour, (12.0 if grande else 6.0), 3 if grande else 2)
+	_collision_boite(tc, t * r, n * r, bas, base + htour)
+	# chevet (grande église) : demi-octogone
+	if grande:
+		var ac := cn + hl
+		var pts := []
+		for k in 5:
+			var an := PI * float(k) / 4.0
+			pts.append(ac + t * (cos(an) * W * 0.5) + n * (sin(an) * W * 0.5))
+		for k in 4:
+			var a2: Vector3 = pts[k]; var b2: Vector3 = pts[k + 1]
+			var mid := (a2 + b2) * 0.5 - ac
+			_style(CATH, 1, 0, 0, (b2 - a2).length(), 0.9)
+			_mur(a2, b2, bas, base + hmur - 1.0, base, mid)
+			_style(TOIT, 1, 3, 0, (b2 - a2).length(), 0.9)
+			_tri(Vector3(a2.x, base + hmur - 1.0, a2.z), Vector3(b2.x, base + hmur - 1.0, b2.z), Vector3(ac.x, base + hmur + 4.0, ac.z), Vector3(mid.x, 1.5, mid.z),
+				Vector2(0, 0), Vector2((b2 - a2).length(), 0), Vector2((b2 - a2).length() * 0.5, 5.5))
+		_collision_boite(ac + n * (W * 0.25), hw, n * (W * 0.25), bas, base + hmur)
+
+# ---------------------------------------------------------------- palais (Crocéa)
+func _palais(b: Dictionary) -> void:
+	var ax: Array = _axes(b)
+	var t: Vector3 = ax[0]; var n: Vector3 = ax[1]
+	var c := Vector3(float(b.c[0]), 0.0, float(b.c[1]))
+	_choisir(c.x, c.z)
+	var hx := t * (float(b.l) * 0.5); var hz := n * (float(b.p) * 0.5)
+	var g := _sol_rect(c, hx, hz)
+	var base := g.x + 0.5; var bas := g.y - 2.5
+	var haut := base + 4.2 * 4.0
+	var murs := [[c - hx - hz, c + hx - hz, -n], [c + hx - hz, c + hx + hz, t], [c + hx + hz, c - hx + hz, n], [c - hx + hz, c - hx - hz, -t]]
+	for i in 4:
+		var m: Array = murs[i]
+		var L := ((m[1] as Vector3) - (m[0] as Vector3)).length()
+		var cp := (maxi(1, int(floor(L / 3.6))) / 2) if i == 0 else -1
+		_style(MUR, 1 + 16 + (4 if i == 0 else 0), 7 * 8 + 1, 4 + 8 * (cp + 1), L, 0.2 + 0.1 * i)
+		_mur(m[0], m[1], bas, haut, base, m[2])
+	var hroof := hz.length() * 0.8
+	for sg: float in [-1.0, 1.0]:
+		var e := c + hx * sg
+		_style(PIERRE, 0, 0, 0, hz.length() * 2.0, 0.6)
+		_tri(Vector3((e - hz).x, haut, (e - hz).z), Vector3((e + hz).x, haut, (e + hz).z), Vector3(e.x, haut + hroof, e.z), hx * sg,
+			Vector2(0.0, haut - base), Vector2(hz.length() * 2.0, haut - base), Vector2(hz.length(), haut + hroof - base))
+	_toit(c, hx, hz, haut, hroof, 0.5, 5, 0.3, 0.2)
+	_collision_boite(c, hx, hz, bas, haut + hroof * 0.6)
+	# quatre tours d'angle et un pavillon d'entrée
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			var tc := c + hx * sx + hz * sz
+			var r := 5.5
+			_style(PIERRE, 0, 0, 0, r * 2.0, 0.3)
+			_boite(tc, t * r, n * r, bas, haut + 9.0, base, false)
+			_style(CATH, 2, 0, 0, r * 2.0, 0.35)
+			_boite(tc, t * (r - 0.05), n * (r - 0.05), haut + 2.0, haut + 8.5, haut + 2.0, false)
+			_fleche(tc, r + 0.1, haut + 9.0, 14.0, 5)
+			_collision_boite(tc, t * r, n * r, bas, haut + 9.0)
+	var ec := c - hz - n * 4.0
+	var ex := t * 9.0; var ez := n * 4.0
+	var pe := [ec - ex - ez, ec + ex - ez, ec + ex + ez, ec - ex + ez]
+	for i in 4:
+		var a2: Vector3 = pe[i]; var b2: Vector3 = pe[(i + 1) % 4]
+		var mid := (a2 + b2) * 0.5 - ec
+		var L2 := (b2 - a2).length()
+		var cp2 := (maxi(1, int(floor(L2 / 3.6))) / 2) if i == 0 else -1
+		_style(MUR, 1 + 16 + (4 if i == 0 else 0), 7 * 8 + 1, 3 + 8 * (cp2 + 1), L2, 0.9)
+		_mur(a2, b2, bas, base + 14.0, base, Vector3(mid.x, 0, mid.z))
+	_fleche(ec, 9.2, base + 14.0, 9.0, 5)
+	_collision_boite(ec, ex, ez, bas, base + 14.0)
+
+# ---------------------------------------------------------------- puits (place des villages)
+func _puits(b: Dictionary) -> void:
+	var c := Vector3(float(b.c[0]), 0.0, float(b.c[1]))
+	_choisir(c.x, c.z)
+	var y := WD.h0(c.x, c.z)
+	var R := 1.1
+	_style(PIERRE, 0, 0, 0, 1.0, 0.2)
+	for k in 12:
+		var a0 := TAU * k / 12.0; var a1 := TAU * (k + 1) / 12.0
+		var o0 := Vector3(cos(a0), 0, sin(a0)); var o1 := Vector3(cos(a1), 0, sin(a1))
+		_mur(c + o0 * R, c + o1 * R, y - 0.4, y + 0.85, y, o0 + o1)
+		_quad(Vector3((c + o0 * R).x, y + 0.85, (c + o0 * R).z), Vector3((c + o1 * R).x, y + 0.85, (c + o1 * R).z),
+			Vector3((c + o1 * (R - 0.3)).x, y + 0.85, (c + o1 * (R - 0.3)).z), Vector3((c + o0 * (R - 0.3)).x, y + 0.85, (c + o0 * (R - 0.3)).z),
+			Vector3.UP, Vector2(0, 0), Vector2(0.6, 0), Vector2(0.6, 0.3), Vector2(0, 0.3))
+	_style(BOIS, 0, 0, 0, 1.0, 0.4)
+	for sg: float in [-1.0, 1.0]:
+		_boite(c + Vector3(R - 0.15, 0, 0) * sg, Vector3(0.08, 0, 0), Vector3(0, 0, 0.08), y, y + 2.4, y)
+	_style(TOIT, 0, 2, 0, 2.0, 0.5)
+	_toit(c + Vector3(0, 0, 0), Vector3(R + 0.2, 0, 0), Vector3(0, 0, 0.8), y + 2.3, 0.6, 0.1, 2, 0.5, 0.1)
+	var cs := CollisionShape3D.new(); var cy := CylinderShape3D.new(); cy.radius = R; cy.height = 2.0
+	cs.shape = cy; cs.position = Vector3(c.x, y, c.z); corps.add_child(cs)
 
 # ---------------------------------------------------------------- fontaine, étals
 func _fontaine(b: Dictionary) -> void:

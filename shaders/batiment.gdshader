@@ -4,7 +4,7 @@ render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 // COLOR.r = genre de surface (mur, toit, pierre, pignon, bois, cathédrale, toile, eau),
 // COLOR.g = style (1 : rez-de-chaussée en pierre, 2 : colombages, 4 : façade sur rue, 8 : bannière,
 //           16 : grand bâtiment, 32 : maison de guilde), COLOR.b = crépi * 8 + volets (ou couleur du toit),
-// COLOR.a = nombre d'étages ; UV2 = longueur du mur, graine.
+// COLOR.a = nombre d'étages + 8 × (case de la porte + 1) ; UV2 = longueur du mur, graine.
 // Façades : soubassement et rez-de-chaussée en pierre, crépis de couleur ou colombages, fenêtres
 // à petits bois et volets, portes ; la nuit, une partie des fenêtres s'allume.
 
@@ -43,7 +43,11 @@ vec3 crepi_couleur(int k) {
 	if (k == 2) return vec3(0.60, 0.44, 0.39);    // rose pâle
 	if (k == 3) return vec3(0.68, 0.66, 0.60);    // blanc cassé
 	if (k == 4) return vec3(0.64, 0.57, 0.33);    // jaune paille
-	return vec3(0.47, 0.50, 0.52);                // gris bleuté
+	if (k == 5) return vec3(0.47, 0.50, 0.52);    // gris bleuté
+	if (k == 6) return vec3(0.62, 0.47, 0.30);    // terre crue, sable (désert)
+	if (k == 7) return vec3(0.78, 0.77, 0.72);    // blanc de chaux (sud, Edoria)
+	if (k == 10) return vec3(0.56, 0.32, 0.20);   // terre cuite
+	return vec3(0.5);
 }
 vec3 volet_couleur(int k) {
 	if (k == 0) return vec3(0.10, 0.22, 0.12);
@@ -56,7 +60,8 @@ void fragment() {
 	int genre = int(st.r);
 	int bits = int(st.g);
 	int coul = int(st.b);
-	int etages = int(st.a) % 16;
+	int etages = int(st.a) % 8;
+	int case_porte = int(st.a) / 8 - 1;
 	vec2 uv = UV;
 	float L = info.x;
 	vec3 col = vec3(0.5);
@@ -83,7 +88,7 @@ void fragment() {
 		float ww = grand ? 0.75 : (f == 0 ? 0.55 : 0.48);
 		float y0 = f == 0 ? 0.85 : 0.9, y1 = f == 0 ? 2.45 : 2.3;
 		if (grand) { y0 = 0.9; y1 = 3.3; }
-		bool porte = (bits & 4) != 0 && f == 0 && abs(ci - floor(nw * 0.5)) < 0.5 && !pignon;
+		bool porte = case_porte >= 0 && f == 0 && abs(ci - float(case_porte)) < 0.5 && !pignon;
 		float dw = grand || guilde ? 1.15 : 0.62, dh = grand || guilde ? 3.2 : 2.25;
 		bool fen = L > 2.2 && abs(lx) < ww && fy > y0 && fy < y1 && !porte && v > 0.0;
 		if (pignon) {
@@ -101,7 +106,15 @@ void fragment() {
 		vec3 mur = cr * (0.86 + 0.24 * tx) * (0.92 + 0.16 * h1(vec2(info.y * 31.0, 1.0)));
 		// salissures en bas des murs, coulures sous les fenêtres
 		mur *= 1.0 - 0.18 * (1.0 - smoothstep(0.4, 2.0, v));
-		if (en_pierre) mur = pierre(uv, 0.3, jn);
+		int ck = coul / 8;
+		if (en_pierre || ck == 8) mur = pierre(uv, 0.3, jn);
+		if (ck == 9 && !(en_pierre && f == 0)) {
+			// bardage de planches (chalets, cases de la jungle)
+			float pl = fract(uv.y / 0.24);
+			float hb = h1(vec2(floor(uv.y / 0.24), info.y * 9.0));
+			mur = mix(vec3(0.13, 0.08, 0.045), vec3(0.22, 0.14, 0.08), hb) * (0.8 + 0.35 * texture(bruit, vec2(uv.x * 0.5, uv.y * 4.0)).r);
+			mur *= mix(0.55, 1.0, smoothstep(0.0, 0.12, pl));
+		}
 		// colombages : poutres aux planchers, poteaux entre les fenêtres, croix de Saint-André
 		if ((bits & 2) != 0 && (f >= 1 || pignon) && !fen && !volet) {
 			float bois = 0.0;
@@ -163,8 +176,8 @@ void fragment() {
 		}
 	} else if (genre == 1) {
 		// ---------------------------------------------------------------- tuiles (ou ardoises)
-		int k = coul % 4;
-		bool ardoise = k == 3;
+		int k = coul % 8;
+		bool ardoise = k == 3 || k == 5;
 		float RH = ardoise ? 0.18 : 0.24, TW = ardoise ? 0.3 : 0.27;
 		float row = floor(uv.y / RH);
 		float fy = fract(uv.y / RH);
@@ -172,15 +185,22 @@ void fragment() {
 		float fx = fract((uv.x + row * TW * 0.5) / TW);
 		float h = h1(vec2(cc, row) + info.y * 7.0);
 		vec3 base = k == 0 ? vec3(0.30, 0.085, 0.045) : (k == 1 ? vec3(0.40, 0.16, 0.065) : (k == 2 ? vec3(0.21, 0.095, 0.055) : vec3(0.075, 0.085, 0.10)));
+		if (k == 5) base = vec3(0.06, 0.09, 0.17);
 		col = base * (0.78 + 0.4 * h);
+		if (k == 4) {
+			// chaume : paille en mèches dans le sens de la pente
+			float fib = texture(bruit, vec2(uv.x * 2.5, uv.y * 0.35)).r;
+			col = mix(vec3(0.26, 0.19, 0.08), vec3(0.42, 0.33, 0.15), fib) * (0.85 + 0.25 * texture(bruit, wp.xz / 3.0).g);
+			fy = 0.6;
+		}
 		// chaque rangée recouvre la suivante : ombre en bas, tuiles rondes
 		float sh = smoothstep(0.0, 0.35, fy);
-		float rond = ardoise ? 1.0 : 0.82 + 0.18 * sin(fx * 3.14159);
+		float rond = (ardoise || k == 4) ? 1.0 : 0.82 + 0.18 * sin(fx * 3.14159);
 		col *= mix(0.55, 1.0, sh) * rond;
 		// mousse et usure
 		float m = texture(bruit, wp.xz / 4.0).b;
 		col = mix(col, vec3(0.09, 0.11, 0.05), smoothstep(0.62, 0.85, m) * 0.5);
-		rough = ardoise ? 0.55 : 0.75;
+		rough = ardoise ? 0.55 : (k == 4 ? 0.95 : 0.75);
 		// dessous des débords : sombre
 		if (wn.y < -0.2) { col = vec3(0.06, 0.045, 0.03); rough = 0.9; }
 	} else if (genre == 2) {
@@ -197,13 +217,14 @@ void fragment() {
 		float jn;
 		col = pierre(uv, 0.36, jn) * vec3(1.05, 1.02, 0.96);
 		rough = 0.92;
+		// 2 : baies des clochers, 8 : fenêtres hautes de la nef, 1 : bas-côtés et chevet, 4 : façade
 		float sp = (bits & 2) != 0 ? 2.6 : 4.6;
 		float ci = floor(uv.x / sp);
 		float lx = uv.x - (ci + 0.5) * sp;
 		float v = uv.y;
 		float hw = (bits & 2) != 0 ? 0.55 : 0.95;
-		float v0 = (bits & 2) != 0 ? 1.0 : 3.2;
-		float v1 = (bits & 2) != 0 ? 6.0 : ((L > 30.0) ? 16.5 : 8.5);
+		float v0 = (bits & 2) != 0 ? 1.0 : ((bits & 8) != 0 ? 15.2 : ((bits & 1) != 0 ? 2.8 : 3.2));
+		float v1 = (bits & 2) != 0 ? 6.0 : ((bits & 8) != 0 ? 19.8 : ((bits & 1) != 0 ? 7.6 : 8.8));
 		bool fen = false;
 		if (L > 2.5 && abs(lx) < hw && v > v0) {
 			if (v < v1) fen = true;
@@ -219,15 +240,17 @@ void fragment() {
 		bool rosace = false;
 		bool portail = false;
 		if ((bits & 4) != 0) {
-			float rr = length(vec2(uv.x - L * 0.5, v - 15.5));
-			if (rr < 3.2) { rosace = true; fen = rr < 3.0; }
+			bool petite = (bits & 16) != 0;
+			float rv = petite ? 5.4 : 15.5, rr0 = petite ? 1.1 : 3.2;
+			float rr = length(vec2(uv.x - L * 0.5, v - rv));
+			if (rr < rr0) { rosace = true; fen = rr < rr0 - 0.2; }
 			float px = abs(uv.x - L * 0.5);
-			fen = fen && !(px < 2.2 && v < 9.0);
-			if (px < 2.4 && v > -0.5) {
-				// arc brisé du portail : 4,4 m de large, 7 m sous la clé
-				float r = 2.4 * 1.6;
-				float dy = v - 4.6;
-				portail = v < 4.6 || (length(vec2(px + (r - 2.4), dy)) < r && dy < r * 0.85);
+			float pw = petite ? 1.1 : 2.4, ph = petite ? 2.4 : 4.6;
+			fen = fen && !(px < pw + 0.3 && v < ph + 4.0) || (rosace && fen);
+			if (px < pw && v > -0.5) {
+				float r = pw * 1.6;
+				float dy = v - ph;
+				portail = v < ph || (length(vec2(px + (r - pw), dy)) < r && dy < r * 0.85);
 			}
 		}
 		if (fen) {
@@ -261,7 +284,17 @@ void fragment() {
 		// ---------------------------------------------------------------- toiles des étals, bannières
 		if ((bits & 8) != 0) {
 			vec2 q = uv;
+			int gi = coul;
 			vec3 rouge = vec3(0.30, 0.02, 0.03), dore = vec3(0.65, 0.45, 0.08);
+			if (gi == 1) { rouge = vec3(0.04, 0.09, 0.30); dore = vec3(0.70, 0.72, 0.75); }      // Pégase d'Azur
+			if (gi == 2) { rouge = vec3(0.04, 0.20, 0.10); dore = vec3(0.70, 0.72, 0.75); }      // Écaille de Lamya
+			if (gi == 3) { rouge = vec3(0.65, 0.45, 0.08); dore = vec3(0.04, 0.04, 0.05); }      // Croc de Sabre
+			if (gi == 4) { rouge = vec3(0.20, 0.05, 0.25); dore = vec3(0.65, 0.45, 0.08); }      // Quatuor Cerbère
+			if (gi == 5) { rouge = vec3(0.03, 0.22, 0.26); dore = vec3(0.72, 0.70, 0.60); }      // Nageoire de Sirène
+			if (gi == 6) { rouge = vec3(0.22, 0.12, 0.05); dore = vec3(0.65, 0.45, 0.08); }      // Refuge de Kaït
+			if (gi == 7) { rouge = vec3(0.45, 0.12, 0.25); dore = vec3(0.75, 0.72, 0.65); }      // Collines-aux-Fées
+			if (gi == 8) { rouge = vec3(0.03, 0.03, 0.035); dore = vec3(0.45, 0.04, 0.03); }     // Ogre du Crépuscule
+			if (gi == 9) { rouge = vec3(0.06, 0.12, 0.05); dore = vec3(0.40, 0.38, 0.34); }      // Bois-de-Fer
 			col = rouge;
 			float bord = step(min(min(q.x, 1.0 - q.x), q.y), 0.06);
 			vec2 e = vec2((q.x - 0.5) * 2.6, (q.y - 0.62) * 4.6);
@@ -278,6 +311,11 @@ void fragment() {
 			col = mix(c1, c2, step(0.5, fract(uv.x / 0.5)));
 			rough = 0.9;
 		}
+	} else if (genre == 8) {
+		// terrasse : enduit de terre, quelques taches
+		vec3 cr = crepi_couleur(coul / 8);
+		col = cr * 0.9 * (0.85 + 0.25 * texture(bruit, wp.xz / 2.3).g);
+		rough = 0.95;
 	} else if (genre == 7) {
 		vec2 r = texture(bruit, wp.xz / 1.7 + TIME * 0.03).rg - 0.5;
 		col = vec3(0.015, 0.035, 0.04);

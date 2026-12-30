@@ -31,8 +31,13 @@ func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, dehors: Vector3, ua: 
 	var n := (b - a).cross(d - a)
 	if n.length_squared() < 1e-10: n = (c - b).cross(a - b)
 	n = n.normalized()
-	if n.dot(dehors) < 0.0: n = -n
-	for t in [[a, ua], [b, ub], [c, uc], [a, ua], [c, uc], [d, ud]]:
+	# face avant de Godot : sommets dans le sens des aiguilles d'une montre vus de dehors
+	var tris := [[a, ua], [b, ub], [c, uc], [a, ua], [c, uc], [d, ud]]
+	if n.dot(dehors) > 0.0:
+		tris = [[a, ua], [c, uc], [b, ub], [a, ua], [d, ud], [c, uc]]
+	else:
+		n = -n
+	for t in tris:
 		_v.append(t[0]); _n.append(n); _uv.append(t[1])
 
 ## pavé (boîte) quelconque : centre, axes (demi-longueurs comprises)
