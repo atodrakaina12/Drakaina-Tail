@@ -98,7 +98,8 @@ func _actor() -> Actor:
 func _peut_agir() -> bool:
 	if not actif or ko or jeu.etat != "jeu" or jeu.flying or jeu.pause_menu != null: return false
 	if jeu.map_ui.visible or jeu.dialogue.ouvert() or jeu.player.boat != null or jeu.player.swimming: return false
-	if jeu.get("journal") != null or jeu.get("boutique") != null or jeu.get("menu_mage") != null: return false
+	if jeu.get("journal") != null or jeu.get("boutique") != null or jeu.get("menu_mage") != null or jeu.get("menu_social") != null: return false
+	if jeu.get("discussion") and jeu.discussion.ouverte: return false
 	return true
 
 # ---------------------------------------------------------------- commandes

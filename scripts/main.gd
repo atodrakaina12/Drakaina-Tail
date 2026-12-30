@@ -13,7 +13,7 @@ var eaux: Eaux
 var ponts: Ponts
 var villes: Villes
 var sites: Sites
-const VERSION_JEU := "Refonte 0.15.0 (test)"
+const VERSION_JEU := "Refonte 0.16.0 (test)"
 var etat := "jeu"                   # « titre », « creation » ou « jeu »
 var titre: EcranTitre
 var creation: Creation
@@ -33,6 +33,11 @@ var commerces: Commerces           # épiciers, armuriers, auberges, coches (ét
 var coffres: Coffres               # les coffres des donjons
 var boutique: Boutique             # la boutique ouverte
 var menu_mage: MenuMage            # I : sac, équipement, personnage
+var compte: Compte                 # le compte Drakaina Tail et la sauvegarde en ligne (étape 17)
+var social: Social                 # amis, discussion, groupe, guildes
+var discussion: BoiteDiscussion    # T : discuter
+var joueurs: AutresJoueurs         # les autres joueurs de la Refonte dans le monde
+var menu_social: MenuSocial        # O : amis et guildes
 var pause_menu: MenuPause          # Échap en jeu
 var crash_precedent := ""          # le jeu s'est fermé tout seul la dernière fois : pendant quoi
 var _parle_a: Habitants.Habitant = null
@@ -264,6 +269,21 @@ func _ready():
 	commerces.setup(self)
 	coffres = Coffres.new(); coffres.name = "Coffres"; add_child(coffres)
 	coffres.setup(self)
+	Compte.interdit = test != "" or vue != ""
+	compte = Compte.new(); compte.name = "Compte"; add_child(compte)
+	social = Social.new(); social.name = "Social"; add_child(social)
+	social.C = compte
+	social.me_info = _moi_reseau
+	social.note.connect(func(t: String, _k: String): if etat == "jeu": _toast(t))
+	discussion = BoiteDiscussion.new(); discussion.name = "Discussion"; interface.add_child(discussion)
+	discussion.setup(social, compte)
+	discussion.ferme.connect(func():
+		rig.menu_open = menu_social != null
+		if etat == "jeu" and menu_social == null: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED)
+	joueurs = AutresJoueurs.new(); joueurs.name = "AutresJoueurs"; add_child(joueurs)
+	joueurs.setup(self)
+	compte.session_changed.connect(_session_compte)
+	if not Compte.interdit: compte.boot()
 	if vue == "" and test == "": Reglages.appliquer(self)
 	if heure >= 0.0: sky.hour = heure
 	if nuages_test >= 0.0: sky.couverture = nuages_test
@@ -430,6 +450,11 @@ func _sauver() -> void:
 	if quetes: d["quetes"] = quetes.vers_dict()
 	if coffres: d["coffres"] = coffres.vers_dict()
 	Sauvegarde.enregistrer(d)
+	if compte and compte.logged() and not compte.offline:
+		var e: Dictionary = Sauvegarde._vers_json(d)
+		e["version"] = Sauvegarde.VERSION; e["date"] = Time.get_datetime_string_from_system()
+		compte.cloud_put(e)
+		compte.heartbeat(combat.heros.niveau if combat else 1)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
@@ -512,6 +537,8 @@ func _retour_titre() -> void:
 	if journal: _fermer_journal()
 	if boutique: fermer_boutique()
 	if menu_mage: _fermer_menu_mage()
+	if menu_social: _fermer_social()
+	if discussion and discussion.ouverte: discussion.fermer()
 	if combat: combat.desactiver()
 	_ouvrir_titre()
 
@@ -664,6 +691,10 @@ func _unhandled_input(e: InputEvent) -> void:
 		_ouvrir_journal(); return
 	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).physical_keycode == KEY_I and not dialogue.ouvert():
 		_ouvrir_menu_mage(); return
+	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).physical_keycode == KEY_O and not dialogue.ouvert():
+		_ouvrir_social(); return
+	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).physical_keycode in [KEY_T, KEY_ENTER, KEY_KP_ENTER] and not dialogue.ouvert() and discussion.visible:
+		ouvrir_discussion(""); get_viewport().set_input_as_handled(); return
 	if e.is_action_pressed("interagir") and donjon and coffres and coffres.proche() >= 0:
 		coffres.ouvrir(coffres.proche()); return
 	if e.is_action_pressed("carte"): _toggle_map()
@@ -744,7 +775,7 @@ func _build_ui() -> void:
 	hud.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75)); hud.add_theme_constant_override("outline_size", 6)
 	cl.add_child(hud)
 	help = Label.new()
-	help.text = "ZQSD : marcher · Maj : courir · Espace : sauter · clic gauche : frapper · 1-4 : sorts · 5 : potion · 6 : éther · clic droit : esquiver · Tab : cible · E : parler · J : quêtes · I : sac · X : monture · M : carte · F : voler · Échap : menu"
+	help.text = "ZQSD : marcher · Maj : courir · Espace : sauter · clic gauche : frapper · 1-4 : sorts · 5 : potion · 6 : éther · clic droit : esquiver · Tab : cible · E : parler · J : quêtes · I : sac · O : amis · T : discuter · X : monture · M : carte · F : voler · Échap : menu"
 	help.anchor_top = 1.0; help.anchor_bottom = 1.0; help.offset_top = -34; help.offset_left = 18
 	help.add_theme_font_override("font", font); help.add_theme_font_size_override("font_size", 16)
 	help.add_theme_color_override("font_color", Color(1, 1, 1, 0.92))
@@ -835,6 +866,63 @@ func _fermer_menu_mage() -> void:
 	rig.menu_open = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	SonsMonde.ui("fermer")
+
+# ---------------------------------------------------------------- en ligne : compte, amis, discussion (étape 17)
+func _session_compte() -> void:
+	if compte.logged() and not compte.offline: social.start()
+	else: social.stop()
+
+## ce que les amis voient de nous (position, apparence, niveau…)
+func _moi_reseau() -> Dictionary:
+	if etat != "jeu" or player == null or flying: return {}
+	var p := player.global_position
+	var look: Dictionary = Sauvegarde._vers_json(Actor.look_complet(perso_actuel.get("look", {})))
+	var H: Heros = combat.heros
+	return {"x": p.x, "y": p.y, "z": p.z, "r": player.facing, "m": player.mount != null, "lv": H.niveau, "hp": [roundi(H.pv), roundi(H.pv_max())],
+		"mp": [roundi(H.pm), roundi(H.pm_max())], "nm": String(perso_actuel.get("nom", "Mage")), "look": look,
+		"room": String(donjon.def.get("id", "")) if donjon else ""}
+
+func ouvrir_discussion(chan: String) -> void:
+	if not discussion.visible: _toast("Connecte-toi (O, onglet Compte) pour discuter."); return
+	discussion.ouvrir(chan)
+	rig.menu_open = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+func _ouvrir_social(depart := "amis") -> void:
+	if menu_social: return
+	menu_social = MenuSocial.new(); menu_social.name = "MenuSocial"
+	interface.add_child(menu_social)
+	menu_social.construire(self, depart if compte.logged() else "compte")
+	menu_social.ferme.connect(_fermer_social)
+	rig.menu_open = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	SonsMonde.ui("ouvrir")
+
+func _fermer_social() -> void:
+	if menu_social == null: return
+	menu_social.queue_free(); menu_social = null
+	rig.menu_open = discussion.ouverte
+	if not discussion.ouverte: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	SonsMonde.ui("fermer")
+
+func rejoindre_ami(id: String) -> void:
+	var p = social.join_friend(id)
+	if p is Vector3:
+		_fermer_social()
+		teleport((p as Vector3).x, (p as Vector3).z)
+		_toast("Te voici à côté de ton ami.")
+
+## reprendre la partie enregistrée en ligne : elle devient la partie de cet ordinateur
+func reprendre_en_ligne(partie: Dictionary) -> void:
+	if partie.is_empty(): return
+	var en_jeu := etat == "jeu"
+	if en_jeu:
+		_fermer_social()
+		_retour_titre()
+	Sauvegarde.enregistrer(partie)
+	if titre: titre.queue_free(); titre = null
+	_continuer()
+	_toast("Partie en ligne reprise.")
 
 var _marques_carte: Array[Label] = []
 func _map_rect() -> Rect2:
@@ -1351,6 +1439,10 @@ func _run_test() -> void:
 		return
 	if test == "commerces":
 		await _test_commerces()
+		get_tree().quit()
+		return
+	if test == "social":
+		await _test_social()
 		get_tree().quit()
 		return
 	if test == "creation_stress":
@@ -2350,6 +2442,48 @@ func _test_commerces() -> void:
 	print("enregistrement : bâton %s, sac %s, coffres ouverts %s" % [String(H2.equipe.arme), str(H2.sac), str(coffres.vers_dict())])
 	if String(H2.equipe.arme) != String(H.equipe.arme) or str(coffres.vers_dict()) != str(cd): print("ÉCHEC : enregistrement"); ok = false
 	print("TEST commerces : OK" if ok else "TEST commerces : ÉCHEC")
+
+## --test=social (hors ligne : rien ne part vers le serveur) : le compte, le menu des amis et la discussion se montrent
+## sans compte connecté ; ce que les amis voient de nous ; un ami de la Refonte apparaît dans le monde, pas celui d'une
+## autre version ; la sauvegarde en ligne ne part pas sans compte
+func _test_social() -> void:
+	var ok := true
+	var pj := {"nom": "Essai", "element": "celeste", "look": {}}
+	perso_actuel = pj
+	_appliquer_perso(pj)
+	_entrer_en_jeu()
+	combat.activer(pj, {}); quetes.depuis_dict({})
+	print("serveur interdit pendant l'essai : %s ; connecté : %s" % [str(Compte.interdit), str(compte.logged())])
+	if not Compte.interdit or compte.logged(): print("ÉCHEC : l'essai pourrait parler au serveur"); ok = false
+	_ouvrir_social()
+	await get_tree().process_frame
+	var onglet := menu_social.onglet if menu_social else "?"
+	var champs := menu_social.find_children("*", "LineEdit", true, false).size() if menu_social else 0
+	print("menu des amis : ouvert %s, onglet « %s », %d champs (e-mail, mot de passe)" % [str(menu_social != null), onglet, champs])
+	if menu_social == null or onglet != "compte" or champs < 2: print("ÉCHEC : le menu des amis sans compte"); ok = false
+	for o in ["amis", "groupe", "guildes"]:
+		menu_social.onglet = o; menu_social.remplir()
+		await get_tree().process_frame
+	_fermer_social()
+	print("discussion visible sans compte : %s" % str(discussion.visible))
+	if discussion.visible: print("ÉCHEC : la discussion sans compte"); ok = false
+	var moi := _moi_reseau()
+	print("ce que les amis voient : niveau %d, PV %s, nom %s, apparence %d clés, salle « %s »" % [int(moi.get("lv", 0)), str(moi.get("hp", [])), String(moi.get("nm", "")), (moi.get("look", {}) as Dictionary).size(), String(moi.get("room", "?"))])
+	if moi.is_empty() or (moi.get("look", {}) as Dictionary).is_empty(): print("ÉCHEC : la position partagée"); ok = false
+	# un ami de la Refonte à côté de nous, un autre dans la 2.2.1
+	var p := player.global_position
+	social.ghosts["ami_test"] = {"x": p.x + 3.0, "y": p.y, "z": p.z, "r": 0.0, "t": social.now(), "m": false, "monde": "refonte", "room": "", "look": moi.look, "bub": "Salut !", "bub_t": social.now()}
+	social.ghosts["ami_autre"] = {"x": p.x - 3.0, "y": p.y, "z": p.z, "r": 0.0, "t": social.now(), "m": false, "monde": "autre", "room": ""}
+	await _attendre(0.6)
+	print("joueurs dans le monde : %s" % str(joueurs.corps.keys()))
+	if not joueurs.corps.has("ami_test") or joueurs.corps.has("ami_autre"): print("ÉCHEC : les amis dans le monde"); ok = false
+	social.ghosts.clear()
+	await _attendre(0.3)
+	if not joueurs.corps.is_empty(): print("ÉCHEC : l'ami parti reste affiché"); ok = false
+	_sauver()
+	print("sauvegarde en ligne sans compte : %s" % str(compte._pending_save.is_empty()))
+	if not compte._pending_save.is_empty(): print("ÉCHEC : sauvegarde en ligne sans compte"); ok = false
+	print("TEST social : OK" if ok else "TEST social : ÉCHEC")
 
 func _test_donjons() -> void:
 	var ok := true

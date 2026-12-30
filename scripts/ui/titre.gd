@@ -83,6 +83,7 @@ func construire(partie: Dictionary, version: String, jeu: Node = null, crash := 
 		if partie.is_empty(): nouvelle_partie.emit()
 		else: _confirmer.popup_centered())
 	if premier == null: premier = bn
+	_bouton("Compte", "compte").pressed.connect(func(): _ouvrir_panneau("compte"))
 	_bouton("Réglages", "reglages").pressed.connect(func(): _ouvrir_panneau("reglages"))
 	_bouton("Crédits", "credits").pressed.connect(func(): _ouvrir_panneau("credits"))
 	_bouton("Quitter", "quitter").pressed.connect(func(): quitter.emit())
@@ -184,6 +185,25 @@ func _ouvrir_panneau(quoi: String) -> void:
 		r.construire(_jeu)
 		r.ferme.connect(_fermer_panneau)
 		_panneau = r
+	elif quoi == "compte" and _jeu and _jeu.get("compte"):
+		var pan := PanelContainer.new()
+		pan.add_theme_stylebox_override("panel", StyleUI.panneau())
+		pan.mouse_filter = Control.MOUSE_FILTER_STOP
+		add_child(pan)
+		var vb := VBoxContainer.new(); vb.add_theme_constant_override("separation", 12)
+		pan.add_child(vb)
+		var tete := HBoxContainer.new(); vb.add_child(tete)
+		var tt := StyleUI.titre("Compte", 32); tt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tete.add_child(tt)
+		var bx := StyleUI.bouton("✕", false, 18); bx.alignment = HORIZONTAL_ALIGNMENT_CENTER; bx.custom_minimum_size = Vector2(44, 40)
+		bx.pressed.connect(_fermer_panneau)
+		tete.add_child(bx)
+		var pc := PanneauCompte.new(); vb.add_child(pc); pc.construire(_jeu)
+		pc.reprendre.connect(func(partie: Dictionary): _jeu.reprendre_en_ligne(partie))
+		_panneau = pan
+		pan.anchor_left = 0.5; pan.anchor_right = 0.5; pan.anchor_top = 0.5; pan.anchor_bottom = 0.5
+		pan.offset_left = -20.0; pan.offset_right = 540.0; pan.offset_top = -280.0; pan.offset_bottom = 280.0
+		return
 	else:
 		var pan := PanelContainer.new()
 		pan.add_theme_stylebox_override("panel", StyleUI.panneau())

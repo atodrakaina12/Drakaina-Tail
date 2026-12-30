@@ -114,6 +114,9 @@ class Icone extends Control:
 				draw_colored_polygon(PackedVector2Array([c + Vector2(-r, -r * 0.35), c + Vector2(-r * 0.45, -r * 0.35), c + Vector2(r * 0.05, -r * 0.85), c + Vector2(r * 0.05, r * 0.85), c + Vector2(-r * 0.45, r * 0.35), c + Vector2(-r, r * 0.35)]), couleur)
 				draw_arc(c + Vector2(r * 0.1, 0), r * 0.55, -0.9, 0.9, 10, couleur, 2.0, true)
 				draw_arc(c + Vector2(r * 0.1, 0), r * 0.9, -0.9, 0.9, 12, couleur, 2.0, true)
+			"compte":
+				draw_circle(c + Vector2(0, -r * 0.38), r * 0.36, couleur)
+				draw_arc(c + Vector2(0, r * 0.62), r * 0.72, PI, TAU, 18, couleur, 2.6, true)
 			_:
 				draw_circle(c, r * 0.4, couleur)
 
