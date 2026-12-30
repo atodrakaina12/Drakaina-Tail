@@ -3,6 +3,12 @@
   "image": "apercu.jpg",
   "history": [
     {
+      "version": "3.0.1",
+      "name": "Le jeu ne se ferme plus à la création ni sur « Continuer »",
+      "date": "2026-12-31",
+      "notes": "- Le modèle du Garçon manquait dans le jeu publié : le jeu se fermait quand on le choisissait, avec la coiffure « Courts en bataille » (ou si « Au hasard » la tirait), et sur « Continuer », à cause des personnages de quêtes qui l'utilisent à Magnélia. Il est de retour\n- Si un modèle ou une coiffure manquait, le jeu prendrait la Fille ou les cheveux d'origine au lieu de se fermer\n- Tes parties sont gardées : « Continuer » reprend là où tu étais"
+    },
+    {
       "version": "3.0.0",
       "name": "Drakaina Tail 3 : la Refonte devient le jeu",
       "date": "2026-12-30",
