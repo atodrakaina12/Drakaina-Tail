@@ -197,7 +197,7 @@ func _ouvrir_panneau(quoi: String) -> void:
 		var bx := StyleUI.bouton("✕", false, 18); bx.alignment = HORIZONTAL_ALIGNMENT_CENTER; bx.custom_minimum_size = Vector2(44, 40)
 		bx.pressed.connect(_fermer_panneau)
 		tete.add_child(bx)
-		vb.add_child(StyleUI.etiquette("Les sons et les musiques du jeu, et leurs auteurs. Merci à eux !", 16, StyleUI.TEXTE_DOUX))
+		vb.add_child(StyleUI.etiquette("Les sons, les musiques, les monstres et les gestes du jeu, et leurs auteurs. Merci à eux !", 16, StyleUI.TEXTE_DOUX))
 		var rt := RichTextLabel.new()
 		rt.custom_minimum_size = Vector2(760, 470)
 		rt.scroll_active = true; rt.selection_enabled = true
@@ -206,7 +206,8 @@ func _ouvrir_panneau(quoi: String) -> void:
 		rt.add_theme_font_size_override("normal_font_size", 15)
 		rt.add_theme_color_override("default_color", Color(0.9, 0.9, 0.93))
 		var txt := FileAccess.get_file_as_string("res://assets/sons/CREDITS.txt")
-		rt.text = txt if txt != "" else "(crédits introuvables)"
+		var txt2 := FileAccess.get_file_as_string("res://assets/monstres/CREDITS.txt")
+		rt.text = (txt + "\n\n" + txt2) if txt != "" else "(crédits introuvables)"
 		vb.add_child(rt)
 		_panneau = pan
 	# à droite du menu, centré verticalement

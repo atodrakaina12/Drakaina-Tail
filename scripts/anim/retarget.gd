@@ -21,8 +21,19 @@ const MAP := {
 	"RightLittleProximal": "RightHandPinky1", "RightLittleIntermediate": "RightHandPinky2", "RightLittleDistal": "RightHandPinky3",
 }
 
+## les animations KayKit (Kay Lousberg, CC0) : squelette sans épaules ni cou ; « wrist » est le poignet
+const MAP_KAYKIT := {
+	"Hips": "hips", "Spine": "spine", "Chest": "chest", "Head": "head",
+	"LeftUpperArm": "upperarm.l", "LeftLowerArm": "lowerarm.l", "LeftHand": "wrist.l",
+	"RightUpperArm": "upperarm.r", "RightLowerArm": "lowerarm.r", "RightHand": "wrist.r",
+	"LeftUpperLeg": "upperleg.l", "LeftLowerLeg": "lowerleg.l", "LeftFoot": "foot.l", "LeftToes": "toes.l",
+	"RightUpperLeg": "upperleg.r", "RightLowerLeg": "lowerleg.r", "RightFoot": "foot.r", "RightToes": "toes.r",
+}
+
 class Src:
 	var skel: Skeleton3D
+	var map: Dictionary = MAP      # os VRM -> os de la source
+	var ref: Dictionary = {}       # os -> rotation locale de la pose de référence (pose T), si elle diffère du repos
 	var model: Transform3D   # squelette -> modèle
 	var anims: Dictionary    # nom -> Animation
 	var prefix: String
@@ -36,9 +47,10 @@ static func node_to_root(n: Node) -> Transform3D:
 		n = n.get_parent()
 	return t
 
-static func load_source(path: String) -> Src:
+static func load_source(path: String, carte := MAP, pose_ref := "") -> Src:
 	var sc: Node = load(path).instantiate()
 	var s := Src.new()
+	s.map = carte
 	s.skel = sc.find_children("*", "Skeleton3D", true, false)[0]
 	s.model = node_to_root(s.skel)
 	s.prefix = "mixamorig_" if s.skel.find_bone("mixamorig_Hips") >= 0 else ""
@@ -59,6 +71,11 @@ static func load_source(path: String) -> Src:
 			if a.track_get_type(t) == Animation.TYPE_ROTATION_3D: tr[bi] = t
 			elif a.track_get_type(t) == Animation.TYPE_POSITION_3D: tp[bi] = t
 		s.track_rot[an] = tr; s.track_pos[an] = tp
+	# la pose de référence (pose T) : les rotations sont reportées « par rapport » à elle
+	if pose_ref != "" and s.anims.has(pose_ref):
+		var a: Animation = s.anims[pose_ref]
+		for bi in s.track_rot[pose_ref]:
+			s.ref[bi] = a.rotation_track_interpolate(s.track_rot[pose_ref][bi], 0.0)
 	s.set_meta("scene", sc)
 	return s
 
@@ -77,11 +94,17 @@ static func _order(sk: Skeleton3D) -> PackedInt32Array:
 		todo = rest
 	return out
 
-static func _global_rests(sk: Skeleton3D, model_basis: Basis) -> Array:
+static func _global_rests(sk: Skeleton3D, model_basis: Basis, ref := {}) -> Array:
 	var out := []
 	out.resize(sk.get_bone_count())
-	for i in sk.get_bone_count():
-		out[i] = model_basis * sk.get_bone_global_rest(i).basis.orthonormalized()
+	if ref.is_empty():
+		for i in sk.get_bone_count():
+			out[i] = model_basis * sk.get_bone_global_rest(i).basis.orthonormalized()
+		return out
+	for i in _order(sk):
+		var lr: Basis = Basis(ref[i]) if ref.has(i) else sk.get_bone_rest(i).basis.orthonormalized()
+		var par := sk.get_bone_parent(i)
+		out[i] = ((out[par] as Basis) * lr) if par >= 0 else (model_basis * lr)
 	return out
 
 ## Crée une Animation pour le squelette cible `tsk` (chemin `tpath` depuis la racine de l'AnimationPlayer).
@@ -91,17 +114,17 @@ static func bake(src: Src, anim_name: String, tsk: Skeleton3D, tpath: String, op
 	var in_place: bool = opts.get("in_place", true)
 	var sk := src.skel
 	var A := src.model.basis.orthonormalized()
-	var srest := _global_rests(sk, A)
+	var srest := _global_rests(sk, A, src.ref)
 	var trest := _global_rests(tsk, Basis.IDENTITY)
 	var pairs := []  # [tbone, sbone]
-	for tb in MAP:
+	for tb in src.map:
 		var ti := tsk.find_bone(tb)
-		var si := sk.find_bone(src.prefix + MAP[tb])
+		var si := sk.find_bone(src.prefix + String(src.map[tb]))
 		if ti >= 0 and si >= 0: pairs.append([ti, si])
 	var tmap := {}
 	for p in pairs: tmap[p[0]] = p[1]
 	# hauteurs de hanches pour l'échelle des déplacements
-	var s_hips := sk.find_bone(src.prefix + "Hips")
+	var s_hips := sk.find_bone(src.prefix + String(src.map["Hips"]))
 	var t_hips := tsk.find_bone("Hips")
 	var s_h: float = (src.model * sk.get_bone_global_rest(s_hips)).origin.y
 	var t_h: float = tsk.get_bone_global_rest(t_hips).origin.y
@@ -131,6 +154,24 @@ static func bake(src: Src, anim_name: String, tsk: Skeleton3D, tpath: String, op
 	var tord := _order(tsk)
 	var sw := []; sw.resize(nb)
 	var tw := []; tw.resize(tsk.get_bone_count())
+	# bras rapprochés du corps (option « bras ») : les personnages KayKit, trapus, gardent les bras très écartés
+	var serre: float = opts.get("bras", 0.0)
+	var cotes := []      # [os source du bras, os source enfant, os source du buste, os cibles du bras, signe]
+	if serre > 0.0:
+		for cote in [["Left", 1.0], ["Right", -1.0]]:
+			var c := String(cote[0])
+			var su := sk.find_bone(src.prefix + String(src.map.get(c + "UpperArm", "")))
+			var sl := sk.find_bone(src.prefix + String(src.map.get(c + "LowerArm", "")))
+			var sc := sk.find_bone(src.prefix + String(src.map.get("Chest", "")))
+			var cibles := {}
+			for nm in [c + "UpperArm", c + "LowerArm", c + "Hand"]:
+				var ti := tsk.find_bone(nm)
+				if ti >= 0: cibles[ti] = true
+			for ti in tsk.get_bone_count():
+				var nm2 := tsk.get_bone_name(ti)
+				if nm2.begins_with(c) and (nm2.contains("Thumb") or nm2.contains("Index") or nm2.contains("Middle") or nm2.contains("Ring") or nm2.contains("Little")): cibles[ti] = true
+			if su >= 0 and sl >= 0 and sc >= 0: cotes.append([su, sl, sc, cibles, float(cote[1])])
+	var corr := {}       # os cible -> rotation (monde) à ajouter
 	for f in n + 1:
 		var time: float = minf(f / fps, a.length)
 		# FK source
@@ -139,6 +180,16 @@ static func bake(src: Src, anim_name: String, tsk: Skeleton3D, tpath: String, op
 			var par := sk.get_bone_parent(i)
 			var b := Basis(lr)
 			sw[i] = (sw[par] * b) if par >= 0 else (A * b)
+		# angle du bras depuis la verticale (vers le bas), dans le plan de face du buste : on le referme
+		corr.clear()
+		for cd in cotes:
+			var C: Basis = sw[cd[2]]
+			var dir: Vector3 = (sw[cd[0]] as Basis) * sk.get_bone_rest(cd[1]).origin.normalized()
+			var dl := C.inverse() * dir
+			var al := atan2(absf(dl.x), -dl.y)
+			var w := sin(al) * sin(al) if al <= PI * 0.5 else maxf(cos((al - PI * 0.5) * 2.0), 0.0)
+			var R := Basis((C * Vector3.BACK).normalized(), -float(cd[4]) * serre * w * clampf(Vector2(dl.x, dl.y).length() / maxf(dl.length(), 0.001) * 1.4, 0.0, 1.0))
+			for ti in cd[3]: corr[ti] = R
 		# FK cible
 		for i in tord:
 			var par := tsk.get_bone_parent(i)
@@ -148,6 +199,7 @@ static func bake(src: Src, anim_name: String, tsk: Skeleton3D, tpath: String, op
 				var si: int = tmap[i]
 				var D: Basis = sw[si] * srest[si].inverse()
 				var w: Basis = D * trest[i]
+				if corr.has(i): w = (corr[i] as Basis) * w
 				lb = (pw.inverse() * w).orthonormalized()
 				out.rotation_track_insert_key(rt[i], time, lb.get_rotation_quaternion())
 			else:

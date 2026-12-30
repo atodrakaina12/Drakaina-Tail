@@ -177,7 +177,9 @@ func _page_commandes() -> Control:
 	g.add_theme_constant_override("h_separation", 18); g.add_theme_constant_override("v_separation", 4)
 	for k in [["Z Q S D", "se déplacer"], ["Maj", "courir"], ["Espace", "sauter"], ["Ctrl / V", "marcher"],
 			["E", "parler, barque"], ["X", "siffler ta monture"], ["M", "carte"], ["F", "voler"],
-			["Échap", "menu"], ["F11", "plein écran"], ["[ ]", "changer l'heure"], ["P", "figer l'heure"]]:
+			["Échap", "menu"], ["F11", "plein écran"], ["[ ]", "changer l'heure"], ["P", "figer l'heure"],
+			["Clic gauche", "frapper (4 coups)"], ["1 2 3 4", "sorts"], ["5 / 6", "potion / éther"], ["Clic droit", "esquiver"],
+			["Tab", "choisir la cible"], ["Alt", "montrer la souris"]]:
 		g.add_child(StyleUI.etiquette(String(k[0]), 16, StyleUI.OR_CLAIR, "gras"))
 		g.add_child(StyleUI.etiquette(String(k[1]), 16, StyleUI.TEXTE))
 	p.add_child(g)

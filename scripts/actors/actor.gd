@@ -47,6 +47,21 @@ static func _source(path: String):
 	if not _src.has(path): _src[path] = RT.load_source(path)
 	return _src[path]
 
+## les gestes de combat (nom -> clip KayKit)
+const ACTIONS := {
+	"coup1": "Melee_Unarmed_Attack_Punch_A", "coup2": "Melee_1H_Attack_Slice_Horizontal", "coup3": "Melee_Unarmed_Attack_Kick",
+	"coup4": "Melee_2H_Attack_Spin", "estoc": "Melee_1H_Attack_Stab", "garde": "Melee_Unarmed_Idle",
+	"tir": "Ranged_Magic_Shoot", "incanter": "Ranged_Magic_Spellcasting", "lever": "Ranged_Magic_Raise", "invoquer": "Ranged_Magic_Summon",
+	"esquive": "Dodge_Forward", "esquive_ar": "Dodge_Backward", "esquive_g": "Dodge_Left", "esquive_d": "Dodge_Right",
+	"touche": "Hit_A", "touche2": "Hit_B", "mort": "Death_A", "boire": "Use_Item", "ramasser": "PickUp", "lancer": "Throw",
+	"joie": "Cheering", "salut": "Waving", "toucher": "Interact",
+}
+
+static func _source_kaykit():
+	var p := "res://assets/anims/kaykit.glb"
+	if not _src.has(p): _src[p] = RT.load_source(p, RT.MAP_KAYKIT, "T-Pose")
+	return _src[p]
+
 func setup(name_: String, coiffure := "") -> void:
 	model_name = name_
 	if not MODELS.has(name_): model_name = "fille"; name_ = "fille"
@@ -73,6 +88,12 @@ func setup(name_: String, coiffure := "") -> void:
 			var a: Animation = RT.bake(clips[c][0], clips[c][1], skel, skp, {"loop": Animation.LOOP_LINEAR})
 			lib.add_animation(c, a)
 			speeds[c] = a.get_meta("natural_speed", 0.0)
+		# combat, magie, esquives, gestes : animations KayKit (Kay Lousberg, CC0), reciblées sur le modèle
+		var kk = _source_kaykit()
+		for c in ACTIONS:
+			if not kk.anims.has(ACTIONS[c]): continue
+			var a2: Animation = RT.bake(kk, ACTIONS[c], skel, skp, {"loop": Animation.LOOP_LINEAR if c == "garde" else Animation.LOOP_NONE, "bras": 0.8})
+			lib.add_animation(c, a2)
 		_libs[name_] = [lib, speeds]
 	var entry: Array = _libs[name_]
 	ap.add_animation_library("m", entry[0])
@@ -206,10 +227,59 @@ func _build_tree():
 	var ts := AnimationNodeTimeScale.new()
 	bt.add_node("ts", ts, Vector2(200, 0))
 	bt.connect_node("ts", 0, "loco")
-	bt.connect_node("output", 0, "ts")
+	# actions par-dessus : « coup » pour tout le corps (attaques, esquives, coups reçus), « haut » pour le buste
+	# et les bras seulement (sorts, potions) : les jambes continuent de courir
+	var coup := AnimationNodeOneShot.new(); coup.fadein_time = 0.07; coup.fadeout_time = 0.2
+	var haut := AnimationNodeOneShot.new(); haut.fadein_time = 0.1; haut.fadeout_time = 0.25
+	haut.filter_enabled = true
+	var root: Node = ap.get_node(ap.root_node)
+	var skp := String(root.get_path_to(skel))
+	for i in skel.get_bone_count():
+		var nm := skel.get_bone_name(i)
+		if nm in ["Spine", "Chest", "UpperChest", "Neck", "Head"] or nm.contains("Shoulder") or nm.contains("Arm") or nm.contains("Hand") \
+			or nm.contains("Thumb") or nm.contains("Index") or nm.contains("Middle") or nm.contains("Ring") or nm.contains("Little"):
+			haut.set_filter_path(NodePath(skp + ":" + nm), true)
+	var act := AnimationNodeAnimation.new(); act.animation = "m/idle"
+	var act_h := AnimationNodeAnimation.new(); act_h.animation = "m/idle"
+	bt.add_node("act", act, Vector2(200, 200)); bt.add_node("act_h", act_h, Vector2(400, 200))
+	bt.add_node("ts_act", AnimationNodeTimeScale.new(), Vector2(300, 200)); bt.add_node("ts_h", AnimationNodeTimeScale.new(), Vector2(500, 200))
+	bt.add_node("coup", coup, Vector2(400, 0)); bt.add_node("haut", haut, Vector2(600, 0))
+	bt.connect_node("ts_act", 0, "act"); bt.connect_node("ts_h", 0, "act_h")
+	bt.connect_node("coup", 0, "ts"); bt.connect_node("coup", 1, "ts_act")
+	bt.connect_node("haut", 0, "coup"); bt.connect_node("haut", 1, "ts_h")
+	bt.connect_node("output", 0, "haut")
 	tree.tree_root = bt
 	tree.active = true
 	tree.set("parameters/ts/scale", 1.0)
+	tree.set("parameters/ts_act/scale", 1.0)
+	tree.set("parameters/ts_h/scale", 1.0)
+
+## joue un geste (ACTIONS) par-dessus la marche : tout le corps, ou le haut seulement ; rend sa durée
+func action(nom: String, haut := false, vitesse := 1.0) -> float:
+	var n := "m/" + nom
+	if tree == null or not ap.has_animation(n): return 0.0
+	var bt: AnimationNodeBlendTree = tree.tree_root
+	(bt.get_node("act_h" if haut else "act") as AnimationNodeAnimation).animation = n
+	tree.set("parameters/%s/scale" % ("ts_h" if haut else "ts_act"), vitesse)
+	tree.set("parameters/%s/request" % ("haut" if haut else "coup"), AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+	return ap.get_animation(n).length / maxf(vitesse, 0.01)
+
+func arreter_action() -> void:
+	if tree == null: return
+	tree.set("parameters/coup/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
+	tree.set("parameters/haut/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
+
+func en_action() -> bool:
+	return tree != null and (bool(tree.get("parameters/coup/active")) or bool(tree.get("parameters/haut/active")))
+
+## à terre (mort) : l'animation reste sur sa dernière image ; relever() rend la marche
+func tomber() -> void:
+	tree.active = false
+	ap.play("m/mort", 0.15)
+
+func relever() -> void:
+	ap.stop()
+	tree.active = true
 
 ## vitesse (m/s), virage (rad/s), en l'air
 func drive(delta: float, spd: float, turn: float, accel: float, in_air: bool):

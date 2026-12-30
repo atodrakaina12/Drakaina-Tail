@@ -37,6 +37,11 @@ var ride_from := Vector3.ZERO
 var ride_to := Vector3.ZERO
 var whistle_pose: Monture.WhistlePose
 var whistle_t := -1.0
+# combat (étape 14) : vitesse bridée pendant un coup ou un sort, corps tourné vers la cible, élan d'une esquive
+var bride := 1.0
+var viser := false
+var viser_angle := 0.0
+var elan := Vector3.ZERO
 
 func setup(model: String, cam_rig: CameraRig):
 	col = CollisionShape3D.new()
@@ -262,6 +267,9 @@ func _physics_process(delta: float) -> void:
 		var step := clampf(diff, -rate * delta, rate * delta)
 		facing = wrapf(facing + step, -PI, PI)
 		if absf(diff) > 1.6: target_speed *= 0.35
+	target_speed *= bride
+	if viser and not mount:
+		facing = wrapf(facing + clampf(wrapf(viser_angle - facing, -PI, PI), -18.0 * delta, 18.0 * delta), -PI, PI)
 	var a := (ACC * (0.6 if mount else 1.0)) if target_speed > spd else DEC
 	prev_spd = spd
 	spd = move_toward(spd, target_speed, a * delta)
@@ -270,7 +278,8 @@ func _physics_process(delta: float) -> void:
 	if delta > 0.0:
 		turn_rate = wrapf(facing - actor.rotation.y, -PI, PI) / delta
 	actor.rotation.y = facing
-	velocity.x = dir.x * spd; velocity.z = dir.z * spd
+	velocity.x = dir.x * spd + elan.x; velocity.z = dir.z * spd + elan.z
+	elan = elan.move_toward(Vector3.ZERO, 25.0 * delta)
 	if is_on_floor():
 		if control and Input.is_action_just_pressed("sauter") and not swimming:
 			velocity.y = JUMP * (1.1 if mount else 1.0)

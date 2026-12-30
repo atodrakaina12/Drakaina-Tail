@@ -213,6 +213,22 @@ func jouer3d(s: AudioStream, p: Vector3, vol_db: float, hauteur := 1.0, unite :=
 	a.unit_size = unite; a.max_distance = portee
 	a.play()
 
+## les sons du combat (étape 14) : variantes « nom_1.ogg », « nom_2.ogg »… dans assets/sons/combat
+var _combat := {}
+func combat(nom: String, p: Vector3, vol_db := 0.0, hauteur := -1.0) -> void:
+	if not _combat.has(nom):
+		var l := []
+		for k in range(1, 7):
+			var s := _flux("res://assets/sons/combat/%s_%d.ogg" % [nom, k])
+			if s == null: break
+			l.append(s)
+		_combat[nom] = l
+	var liste: Array = _combat[nom]
+	if liste.is_empty(): return
+	jouer3d(liste[randi() % liste.size()], p, vol_db, randf_range(0.93, 1.07) * (hauteur if hauteur > 0.0 else 1.0), 9.0, 110.0)
+	_compte("combat")
+	_compte("c_" + nom)
+
 func ponctuel(nom: String, p: Vector3, vol_db := 0.0, unite := 8.0, portee := 160.0, hauteur := -1.0) -> void:
 	var s := _flux("res://assets/sons/ponctuels/%s.ogg" % nom)
 	if s == null: return
@@ -670,9 +686,11 @@ func _ponctuels(dt: float) -> void:
 const MORCEAUX := {
 	"titre": ["titre"], "campagne": ["campagne_1", "campagne_2", "campagne_3"], "ville": ["ville_1", "ville_2"],
 	"nuit": ["nuit_1"], "donjon": ["donjon_1", "donjon_2"], "mer": ["mer_1", "mer_2"],
+	"combat": ["combat_1", "combat_2", "combat_3"], "boss": ["boss_1"],
 }
-const SILENCES := {"titre": [0.5, 1.0], "campagne": [45.0, 110.0], "ville": [14.0, 32.0], "nuit": [80.0, 170.0], "donjon": [4.0, 10.0], "mer": [25.0, 60.0]}
-const VOL_MUSIQUE := {"titre": -3.0, "campagne": -7.0, "ville": -8.0, "nuit": -10.0, "donjon": -6.0, "mer": -7.0}
+const SILENCES := {"titre": [0.5, 1.0], "campagne": [45.0, 110.0], "ville": [14.0, 32.0], "nuit": [80.0, 170.0], "donjon": [4.0, 10.0], "mer": [25.0, 60.0],
+	"combat": [0.5, 1.0], "boss": [0.3, 0.6]}
+const VOL_MUSIQUE := {"titre": -3.0, "campagne": -7.0, "ville": -8.0, "nuit": -10.0, "donjon": -6.0, "mer": -7.0, "combat": -6.0, "boss": -5.0}
 var zone := ""
 var morceau := ""
 var _attente := 0.0                # silence avant le prochain morceau
@@ -682,6 +700,8 @@ var _tw_musique: Tween
 func zone_voulue() -> String:
 	var etat := String(jeu.etat)
 	if etat == "titre" or etat == "creation": return "titre"
+	# combat (étape 14) : la musique change dès qu'un monstre nous poursuit, et pour les gardiens
+	if jeu.get("combat") and jeu.combat.en_combat(): return "boss" if jeu.combat.boss_actif else "combat"
 	if jeu.donjon: return "donjon"
 	if c.is_empty(): return "campagne"
 	if jeu.player and jeu.player.boat: return "mer"
@@ -697,9 +717,11 @@ func _musique(delta: float) -> void:
 	if z != zone:
 		var ancienne := zone
 		zone = z
-		_fondre(1.8 if ancienne != "" else 0.01)
+		_fondre((0.9 if z in ["combat", "boss"] else 1.8) if ancienne != "" else 0.01)
 		# on entre dans un lieu : sa musique vient vite (sauf la nuit, qui reste calme)
-		_attente = {"titre": 0.3, "donjon": 1.5, "ville": 3.0, "mer": 4.0, "campagne": 8.0 if ancienne == "titre" else 20.0, "nuit": 30.0}.get(z, 10.0)
+		_attente = {"titre": 0.3, "donjon": 1.5, "ville": 3.0, "mer": 4.0, "campagne": 8.0 if ancienne == "titre" else 20.0, "nuit": 30.0, "combat": 0.2, "boss": 0.1}.get(z, 10.0)
+		# après un combat, la musique du lieu revient plus vite
+		if ancienne in ["combat", "boss"] and z in ["campagne", "nuit", "donjon"]: _attente = 6.0
 		return
 	if musique.playing: return
 	_attente -= delta
@@ -712,7 +734,7 @@ func _jouer_morceau() -> void:
 	if liste.size() > 1:
 		while choix == String(_dernier.get(zone, "")): choix = String(liste[randi() % liste.size()])
 	_dernier[zone] = choix
-	var s := _flux("res://assets/musique/%s.ogg" % choix, zone == "titre")
+	var s := _flux("res://assets/musique/%s.ogg" % choix, zone in ["titre", "combat", "boss"])
 	if s == null: return
 	morceau = choix
 	if _tw_musique: _tw_musique.kill()

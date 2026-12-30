@@ -1,0 +1,14 @@
+MONSTRES ET GESTES DE COMBAT (étape 14)
+
+== MONSTRES
+Les 26 modèles animés des monstres (loup, renard, cerf, crabe, yéti, chauve-souris, spectres, squelettes, goule,
+gobelin, brute, champignons, gelée, crapaud, frelon, raptor, dragonnet, wyverne, démon, diablotin, dragon, pirate,
+mage bandit) sont de Quaternius (https://quaternius.com), sous licence CC0 1.0 (domaine public), pris dans les copies
+optimisées du paquet @netforge/asset-library-files 0.2.0 (sélection sous licence MIT). Ils ont été décompressés pour
+Godot (tools/monstres/decompresser.mjs, décodeur meshoptimizer sous licence MIT), mis à l'échelle et parfois teintés.
+
+== GESTES DU PERSONNAGE
+Coups, sorts, esquives, coups reçus, chute, potion, joie et salut : KayKit Character Animations, par Kay Lousberg
+(https://www.kaylousberg.com), licence CC0 1.0, pris dans le paquet @nice2dev/assets-3d-games 1.1.0 ; réunis en un
+fichier (tools/anims/fusion_kaykit.py) et reciblés sur les personnages du jeu, bras rapprochés du corps.
+Marche, course et attente : animations Mixamo du modèle Xbot (exemples de three.js).
