@@ -1,0 +1,4864 @@
+{
+ "quetes": {
+  "m1": {
+   "main": 1,
+   "ch": 1,
+   "t": "Premiers pas",
+   "g": "recept",
+   "rl": 1,
+   "offer": [
+    "Bienvenue à Drakaina Tail, {nom} ! Ici, on apprend en partant en mission.",
+    "Les plaines autour de Magnélia grouillent de loups et de champignons sauteurs. Bats-en 3. Et je t'adjoins une coéquipière : Mina, notre mage de soin."
+   ],
+   "join": "mina",
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "loup",
+      "champi"
+     ],
+     "n": 3,
+     "zone": "plaine",
+     "o": "Bats 3 monstres dans les plaines autour de Magnélia"
+    },
+    {
+     "k": "talk",
+     "npc": "recept",
+     "o": "Retourne voir la réceptionniste",
+     "say": [
+      "Bravo ! Toi et Mina formez déjà une belle équipe.",
+      "Le doyen Albéric voulait te parler. Il est juste à côté de moi."
+     ]
+    }
+   ],
+   "xp": 80,
+   "jw": 200,
+   "items": {
+    "potion": 3
+   }
+  },
+  "m2": {
+   "main": 1,
+   "ch": 1,
+   "t": "Le doyen de la guilde",
+   "g": "recept",
+   "req": [
+    "m1"
+   ],
+   "rl": 2,
+   "offer": [
+    "Le doyen Albéric dirige la guilde pendant que le maître est au Conseil. Il a une mission importante pour toi."
+   ],
+   "steps": [
+    {
+     "k": "talk",
+     "npc": "doyen",
+     "o": "Parle au doyen Albéric devant la guilde",
+     "say": [
+      "Ah, te voilà. Écoute bien : des lacrimas sacrées disparaissent dans tout Fiora.",
+      "Les voleurs laissent derrière eux un emblème noir : une lune barrée. Une guilde clandestine, l'Ombre de Minuit, serait derrière tout ça.",
+      "Le bûcheron Bran, à la sortie est de la ville, a vu cet emblème dans la forêt. Va le voir."
+     ]
+    }
+   ],
+   "xp": 40,
+   "jw": 100
+  },
+  "m3": {
+   "main": 1,
+   "ch": 2,
+   "t": "Le golem de la forêt de l'Est",
+   "g": "bucheron",
+   "req": [
+    "m2"
+   ],
+   "rl": 5,
+   "offer": [
+    "Un golem de mousse s'est réveillé dans la forêt de l'Est, juste après qu'un homme en noir y a planté un drôle de cristal.",
+    "Il garde la clairière au nord de la route. Mon fils Kaito voudrait t'aider, mais il est encore apprenti…"
+   ],
+   "steps": [
+    {
+     "k": "boss",
+     "boss": "golem",
+     "o": "Terrasse le golem de mousse dans la clairière de la forêt de l'Est"
+    },
+    {
+     "k": "talk",
+     "npc": "bucheron",
+     "o": "Retourne voir le bûcheron Bran",
+     "say": [
+      "Le golem est vaincu ! Et regarde : un emblème à la lune barrée, gravé sur ce cristal noir.",
+      "Kaito ! Viens ici. Il a tout vu, et il veut rejoindre la guilde. Prends-le avec toi, il sera ton bouclier."
+     ]
+    }
+   ],
+   "join": "kaito",
+   "joinAt": "done",
+   "xp": 220,
+   "jw": 500,
+   "items": {
+    "potion": 3,
+    "plume": 1
+   }
+  },
+  "m4": {
+   "main": 1,
+   "ch": 2,
+   "t": "L'emblème noir",
+   "g": "doyen",
+   "req": [
+    "m3"
+   ],
+   "rl": 6,
+   "offer": [
+    "Un cristal noir, l'emblème de la lune barrée… Ils transforment les lacrimas volées en catalyseurs.",
+    "Le capitaine du port de Hargane a signalé des cargaisons suspectes. Rends-toi à l'ouest, au port."
+   ],
+   "steps": [
+    {
+     "k": "talk",
+     "npc": "capPort",
+     "o": "Rends-toi au port de Hargane, à l'ouest, et parle au capitaine",
+     "say": [
+      "Des mages de Drakaina Tail ? Enfin ! Des contrebandiers débarquent des caisses de lacrimas volées.",
+      "Ils passent par les collines d'Onibra, au nord-est d'ici."
+     ]
+    }
+   ],
+   "xp": 120,
+   "jw": 200
+  },
+  "m5": {
+   "main": 1,
+   "ch": 3,
+   "t": "Contrebande sur la route d'Onibra",
+   "g": "capPort",
+   "req": [
+    "m4"
+   ],
+   "rl": 8,
+   "offer": [
+    "Les contrebandiers sont des mages bandits. Mettez-en 4 hors d'état de nuire sur les collines d'Onibra."
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "bandit"
+     ],
+     "n": 4,
+     "zone": "onibus",
+     "o": "Bats 4 mages bandits dans les collines d'Onibra"
+    },
+    {
+     "k": "talk",
+     "npc": "capPort",
+     "o": "Retourne voir le capitaine du port",
+     "say": [
+      "Ils ont parlé : leur chef est un pirate, le capitaine Barbe-Sel. Il se cache à Akaré Resort, au sud.",
+      "Le gérant de l'hôtel d'Akaré en sait plus. Allez le voir."
+     ]
+    }
+   ],
+   "xp": 300,
+   "jw": 600,
+   "items": {
+    "hipot": 2
+   }
+  },
+  "m6": {
+   "main": 1,
+   "ch": 3,
+   "t": "Barbe-Sel",
+   "g": "capPort",
+   "req": [
+    "m5"
+   ],
+   "rl": 10,
+   "offer": [
+    "Barbe-Sel a déjà coulé trois navires. Soyez prudents."
+   ],
+   "steps": [
+    {
+     "k": "talk",
+     "npc": "gerant",
+     "o": "Va à Akaré Resort (au sud de Hargane) et parle au gérant de l'hôtel",
+     "say": [
+      "Barbe-Sel ? Il a jeté l'ancre dans la crique au sud-ouest de la plage. Mes clients n'osent plus se baigner !"
+     ]
+    },
+    {
+     "k": "boss",
+     "boss": "pirate",
+     "o": "Affronte le capitaine Barbe-Sel dans la crique d'Akaré"
+    },
+    {
+     "k": "talk",
+     "npc": "capPort",
+     "o": "Rapporte la lacrima au capitaine du port de Hargane",
+     "say": [
+      "Une lacrima sacrée ! Et un ordre de mission signé « V. » : livrer tout au mont Hakoré.",
+      "Prévenez votre doyen. Merci, mages de Drakaina Tail."
+     ]
+    }
+   ],
+   "xp": 600,
+   "jw": 1500,
+   "items": {
+    "hipot": 2,
+    "ether": 2
+   }
+  },
+  "m7": {
+   "main": 1,
+   "ch": 4,
+   "t": "La tempête du mont Hakoré",
+   "g": "doyen",
+   "req": [
+    "m6"
+   ],
+   "rl": 12,
+   "offer": [
+    "Le mont Hakoré… Une tempête ne le quitte plus depuis des semaines. Ce n'est pas naturel.",
+    "Rejoins le refuge, au nord de Magnélia. Le chasseur Hugo connaît la montagne."
+   ],
+   "steps": [
+    {
+     "k": "talk",
+     "npc": "chasseur",
+     "o": "Rejoins le refuge du mont Hakoré, au nord de Magnélia",
+     "say": [
+      "Les Vulcains et les yétis sont devenus fous depuis que la tempête a commencé.",
+      "Calmez-les, puis cherchez une jeune mage du vent : elle est partie seule vers la grotte de glace, à l'ouest."
+     ]
+    },
+    {
+     "k": "kill",
+     "kinds": [
+      "vulcain",
+      "yeti"
+     ],
+     "n": 4,
+     "zone": "hakobe",
+     "o": "Bats 4 Vulcains ou yétis sur le mont Hakoré"
+    },
+    {
+     "k": "talk",
+     "npc": "sora",
+     "o": "Trouve la mage du vent près de la grotte de glace, à l'ouest du refuge",
+     "say": [
+      "Merci… je m'appelle Sora. Je suivais une wyverne d'ombre : c'est elle qui cause la tempête.",
+      "Elle porte un cristal noir au cou. Laissez-moi venir avec vous : mon vent peut la clouer au sol !"
+     ]
+    }
+   ],
+   "join": "sora",
+   "joinAt": "done",
+   "xp": 800,
+   "jw": 1800
+  },
+  "m8": {
+   "main": 1,
+   "ch": 4,
+   "t": "La wyverne d'ombre",
+   "g": "chasseur",
+   "req": [
+    "m7"
+   ],
+   "rl": 14,
+   "offer": [
+    "La wyverne niche sous le sommet, au bout du sentier. Couvrez-vous bien."
+   ],
+   "steps": [
+    {
+     "k": "boss",
+     "boss": "wyverne",
+     "o": "Grimpe le sentier du mont Hakoré et affronte la wyverne d'ombre"
+    },
+    {
+     "k": "talk",
+     "npc": "chasseur",
+     "o": "Retourne voir le chasseur Hugo au refuge",
+     "say": [
+      "Le ciel se dégage ! Vous avez réussi.",
+      "Sur la carcasse, cette lettre : « Vesper attend les cristaux au manoir de Shirotsuki. »"
+     ]
+    }
+   ],
+   "xp": 1200,
+   "jw": 2600,
+   "items": {
+    "hiether": 1,
+    "plume": 1
+   }
+  },
+  "m9": {
+   "main": 1,
+   "ch": 5,
+   "t": "Rumeurs à Shirotsuki",
+   "g": "doyen",
+   "req": [
+    "m8"
+   ],
+   "rl": 16,
+   "offer": [
+    "Vesper… le lieutenant de Nox, le maître de l'Ombre de Minuit. Shirotsuki est au nord-est, par la route de la forêt."
+   ],
+   "steps": [
+    {
+     "k": "talk",
+     "npc": "bourgmestre",
+     "o": "Va à Shirotsuki (nord-est) et parle au bourgmestre",
+     "say": [
+      "Depuis qu'un homme en noir s'est installé au vieux manoir, des spectres hantent nos bois.",
+      "Chassez-les d'abord, que mes habitants puissent sortir."
+     ]
+    },
+    {
+     "k": "kill",
+     "kinds": [
+      "spectre",
+      "chauve"
+     ],
+     "n": 5,
+     "zone": "shiro",
+     "o": "Bats 5 spectres ou chauves-souris dans les bois de Shirotsuki"
+    },
+    {
+     "k": "talk",
+     "npc": "bourgmestre",
+     "o": "Retourne voir le bourgmestre",
+     "say": [
+      "Merci ! Le manoir est au nord-est de la ville, au bout du chemin. Vesper vous y attend sûrement…"
+     ]
+    }
+   ],
+   "xp": 1400,
+   "jw": 3000
+  },
+  "m10": {
+   "main": 1,
+   "ch": 5,
+   "t": "Le manoir de Vesper",
+   "g": "bourgmestre",
+   "req": [
+    "m9"
+   ],
+   "rl": 18,
+   "offer": [
+    "Soyez prudents. On dit que Vesper manie des lames d'ombre plus rapides que le vent."
+   ],
+   "steps": [
+    {
+     "k": "boss",
+     "boss": "vesper",
+     "o": "Entre dans le manoir abandonné et affronte Vesper"
+    },
+    {
+     "k": "talk",
+     "npc": "bourgmestre",
+     "o": "Retourne voir le bourgmestre de Shirotsuki",
+     "say": [
+      "Vesper vaincu ! Ses carnets parlent d'un colosse de fer, réveillé dans l'ancienne guilde d'Oaklen.",
+      "Nox rassemble quatre lacrimas pour ouvrir un portail sous les ruines du sud. Prévenez votre doyen !"
+     ]
+    }
+   ],
+   "xp": 2000,
+   "jw": 4000,
+   "items": {
+    "hipot": 3,
+    "hiether": 1
+   }
+  },
+  "m11": {
+   "main": 1,
+   "ch": 6,
+   "t": "Les ruines d'Oaklen",
+   "g": "doyen",
+   "req": [
+    "m10"
+   ],
+   "rl": 21,
+   "offer": [
+    "Oaklen, au sud-ouest, après Clovis. L'archiviste de la ville t'y attend."
+   ],
+   "steps": [
+    {
+     "k": "talk",
+     "npc": "archiviste",
+     "o": "Va à Oaklen (sud-ouest, après Clovis) et parle à l'archiviste",
+     "say": [
+      "Le colosse de fer dort sous l'ancienne guilde en ruines, à l'ouest de la ville. Des golems de pierre gardent les landes."
+     ]
+    },
+    {
+     "k": "kill",
+     "kinds": [
+      "golemP"
+     ],
+     "n": 5,
+     "zone": "oak",
+     "o": "Bats 5 golems de pierre dans les landes d'Oaklen"
+    },
+    {
+     "k": "boss",
+     "boss": "colosse",
+     "o": "Affronte le colosse de fer dans l'ancienne guilde en ruines"
+    },
+    {
+     "k": "talk",
+     "npc": "archiviste",
+     "o": "Retourne voir l'archiviste d'Oaklen",
+     "say": [
+      "Incroyable ! Le cristal du colosse porte une carte du ciel : la troisième lacrima est sur l'île Galunéa.",
+      "Le Conseil de la magie, à Éras, doit être prévenu."
+     ]
+    }
+   ],
+   "xp": 2800,
+   "jw": 5000,
+   "items": {
+    "hipot": 3,
+    "plume": 2
+   }
+  },
+  "m12": {
+   "main": 1,
+   "ch": 7,
+   "t": "Convocation à Éras",
+   "g": "doyen",
+   "req": [
+    "m11"
+   ],
+   "rl": 23,
+   "offer": [
+    "Le Conseil de la magie te convoque à Éras, au nord-est, au-delà du fleuve. C'est un honneur rare."
+   ],
+   "steps": [
+    {
+     "k": "talk",
+     "npc": "conseiller",
+     "o": "Va à Éras (nord-est, au-delà du fleuve) et parle au conseiller Orion",
+     "say": [
+      "Le Conseil a suivi vos exploits. Nox veut la lacrima lunaire de Galunéa pour un rituel de pleine lune.",
+      "Le passeur d'Akaré Resort peut vous y emmener."
+     ]
+    },
+    {
+     "k": "talk",
+     "npc": "passeur",
+     "o": "Rejoins le passeur d'Akaré Resort pour embarquer vers l'île Galunéa",
+     "say": [
+      "L'île Galunéa ? Personne n'y va plus… mais pour des mages, je veux bien larguer les amarres."
+     ]
+    }
+   ],
+   "xp": 1500,
+   "jw": 2500
+  },
+  "m13": {
+   "main": 1,
+   "ch": 7,
+   "t": "La lune de Galunéa",
+   "g": "chef",
+   "req": [
+    "m12"
+   ],
+   "rl": 26,
+   "offer": [
+    "Des étrangers en noir ont réveillé le gardien de notre temple. Depuis, la lune est violette et des démons rôdent.",
+    "Délivrez notre île, je vous en supplie."
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "spectreL",
+      "demonL"
+     ],
+     "n": 5,
+     "zone": "galuna",
+     "o": "Bats 5 créatures lunaires sur l'île Galunéa"
+    },
+    {
+     "k": "boss",
+     "boss": "gardien",
+     "o": "Affronte le gardien de la lune au temple de Galunéa"
+    },
+    {
+     "k": "talk",
+     "npc": "chef",
+     "o": "Retourne voir le chef du village de Galunéa",
+     "say": [
+      "La lune redevient blanche… Merci. Mais l'homme en noir est reparti avec la lacrima lunaire.",
+      "Il a dit : « À minuit, sous les ruines du sud. » Prévenez le Conseil !"
+     ]
+    }
+   ],
+   "xp": 3500,
+   "jw": 6000,
+   "items": {
+    "hipot": 4,
+    "hiether": 2
+   }
+  },
+  "m14": {
+   "main": 1,
+   "ch": 8,
+   "t": "Le démon des ruines",
+   "g": "conseiller",
+   "req": [
+    "m13"
+   ],
+   "rl": 29,
+   "offer": [
+    "Les ruines au sud de Crocéa… Nox y a invoqué un démon des abysses pour garder son portail. Détruisez-le."
+   ],
+   "steps": [
+    {
+     "k": "boss",
+     "boss": "demon",
+     "o": "Rends-toi aux ruines au sud de Crocéa et détruis le démon des abysses"
+    },
+    {
+     "k": "talk",
+     "npc": "capGarde",
+     "o": "Fais ton rapport au capitaine de la garde royale à Crocéa",
+     "say": [
+      "Le démon est tombé ? La garde royale est à vos ordres. Nox est seul, désormais, au cœur des ruines."
+     ]
+    }
+   ],
+   "xp": 4200,
+   "jw": 8000,
+   "items": {
+    "hipot": 3,
+    "plume": 2
+   }
+  },
+  "m15": {
+   "main": 1,
+   "ch": 8,
+   "t": "Minuit",
+   "g": "capGarde",
+   "req": [
+    "m14"
+   ],
+   "rl": 32,
+   "offer": [
+    "Voici le dernier combat. Le royaume tout entier compte sur Drakaina Tail."
+   ],
+   "steps": [
+    {
+     "k": "boss",
+     "boss": "nox",
+     "o": "Affronte Nox au cœur des ruines du sud"
+    },
+    {
+     "k": "talk",
+     "npc": "doyen",
+     "o": "Rentre à Magnélia annoncer la victoire au doyen Albéric",
+     "say": [
+      "Nox est vaincu et les lacrimas sont rendues au Conseil. Fiora est sauvé !",
+      "Au nom de toute la guilde… tu es désormais un mage de rang S. Drakaina Tail est fière de toi."
+     ]
+    }
+   ],
+   "xp": 6000,
+   "jw": 20000,
+   "ending": 1
+  },
+  "m16": {
+   "main": 1,
+   "ch": 9,
+   "t": "L'appel de Tenrya",
+   "g": "doyen",
+   "req": [
+    "m15"
+   ],
+   "rl": 30,
+   "offer": [
+    "Depuis la chute de Nox, une aura étrange monte de l'île Tenrya, la terre sacrée de la guilde.",
+    "Le passeur du port de Hargane connaît la route. Va voir ce qui se passe là-bas."
+   ],
+   "steps": [
+    {
+     "k": "talk",
+     "npc": "passeurT",
+     "o": "Rejoins le passeur de Tenrya au port de Hargane",
+     "say": [
+      "Tenrya ? La mer est agitée, mais pour des mages de Drakaina Tail, je hisse la voile !"
+     ]
+    },
+    {
+     "k": "talk",
+     "npc": "gardienneT",
+     "o": "Sur l'île Tenrya, parle à la gardienne près du camp",
+     "say": [
+      "Vous arrivez à temps. Un éclat de la magie de Nox s'est logé dans l'arbre sacré.",
+      "Le gardien de l'arbre est devenu fou, et les esprits de l'île avec lui."
+     ]
+    }
+   ],
+   "xp": 3000,
+   "jw": 5000,
+   "items": {
+    "hipot": 3
+   }
+  },
+  "m17": {
+   "main": 1,
+   "ch": 9,
+   "t": "L'arbre sacré",
+   "g": "gardienneT",
+   "req": [
+    "m16"
+   ],
+   "rl": 33,
+   "offer": [
+    "Calmez les créatures de l'île, puis libérez le gardien au pied de l'arbre. Il est immensément fort : préparez-vous."
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "loupSacre",
+      "espritT",
+      "golemT"
+     ],
+     "n": 5,
+     "zone": "tenro",
+     "o": "Bats 5 créatures corrompues sur l'île Tenrya"
+    },
+    {
+     "k": "boss",
+     "boss": "gardienArbre",
+     "o": "Affronte le gardien corrompu au pied de l'arbre de Tenrya"
+    },
+    {
+     "k": "talk",
+     "npc": "gardienneT",
+     "o": "Retourne voir la gardienne de Tenrya",
+     "say": [
+      "L'arbre respire à nouveau. Mais en mourant, l'éclat de Nox a déchiré le ciel au-dessus de Magnélia.",
+      "Cette faille s'appelle Anima. Elle mène à Edoria, un monde parallèle. Prévenez votre doyen !"
+     ]
+    }
+   ],
+   "xp": 8000,
+   "jw": 15000,
+   "items": {
+    "plume": 3,
+    "hiether": 3
+   }
+  },
+  "m18": {
+   "main": 1,
+   "ch": 10,
+   "t": "La faille d'Anima",
+   "g": "doyen",
+   "req": [
+    "m17"
+   ],
+   "rl": 34,
+   "offer": [
+    "Une faille tourbillonne sur la colline au nord-ouest de Magnélia. Elle aspire la magie de tout ce qui l'entoure.",
+    "Si elle mène à Edoria, il faut la refermer de l'autre côté. Tu es le seul que je puisse envoyer."
+   ],
+   "steps": [
+    {
+     "k": "talk",
+     "npc": "anima",
+     "o": "Traverse la faille d'Anima, sur la colline au nord-ouest de Magnélia",
+     "say": [
+      "La faille vous happe dans un tourbillon de lumière…"
+     ]
+    },
+    {
+     "k": "talk",
+     "npc": "resistant",
+     "o": "À Edoria, trouve le chef de la résistance dans le village",
+     "say": [
+      "Des mages d'Earthland ?! Ici, la magie est rare : le roi a ouvert Anima pour voler la vôtre.",
+      "Son colosse royal garde la machine qui maintient la faille ouverte, dans la cité royale."
+     ]
+    }
+   ],
+   "xp": 5000,
+   "jw": 8000
+  },
+  "m19": {
+   "main": 1,
+   "ch": 10,
+   "t": "Le royaume sans magie",
+   "g": "resistant",
+   "req": [
+    "m18"
+   ],
+   "rl": 37,
+   "offer": [
+    "Aidez-nous à percer les lignes de l'armée royale, puis détruisez le colosse. Anima se refermera."
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "soldat",
+      "poissonCiel"
+     ],
+     "n": 6,
+     "zone": "edolas",
+     "o": "Bats 6 soldats royaux ou poissons volants sur les terres d'Edoria"
+    },
+    {
+     "k": "boss",
+     "boss": "colosseRoyal",
+     "o": "Détruis le colosse royal devant le château de la cité royale"
+    },
+    {
+     "k": "talk",
+     "npc": "resistant",
+     "o": "Retourne voir le chef de la résistance",
+     "say": [
+      "La machine est brisée : Anima se referme lentement. Edoria apprendra à vivre sans voler la magie des autres.",
+      "La faille restera ouverte assez longtemps pour vous permettre de rentrer, et de revenir nous voir. Merci, mages de Drakaina Tail !"
+     ]
+    }
+   ],
+   "xp": 15000,
+   "jw": 30000,
+   "ending2": 1
+  },
+  "s1": {
+   "ch": 1,
+   "t": "Champignons pour la soupe",
+   "g": "cuisine",
+   "rl": 2,
+   "offer": [
+    "Mes clients réclament ma fameuse soupe aux champignons… mais les champignons sauteurs se défendent !",
+    "Ramène-m'en 5, s'il te plaît."
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "champi"
+     ],
+     "n": 5,
+     "zone": "plaine",
+     "o": "Bats 5 champignons sauteurs autour de Magnélia"
+    },
+    {
+     "k": "talk",
+     "npc": "cuisine",
+     "o": "Retourne voir la cuisinière Margot",
+     "say": [
+      "Parfait ! Ce soir, soupe pour toute la guilde."
+     ]
+    }
+   ],
+   "xp": 60,
+   "jw": 150,
+   "items": {
+    "potion": 3
+   }
+  },
+  "s2": {
+   "ch": 1,
+   "t": "Le chat perdu",
+   "g": "lisa",
+   "rl": 1,
+   "offer": [
+    "Mon chat Moustache s'est enfui vers le champ de fleurs, au sud-ouest de la ville… Tu peux le retrouver ?"
+   ],
+   "steps": [
+    {
+     "k": "goto",
+     "x": -55,
+     "z": 62,
+     "r": 6,
+     "label": "Moustache",
+     "o": "Retrouve le chat Moustache dans le champ de fleurs au sud-ouest de Magnélia",
+     "rx": -4884,
+     "rz": 496
+    },
+    {
+     "k": "talk",
+     "npc": "lisa",
+     "o": "Ramène Moustache à la petite Lisa",
+     "say": [
+      "Moustache ! Merci, merci ! Tiens, c'est mon trésor : une pièce porte-bonheur."
+     ]
+    }
+   ],
+   "xp": 40,
+   "jw": 120,
+   "items": {
+    "plume": 1
+   }
+  },
+  "s3": {
+   "ch": 1,
+   "t": "Livraison pour Clovis",
+   "g": "ambulante",
+   "rl": 3,
+   "offer": [
+    "J'ai un colis pour le maire de Clovis, au sud, mais mes jambes ne sont plus ce qu'elles étaient."
+   ],
+   "steps": [
+    {
+     "k": "talk",
+     "npc": "maire",
+     "o": "Livre le colis au maire de Clovis (au sud de Magnélia)",
+     "say": [
+      "Ah, mon colis de Magnélia ! Merci infiniment, jeune mage. Voici ta récompense."
+     ]
+    }
+   ],
+   "xp": 120,
+   "jw": 400,
+   "items": {
+    "ether": 2
+   }
+  },
+  "s4": {
+   "ch": 1,
+   "t": "Les loups de la plaine",
+   "g": "gaspard",
+   "rl": 3,
+   "offer": [
+    "Les loups attaquent mes moutons toutes les nuits. Débarrasse-moi de 6 d'entre eux !"
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "loup"
+     ],
+     "n": 6,
+     "zone": "plaine",
+     "o": "Bats 6 loups des plaines"
+    },
+    {
+     "k": "talk",
+     "npc": "gaspard",
+     "o": "Retourne voir le fermier Gaspard",
+     "say": [
+      "Mes moutons dorment enfin tranquilles. Merci !"
+     ]
+    }
+   ],
+   "xp": 120,
+   "jw": 350,
+   "items": {
+    "potion": 4
+   }
+  },
+  "s5": {
+   "ch": 3,
+   "t": "Les crabes de Hargane",
+   "g": "pecheur",
+   "rl": 6,
+   "offer": [
+    "Les crabes géants découpent mes filets ! Il y en a plein sur la côte, au nord du port."
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "crabe"
+     ],
+     "n": 5,
+     "zone": "cote",
+     "o": "Bats 5 crabes géants sur la côte de Hargane"
+    },
+    {
+     "k": "talk",
+     "npc": "pecheur",
+     "o": "Retourne voir le pêcheur Marius",
+     "say": [
+      "Mes filets sont sauvés ! Voilà pour toi."
+     ]
+    }
+   ],
+   "xp": 260,
+   "jw": 700,
+   "items": {
+    "hipot": 1
+   }
+  },
+  "s6": {
+   "ch": 3,
+   "t": "Le phare éteint",
+   "g": "phare",
+   "rl": 6,
+   "offer": [
+    "La lacrima de mon phare s'est éteinte. Va vérifier en haut de la falaise, au nord-ouest du port."
+   ],
+   "steps": [
+    {
+     "k": "goto",
+     "x": -356,
+     "z": -22,
+     "r": 7,
+     "label": "Phare",
+     "o": "Monte vérifier le phare, au nord-ouest du port",
+     "rx": -6504,
+     "rz": -392
+    },
+    {
+     "k": "talk",
+     "npc": "phare",
+     "o": "Retourne voir le gardien du phare",
+     "say": [
+      "Tu l'as rallumée en la secouant ? Ha ! Les bateaux te remercient."
+     ]
+    }
+   ],
+   "xp": 160,
+   "jw": 500
+  },
+  "s7": {
+   "ch": 3,
+   "t": "Colis pour Onibra",
+   "g": "marchandeH",
+   "rl": 7,
+   "offer": [
+    "Ces costumes doivent arriver au théâtre d'Onibra, au nord-est. Tu passes par là ?"
+   ],
+   "steps": [
+    {
+     "k": "talk",
+     "npc": "directeur",
+     "o": "Livre les costumes au directeur du théâtre d'Onibra",
+     "say": [
+      "Les costumes ! Tu sauves notre première. Merci !"
+     ]
+    }
+   ],
+   "xp": 220,
+   "jw": 600,
+   "items": {
+    "ether": 2
+   }
+  },
+  "s8": {
+   "ch": 3,
+   "t": "Répétition générale",
+   "g": "directeur",
+   "req": [
+    "s7"
+   ],
+   "rl": 9,
+   "offer": [
+    "Des bandits ont volé nos décors et rôdent dans les collines. Fais-leur peur : bats-en 5 !"
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "bandit"
+     ],
+     "n": 5,
+     "zone": "onibus",
+     "o": "Bats 5 mages bandits dans les collines d'Onibra"
+    },
+    {
+     "k": "talk",
+     "npc": "directeur",
+     "o": "Retourne voir le directeur du théâtre",
+     "say": [
+      "Les décors sont revenus ! Viens voir la pièce quand tu veux."
+     ]
+    }
+   ],
+   "xp": 420,
+   "jw": 1000,
+   "items": {
+    "hipot": 2
+   }
+  },
+  "s9": {
+   "ch": 3,
+   "t": "Le trac de Célia",
+   "g": "celia",
+   "rl": 8,
+   "offer": [
+    "J'ai le trac… Les fleurs de lune poussent près des ruines romantiques, au nord d'Onibra. Elles me portent chance."
+   ],
+   "steps": [
+    {
+     "k": "goto",
+     "x": -160,
+     "z": -170,
+     "r": 7,
+     "label": "Fleurs de lune",
+     "o": "Cueille des fleurs de lune près des ruines au nord d'Onibra",
+     "rx": -5032,
+     "rz": -2736
+    },
+    {
+     "k": "talk",
+     "npc": "celia",
+     "o": "Rapporte les fleurs à l'actrice Célia",
+     "say": [
+      "Elles sont magnifiques ! Je me sens prête. Merci, mon héros !"
+     ]
+    }
+   ],
+   "xp": 300,
+   "jw": 700,
+   "items": {
+    "hiether": 1
+   }
+  },
+  "s10": {
+   "ch": 3,
+   "t": "Vacances gâchées",
+   "g": "touriste",
+   "rl": 9,
+   "offer": [
+    "Je paie une fortune pour cet hôtel et des crabes géants envahissent la plage ! Faites quelque chose !"
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "crabe"
+     ],
+     "n": 6,
+     "zone": "akane",
+     "o": "Bats 6 crabes géants sur les plages d'Akaré"
+    },
+    {
+     "k": "talk",
+     "npc": "touriste",
+     "o": "Retourne voir le touriste en colère",
+     "say": [
+      "Enfin ! Mes vacances peuvent commencer. Tenez, pour la peine."
+     ]
+    }
+   ],
+   "xp": 480,
+   "jw": 1200
+  },
+  "s11": {
+   "ch": 3,
+   "t": "Le trésor de la crique",
+   "g": "enfantA",
+   "rl": 8,
+   "offer": [
+    "Il y a un trésor sur le petit cap au nord-ouest de la plage, j'en suis sûr ! Tu vas voir ?"
+   ],
+   "steps": [
+    {
+     "k": "goto",
+     "x": -346,
+     "z": 196,
+     "r": 6,
+     "label": "Trésor",
+     "o": "Fouille le cap au nord-ouest de la plage d'Akaré",
+     "rx": -7096,
+     "rz": 4136
+    },
+    {
+     "k": "talk",
+     "npc": "enfantA",
+     "o": "Raconte ta découverte à l'enfant de la plage",
+     "say": [
+      "Un vrai coffre ?! Tu peux garder les pièces, moi je garde la carte au trésor !"
+     ]
+    }
+   ],
+   "xp": 300,
+   "jw": 1500
+  },
+  "s12": {
+   "ch": 4,
+   "t": "Sangliers dans les champs",
+   "g": "fermiere",
+   "rl": 11,
+   "offer": [
+    "Les sangliers saccagent mes champs au sud ! Chasse-en 5, je t'en serai reconnaissante."
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "sanglier"
+     ],
+     "n": 5,
+     "o": "Bats 5 sangliers des bois (plaines du sud ou forêt de l'Est)"
+    },
+    {
+     "k": "talk",
+     "npc": "fermiere",
+     "o": "Retourne voir la fermière Rose à Clovis",
+     "say": [
+      "Mes choux sont sauvés ! Merci, mage."
+     ]
+    }
+   ],
+   "xp": 500,
+   "jw": 1200,
+   "items": {
+    "hipot": 2
+   }
+  },
+  "s13": {
+   "ch": 4,
+   "t": "Le lac mystérieux",
+   "g": "pecheurLac",
+   "rl": 10,
+   "offer": [
+    "Une lumière brille la nuit sur la presqu'île, de l'autre côté du lac. Tu veux bien aller voir ?"
+   ],
+   "steps": [
+    {
+     "k": "goto",
+     "x": 118,
+     "z": 172,
+     "r": 7,
+     "label": "Lueur",
+     "o": "Examine la lueur sur la rive est du lac",
+     "rx": -3684.4,
+     "rz": 2009.4
+    },
+    {
+     "k": "talk",
+     "npc": "pecheurLac",
+     "o": "Retourne voir le pêcheur du lac",
+     "say": [
+      "Un éclat de lacrima ? Garde-le, et prends ces appâts magiques… euh, ces Jewels !"
+     ]
+    }
+   ],
+   "xp": 400,
+   "jw": 900
+  },
+  "s14": {
+   "ch": 4,
+   "t": "Le roi des Vulcains",
+   "g": "refugiste",
+   "rl": 16,
+   "offer": [
+    "Le roi des Vulcains a pris la caverne au nord-ouest du refuge. Il est énorme… Seuls de vrais mages peuvent l'affronter."
+   ],
+   "steps": [
+    {
+     "k": "boss",
+     "boss": "roiVulcain",
+     "o": "Affronte le roi des Vulcains dans la caverne au nord-ouest du refuge"
+    },
+    {
+     "k": "talk",
+     "npc": "refugiste",
+     "o": "Retourne voir la gardienne du refuge",
+     "say": [
+      "Le roi des Vulcains vaincu ! La montagne vous doit une fière chandelle."
+     ]
+    }
+   ],
+   "xp": 1400,
+   "jw": 3000,
+   "items": {
+    "plume": 2
+   }
+  },
+  "s15": {
+   "ch": 4,
+   "t": "Fourrures pour l'hiver",
+   "g": "fourreur",
+   "rl": 12,
+   "offer": [
+    "Les yétis ont des fourrures superbes… Bats-en 6, j'en ferai des manteaux pour tout le refuge."
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "yeti"
+     ],
+     "n": 6,
+     "zone": "hakobe",
+     "o": "Bats 6 yétis des glaces sur le mont Hakoré"
+    },
+    {
+     "k": "talk",
+     "npc": "fourreur",
+     "o": "Retourne voir le fourreur Igor",
+     "say": [
+      "Magnifique ! Tout le refuge aura chaud cet hiver."
+     ]
+    }
+   ],
+   "xp": 700,
+   "jw": 1500,
+   "items": {
+    "hiether": 1
+   }
+  },
+  "s16": {
+   "ch": 5,
+   "t": "La dame blanche",
+   "g": "forestier",
+   "rl": 15,
+   "offer": [
+    "Une dame blanche hante le cœur de la forêt de Worthen, à l'ouest d'ici. Ceux qui s'en approchent reviennent gelés."
+   ],
+   "steps": [
+    {
+     "k": "boss",
+     "boss": "dameBlanche",
+     "o": "Affronte la dame blanche au cœur de la forêt de Worthen"
+    },
+    {
+     "k": "talk",
+     "npc": "forestier",
+     "o": "Retourne voir le garde forestier",
+     "say": [
+      "La forêt respire à nouveau. Merci !"
+     ]
+    }
+   ],
+   "xp": 1200,
+   "jw": 2600,
+   "items": {
+    "plume": 1,
+    "hipot": 2
+   }
+  },
+  "s17": {
+   "ch": 5,
+   "t": "Les loups des ombres",
+   "g": "forestier",
+   "rl": 13,
+   "offer": [
+    "Des loups noirs rôdent dans la forêt de Worthen. Bats-en 6 avant qu'ils n'attaquent les voyageurs."
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "loupN"
+     ],
+     "n": 6,
+     "zone": "worth",
+     "o": "Bats 6 loups des ombres dans la forêt de Worthen"
+    },
+    {
+     "k": "talk",
+     "npc": "forestier",
+     "o": "Retourne voir le garde forestier",
+     "say": [
+      "Les routes sont plus sûres grâce à toi."
+     ]
+    }
+   ],
+   "xp": 800,
+   "jw": 1600
+  },
+  "s18": {
+   "ch": 5,
+   "t": "Le clocher hanté",
+   "g": "sacristain",
+   "rl": 17,
+   "offer": [
+    "Des chauves-souris géantes ont envahi les bois autour de la ville. Le clocher ne peut plus sonner !"
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "chauve"
+     ],
+     "n": 6,
+     "zone": "shiro",
+     "o": "Bats 6 chauves-souris géantes autour de Shirotsuki"
+    },
+    {
+     "k": "talk",
+     "npc": "sacristain",
+     "o": "Retourne voir le sacristain",
+     "say": [
+      "Le clocher sonne de nouveau ! Écoute…"
+     ]
+    }
+   ],
+   "xp": 1000,
+   "jw": 2000,
+   "items": {
+    "hiether": 1
+   }
+  },
+  "s19": {
+   "ch": 5,
+   "t": "Lettre pour Éras",
+   "g": "postiere",
+   "rl": 16,
+   "offer": [
+    "Cette lettre urgente doit partir pour Éras, au nord-est, au-delà du fleuve. La route est longue…"
+   ],
+   "steps": [
+    {
+     "k": "talk",
+     "npc": "postierE",
+     "o": "Apporte la lettre au postier d'Éras",
+     "say": [
+      "Une lettre de Shirotsuki ! Merci, voilà pour la course."
+     ]
+    }
+   ],
+   "xp": 900,
+   "jw": 1800
+  },
+  "s20": {
+   "ch": 6,
+   "t": "Pierres précieuses",
+   "g": "mineur",
+   "rl": 18,
+   "offer": [
+    "Les golems de pierre ont des gemmes dans le ventre. Bats-en 6 et partageons le butin !"
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "golemP"
+     ],
+     "n": 6,
+     "zone": "oak",
+     "o": "Bats 6 golems de pierre dans les landes d'Oaklen"
+    },
+    {
+     "k": "talk",
+     "npc": "mineur",
+     "o": "Retourne voir le mineur Bruno",
+     "say": [
+      "Quelles gemmes ! Ta part est généreuse, crois-moi."
+     ]
+    }
+   ],
+   "xp": 1400,
+   "jw": 4000
+  },
+  "s21": {
+   "ch": 6,
+   "t": "Bandits d'Oaklen",
+   "g": "gardeOak",
+   "rl": 16,
+   "offer": [
+    "Les bandits pillent les caravanes sur les landes. Bats-en 6 !"
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "bandit"
+     ],
+     "n": 6,
+     "zone": "oak",
+     "o": "Bats 6 mages bandits autour d'Oaklen"
+    },
+    {
+     "k": "talk",
+     "npc": "gardeOak",
+     "o": "Retourne voir le garde d'Oaklen",
+     "say": [
+      "Les caravanes passent de nouveau. La ville te remercie."
+     ]
+    }
+   ],
+   "xp": 1300,
+   "jw": 2800,
+   "items": {
+    "hipot": 2
+   }
+  },
+  "s22": {
+   "ch": 7,
+   "t": "Le collectionneur",
+   "g": "erudit",
+   "rl": 12,
+   "offer": [
+    "Des éclats de lacrima sont éparpillés dans tout Fiora. Ils brillent d'une lueur bleue.",
+    "Apporte-m'en 12 et je te récompenserai richement. Tu en as déjà {nom}."
+   ],
+   "steps": [
+    {
+     "k": "collect",
+     "n": 12,
+     "o": "Trouve 12 éclats de lacrima dans Fiora"
+    },
+    {
+     "k": "talk",
+     "npc": "erudit",
+     "o": "Apporte les éclats à l'érudit Thalès",
+     "say": [
+      "Douze éclats ! Ma théorie se confirme. Voici une arme digne de ton talent."
+     ]
+    }
+   ],
+   "xp": 3000,
+   "jw": 8000,
+   "items": {
+    "hipot": 3,
+    "hiether": 3
+   }
+  },
+  "s23": {
+   "ch": 7,
+   "t": "Tous les éclats",
+   "g": "erudit",
+   "req": [
+    "s22"
+   ],
+   "rl": 20,
+   "offer": [
+    "Il en reste ! Trouve les 24 éclats, et je te révèlerai le secret des lacrimas."
+   ],
+   "steps": [
+    {
+     "k": "collect",
+     "n": 24,
+     "o": "Trouve les 24 éclats de lacrima de Fiora"
+    },
+    {
+     "k": "talk",
+     "npc": "erudit",
+     "o": "Apporte les 24 éclats à l'érudit Thalès",
+     "say": [
+      "Les 24 ! Les lacrimas sont nées des larmes de la lune… Tu es le plus grand explorateur de Fiora !"
+     ]
+    }
+   ],
+   "xp": 8000,
+   "jw": 20000,
+   "items": {
+    "plume": 5,
+    "hiether": 5
+   }
+  },
+  "s24": {
+   "ch": 7,
+   "t": "Chevaliers déréglés",
+   "g": "mageC",
+   "rl": 21,
+   "offer": [
+    "Nos chevaliers runiques, des gardiens magiques, se sont déréglés sur le plateau. Désactive-en 6."
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "chevalier"
+     ],
+     "n": 6,
+     "zone": "era",
+     "o": "Bats 6 chevaliers runiques sur le plateau d'Éras"
+    },
+    {
+     "k": "talk",
+     "npc": "mageC",
+     "o": "Retourne voir le mage du Conseil",
+     "say": [
+      "Les runes sont réparées. Le Conseil s'en souviendra."
+     ]
+    }
+   ],
+   "xp": 2400,
+   "jw": 5000,
+   "items": {
+    "hiether": 2
+   }
+  },
+  "s25": {
+   "ch": 8,
+   "t": "Les Grands Jeux Magiques",
+   "g": "organisateur",
+   "rl": 27,
+   "offer": [
+    "Les Grands Jeux Magiques cherchent des challengers ! Battez notre champion au Domus Flora et la gloire est à vous."
+   ],
+   "steps": [
+    {
+     "k": "boss",
+     "boss": "champion",
+     "o": "Bats le champion des Grands Jeux au Domus Flora (parle à l'organisateur pour entrer dans l'arène)"
+    },
+    {
+     "k": "talk",
+     "npc": "organisateur",
+     "o": "Retourne voir l'organisateur des Grands Jeux",
+     "say": [
+      "Quelle finale ! Le public est en délire. Voici la coupe des Grands Jeux… et une belle prime !"
+     ]
+    }
+   ],
+   "xp": 4000,
+   "jw": 15000,
+   "items": {
+    "plume": 3
+   }
+  },
+  "s26": {
+   "ch": 7,
+   "t": "Les villageois maudits",
+   "g": "villageois",
+   "rl": 25,
+   "offer": [
+    "Des démons mineurs tournent autour de nos huttes. Bats-en 6, je t'en prie."
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "demonL"
+     ],
+     "n": 6,
+     "zone": "galuna",
+     "o": "Bats 6 démons mineurs sur l'île Galunéa"
+    },
+    {
+     "k": "talk",
+     "npc": "villageois",
+     "o": "Retourne voir le villageois de Galunéa",
+     "say": [
+      "Les huttes sont sauves. Merci, étranger."
+     ]
+    }
+   ],
+   "xp": 3000,
+   "jw": 6000,
+   "items": {
+    "hipot": 3
+   }
+  },
+  "s27": {
+   "ch": 8,
+   "t": "L'archéologue",
+   "g": "archeo",
+   "rl": 24,
+   "offer": [
+    "Je cherche l'autel le plus ancien des ruines du sud, à l'est des grandes colonnes. Tu veux bien vérifier qu'il existe ?"
+   ],
+   "steps": [
+    {
+     "k": "goto",
+     "x": 344,
+     "z": 186,
+     "r": 7,
+     "label": "Autel ancien",
+     "o": "Trouve l'autel ancien à l'est des ruines du sud",
+     "rx": -696,
+     "rz": 2616
+    },
+    {
+     "k": "talk",
+     "npc": "archeo",
+     "o": "Retourne voir l'archéologue Iris",
+     "say": [
+      "Il existe ! Ma carrière est sauvée. Prends ceci, je l'ai trouvé en fouillant."
+     ]
+    }
+   ],
+   "xp": 2600,
+   "jw": 5000,
+   "items": {
+    "plume": 2,
+    "hiether": 2
+   }
+  },
+  "s28": {
+   "ch": 9,
+   "t": "Les esprits égarés",
+   "g": "ermite",
+   "rl": 31,
+   "offer": [
+    "Les esprits de Tenrya errent sans repos depuis que l'arbre a été corrompu. Apaise-en 6, je t'en prie."
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "espritT"
+     ],
+     "n": 6,
+     "zone": "tenro",
+     "o": "Apaise 6 esprits de Tenrya"
+    },
+    {
+     "k": "talk",
+     "npc": "ermite",
+     "o": "Retourne voir l'ermite de l'île",
+     "say": [
+      "L'île est plus calme. Tiens, ces remèdes poussent ici depuis des siècles."
+     ]
+    }
+   ],
+   "xp": 7000,
+   "jw": 12000,
+   "items": {
+    "hipot": 4,
+    "hiether": 2
+   }
+  },
+  "s29": {
+   "ch": 9,
+   "t": "La tombe du premier maître",
+   "g": "gardienneT",
+   "req": [
+    "m16"
+   ],
+   "rl": 30,
+   "offer": [
+    "Sur la falaise à l'est de l'arbre repose la tombe du premier maître de la guilde. Va t'y recueillir, veux-tu ?"
+   ],
+   "steps": [
+    {
+     "k": "goto",
+     "x": -1200,
+     "z": -120,
+     "r": 8,
+     "label": "Tombe du premier maître",
+     "o": "Recueille-toi sur la tombe du premier maître, sur la falaise à l'est",
+     "rx": -9360,
+     "rz": -432
+    },
+    {
+     "k": "talk",
+     "npc": "gardienneT",
+     "o": "Retourne voir la gardienne de Tenrya",
+     "say": [
+      "La légende dit que l'esprit du premier maître veille sur l'île et sur tous les membres de la guilde."
+     ]
+    }
+   ],
+   "xp": 5000,
+   "jw": 8000,
+   "items": {
+    "plume": 2
+   }
+  },
+  "s30": {
+   "ch": 10,
+   "t": "Les poissons du ciel",
+   "g": "pecheurCiel",
+   "rl": 34,
+   "offer": [
+    "Ici, les poissons volent ! Mais ils sont devenus agressifs à cause d'Anima. Attrapes-en 6 pour moi."
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "poissonCiel"
+     ],
+     "n": 6,
+     "zone": "edolas",
+     "o": "Bats 6 poissons volants"
+    },
+    {
+     "k": "talk",
+     "npc": "pecheurCiel",
+     "o": "Retourne voir le pêcheur du ciel",
+     "say": [
+      "Quelle pêche ! Le village mangera bien ce soir."
+     ]
+    }
+   ],
+   "xp": 9000,
+   "jw": 15000
+  },
+  "s31": {
+   "ch": 10,
+   "t": "Le roi des poissons-ciel",
+   "g": "pecheurCiel",
+   "req": [
+    "s30"
+   ],
+   "rl": 36,
+   "offer": [
+    "Le roi des poissons-ciel nage au-dessus des falaises à l'est. Personne ne l'a jamais vaincu…"
+   ],
+   "steps": [
+    {
+     "k": "boss",
+     "boss": "roiPoisson",
+     "o": "Affronte le roi des poissons-ciel près des falaises à l'est"
+    },
+    {
+     "k": "talk",
+     "npc": "pecheurCiel",
+     "o": "Retourne voir le pêcheur du ciel",
+     "say": [
+      "Tu l'as fait ! Tu es le plus grand pêcheur des deux mondes !"
+     ]
+    }
+   ],
+   "xp": 12000,
+   "jw": 22000,
+   "items": {
+    "plume": 3
+   }
+  },
+  "s32": {
+   "ch": 10,
+   "t": "Lacrimas pour la résistance",
+   "g": "edolien",
+   "rl": 34,
+   "offer": [
+    "La résistance a caché des lacrimas au sud-est de la cité royale. Tu peux aller vérifier qu'elles y sont encore ?"
+   ],
+   "steps": [
+    {
+     "k": "goto",
+     "x": 1440,
+     "z": -150,
+     "r": 8,
+     "label": "Cache de lacrimas",
+     "o": "Trouve la cache de lacrimas au sud-est de la cité royale",
+     "rx": 15360,
+     "rz": -2720
+    },
+    {
+     "k": "talk",
+     "npc": "edolien",
+     "o": "Retourne voir l'Edolien curieux",
+     "say": [
+      "Elles y sont ! Avec ça, le village tiendra tout l'hiver. Merci !"
+     ]
+    }
+   ],
+   "xp": 8000,
+   "jw": 14000,
+   "items": {
+    "hiether": 3
+   }
+  },
+  "n1": {
+   "ch": 3,
+   "t": "Le train en retard",
+   "g": "chefK",
+   "rl": 9,
+   "offer": [
+    "Des bandits bloquent les voies au nord de Kunagi. Plus aucun train ne passe ! Chasse-en 5."
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "bandit"
+     ],
+     "n": 5,
+     "zone": "kunugi",
+     "o": "Bats 5 mages bandits autour de Kunagi"
+    },
+    {
+     "k": "talk",
+     "npc": "chefK",
+     "o": "Retourne voir le chef de gare de Kunagi",
+     "say": [
+      "Les voies sont libres ! Tchou-tchou ! Voilà pour toi."
+     ]
+    }
+   ],
+   "xp": 450,
+   "jw": 1200,
+   "items": {
+    "hipot": 1
+   }
+  },
+  "n2": {
+   "ch": 3,
+   "t": "Colis pour Oshibara",
+   "g": "chefK",
+   "req": [
+    "n1"
+   ],
+   "rl": 9,
+   "offer": [
+    "Ce colis doit arriver au chef de gare d'Oshibara, à l'est. Le train n'est pas encore réparé…"
+   ],
+   "steps": [
+    {
+     "k": "talk",
+     "npc": "chefO",
+     "o": "Livre le colis au chef de gare d'Oshibara",
+     "say": [
+      "Le colis de Kunagi ! Parfait. Merci, mage."
+     ]
+    }
+   ],
+   "xp": 400,
+   "jw": 900
+  },
+  "n3": {
+   "ch": 3,
+   "t": "Les spectres du quai",
+   "g": "chefO",
+   "rl": 11,
+   "offer": [
+    "Des spectres hantent les environs de la gare la nuit. Les voyageurs n'osent plus attendre leur train. Bats-en 5 !"
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "spectre"
+     ],
+     "n": 5,
+     "zone": "oshibana",
+     "o": "Bats 5 spectres autour d'Oshibara"
+    },
+    {
+     "k": "talk",
+     "npc": "chefO",
+     "o": "Retourne voir le chef de gare d'Oshibara",
+     "say": [
+      "Les quais sont calmes. Les voyageurs reviennent !"
+     ]
+    }
+   ],
+   "xp": 600,
+   "jw": 1400,
+   "items": {
+    "ether": 2
+   }
+  },
+  "n4": {
+   "ch": 3,
+   "t": "Le voyageur égaré",
+   "g": "giverO",
+   "rl": 10,
+   "offer": [
+    "Un voyageur est parti à pied vers le nord-ouest, dans les terres froides. Il n'est jamais revenu… Tu peux le retrouver ?"
+   ],
+   "steps": [
+    {
+     "k": "talk",
+     "npc": "voyageur",
+     "o": "Retrouve le voyageur égaré au nord-ouest d'Oshibara",
+     "say": [
+      "Enfin quelqu'un ! Je me suis perdu dans le froid. Dis à la guichetière que je rentre."
+     ]
+    },
+    {
+     "k": "talk",
+     "npc": "giverO",
+     "o": "Rassure la guichetière d'Oshibara",
+     "say": [
+      "Il est vivant ? Quel soulagement ! Merci du fond du cœur."
+     ]
+    }
+   ],
+   "xp": 700,
+   "jw": 1500,
+   "items": {
+    "plume": 1
+   }
+  },
+  "n5": {
+   "ch": 5,
+   "t": "Bain de sérénité",
+   "g": "bains",
+   "rl": 19,
+   "offer": [
+    "Des yétis descendent des monts et font fuir mes clients en plein bain ! Chasse-en 6."
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "yeti"
+     ],
+     "n": 6,
+     "zone": "hosenka",
+     "o": "Bats 6 yétis des glaces autour de Hosenkaï"
+    },
+    {
+     "k": "talk",
+     "npc": "bains",
+     "o": "Retourne voir la gérante des bains",
+     "say": [
+      "Mes clients peuvent se relaxer en paix. Les bains sont offerts !"
+     ]
+    }
+   ],
+   "xp": 1800,
+   "jw": 3500,
+   "items": {
+    "hiether": 1
+   }
+  },
+  "n6": {
+   "ch": 5,
+   "t": "La source sacrée",
+   "g": "moine",
+   "rl": 18,
+   "offer": [
+    "Au-dessus de la ville, une source sacrée jaillit près du sommet est. Va y puiser de l'eau, veux-tu ?"
+   ],
+   "steps": [
+    {
+     "k": "goto",
+     "x": 372,
+     "z": -540,
+     "r": 8,
+     "label": "Source sacrée",
+     "o": "Monte à la source sacrée, sur les hauteurs à l'est de Hosenkaï",
+     "rx": -835.4,
+     "rz": -4810.3
+    },
+    {
+     "k": "talk",
+     "npc": "moine",
+     "o": "Rapporte l'eau sacrée au vieux moine",
+     "say": [
+      "Cette eau guérit les cœurs fatigués. Garde ces remèdes, tu en auras besoin."
+     ]
+    }
+   ],
+   "xp": 1500,
+   "jw": 3000,
+   "items": {
+    "hipot": 3
+   }
+  },
+  "n7": {
+   "ch": 2,
+   "t": "Le marché menacé",
+   "g": "chefMarche",
+   "rl": 6,
+   "offer": [
+    "Les sangliers saccagent les cultures qui approvisionnent notre marché. Bats-en 6, je te paierai bien."
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "sanglier"
+     ],
+     "n": 6,
+     "zone": "acalypha",
+     "o": "Bats 6 sangliers autour d'Acalyne"
+    },
+    {
+     "k": "talk",
+     "npc": "chefMarche",
+     "o": "Retourne voir le chef du marché",
+     "say": [
+      "Le marché est sauvé ! Reviens quand tu veux, les prix seront doux."
+     ]
+    }
+   ],
+   "xp": 350,
+   "jw": 1000,
+   "items": {
+    "potion": 4
+   }
+  },
+  "n8": {
+   "ch": 2,
+   "t": "Épices rares",
+   "g": "epiciere",
+   "rl": 6,
+   "offer": [
+    "Une épice rare pousse sur la falaise au nord-est de la ville, près de la mer. Tu peux m'en cueillir ?"
+   ],
+   "steps": [
+    {
+     "k": "goto",
+     "x": 618,
+     "z": -140,
+     "r": 7,
+     "label": "Épices rares",
+     "o": "Cueille les épices rares sur la falaise au nord-est d'Acalyne",
+     "rx": 4096,
+     "rz": -2208
+    },
+    {
+     "k": "talk",
+     "npc": "epiciere",
+     "o": "Rapporte les épices à Nadia",
+     "say": [
+      "Quel parfum ! Mes plats vont faire sensation."
+     ]
+    }
+   ],
+   "xp": 300,
+   "jw": 800,
+   "items": {
+    "ether": 2
+   }
+  },
+  "n9": {
+   "ch": 6,
+   "t": "Les crabes du port",
+   "g": "capMarg",
+   "rl": 15,
+   "offer": [
+    "Les crabes et des chevaliers runiques déréglés attaquent nos rivages. Bats-en 6."
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "crabe",
+      "chevalier"
+     ],
+     "n": 6,
+     "zone": "margaret",
+     "o": "Bats 6 crabes ou chevaliers sur les rivages de Margarel"
+    },
+    {
+     "k": "talk",
+     "npc": "capMarg",
+     "o": "Retourne voir le capitaine de Margarel",
+     "say": [
+      "Le port respire. Merci, mages de Drakaina Tail !"
+     ]
+    }
+   ],
+   "xp": 1400,
+   "jw": 3000,
+   "items": {
+    "hipot": 2
+   }
+  },
+  "n10": {
+   "ch": 6,
+   "t": "La balise de Margarel",
+   "g": "gardeP",
+   "rl": 14,
+   "offer": [
+    "La balise lumineuse au bout du cap, au sud-est, s'est éteinte. Va voir ce qui se passe."
+   ],
+   "steps": [
+    {
+     "k": "goto",
+     "x": 628,
+     "z": 300,
+     "r": 7,
+     "label": "Balise",
+     "o": "Va jusqu'à la balise au bout du cap, au sud-est de Margarel",
+     "rx": 3696,
+     "rz": 4768
+    },
+    {
+     "k": "talk",
+     "npc": "gardeP",
+     "o": "Retourne voir la gardienne de la balise",
+     "say": [
+      "Elle brille de nouveau ! Les navires te remercient."
+     ]
+    }
+   ],
+   "xp": 1200,
+   "jw": 2600
+  },
+  "n11": {
+   "ch": 6,
+   "t": "Les fleurs fanées",
+   "g": "fleuriste",
+   "rl": 16,
+   "offer": [
+    "Des loups des ombres piétinent mes champs de fleurs la nuit. Bats-en 6, je t'en prie."
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "loupN"
+     ],
+     "n": 6,
+     "zone": "freesia",
+     "o": "Bats 6 loups des ombres dans les prairies de Freesiane"
+    },
+    {
+     "k": "talk",
+     "npc": "fleuriste",
+     "o": "Retourne voir la fleuriste Lila",
+     "say": [
+      "Mes fleurs vont refleurir ! Tiens, un bouquet… et quelques Jewels."
+     ]
+    }
+   ],
+   "xp": 1600,
+   "jw": 3200,
+   "items": {
+    "hiether": 1
+   }
+  },
+  "n12": {
+   "ch": 6,
+   "t": "Bouquet pour Clovis",
+   "g": "fleuriste",
+   "req": [
+    "n11"
+   ],
+   "rl": 15,
+   "offer": [
+    "Le maire de Clovis a commandé un bouquet pour la fête du village. Tu le lui portes ?"
+   ],
+   "steps": [
+    {
+     "k": "talk",
+     "npc": "maire",
+     "o": "Apporte le bouquet au maire de Clovis",
+     "say": [
+      "Magnifique ! La fête sera splendide grâce à toi."
+     ]
+    }
+   ],
+   "xp": 1000,
+   "jw": 2200
+  },
+  "n13": {
+   "ch": 6,
+   "t": "Pillage des vergers",
+   "g": "fermierMi",
+   "rl": 20,
+   "offer": [
+    "Des bandits pillent nos vergers et les sangliers finissent le travail ! Bats-en 6."
+   ],
+   "steps": [
+    {
+     "k": "kill",
+     "kinds": [
+      "bandit",
+      "sanglier"
+     ],
+     "n": 6,
+     "zone": "mildian",
+     "o": "Bats 6 bandits ou sangliers dans les vergers de Mildane"
+    },
+    {
+     "k": "talk",
+     "npc": "fermierMi",
+     "o": "Retourne voir le fermier de Mildane",
+     "say": [
+      "Nos pommes sont sauvées ! Prends ce qu'il te faut."
+     ]
+    }
+   ],
+   "xp": 2000,
+   "jw": 4000,
+   "items": {
+    "hipot": 3
+   }
+  },
+  "n14": {
+   "ch": 6,
+   "t": "Le chevalier noir",
+   "g": "chevalierMi",
+   "rl": 23,
+   "offer": [
+    "Mon maître, un chevalier, a été possédé par une armure maudite. Il erre au sud-est de la ville. Libère-le…"
+   ],
+   "steps": [
+    {
+     "k": "boss",
+     "boss": "chevalierNoir",
+     "o": "Affronte le chevalier noir errant au sud-est de Mildane"
+    },
+    {
+     "k": "talk",
+     "npc": "chevalierMi",
+     "o": "Retourne voir l'écuyer",
+     "say": [
+      "L'armure est brisée et mon maître est libre. Je te dois tout."
+     ]
+    }
+   ],
+   "xp": 2500,
+   "jw": 5000,
+   "items": {
+    "plume": 2
+   }
+  }
+ },
+ "pnj": [
+  {
+   "id": "recept",
+   "ville": "magnolia",
+   "dx": -4,
+   "dz": -14,
+   "n": "Réceptionniste de la guilde",
+   "look": {
+    "robe": "#c0392b",
+    "robe2": "#8a1f1a",
+    "hair": "#f3d36b"
+   },
+   "extra": {}
+  },
+  {
+   "id": "doyen",
+   "ville": "magnolia",
+   "dx": 4,
+   "dz": -14,
+   "n": "Doyen Albéric",
+   "look": {
+    "robe": "#5a3a7a",
+    "robe2": "#3a2050",
+    "hair": "#eeeeee",
+    "staff": "#ffd86b"
+   },
+   "extra": {}
+  },
+  {
+   "id": "barman",
+   "ville": "magnolia",
+   "dx": 9,
+   "dz": -13,
+   "n": "Barman de la guilde",
+   "look": {
+    "robe": "#333333",
+    "robe2": "#1a1a1a",
+    "hair": "#6b3b1f"
+   },
+   "extra": {
+    "inn": 1
+   }
+  },
+  {
+   "id": "shopM",
+   "ville": "magnolia",
+   "dx": -12,
+   "dz": 7,
+   "n": "Épicier de Magnélia",
+   "look": {
+    "robe": "#2f8f7a",
+    "robe2": "#1f5f50",
+    "hair": "#a0522d"
+   },
+   "extra": {
+    "shop": "items"
+   }
+  },
+  {
+   "id": "gearM",
+   "ville": "magnolia",
+   "dx": 12,
+   "dz": 7,
+   "n": "Armurier de Magnélia",
+   "look": {
+    "robe": "#6a4a3a",
+    "robe2": "#3a2a1a",
+    "hair": "#222222"
+   },
+   "extra": {
+    "gear": 1
+   }
+  },
+  {
+   "id": "coachM",
+   "ville": "magnolia",
+   "dx": -24,
+   "dz": -4,
+   "n": "Cocher de Magnélia",
+   "look": {
+    "robe": "#3a5a3a",
+    "robe2": "#1a3a1a",
+    "hair": "#5a3a1a",
+    "hat": "#222222"
+   },
+   "extra": {
+    "coach": 1
+   }
+  },
+  {
+   "id": "cuisine",
+   "ville": "magnolia",
+   "dx": -8,
+   "dz": 14,
+   "n": "Cuisinière Margot",
+   "look": {
+    "robe": "#e8e0d0",
+    "robe2": "#c04040",
+    "hair": "#8a4a2a"
+   },
+   "extra": {}
+  },
+  {
+   "id": "lisa",
+   "ville": "magnolia",
+   "dx": 6,
+   "dz": 16,
+   "n": "Petite Lisa",
+   "look": {
+    "robe": "#f0a0c0",
+    "robe2": "#c06090",
+    "hair": "#e8c060"
+   },
+   "extra": {
+    "small": 1
+   }
+  },
+  {
+   "id": "gaspard",
+   "ville": "magnolia",
+   "dx": 30,
+   "dz": 12,
+   "n": "Fermier Gaspard",
+   "look": {
+    "robe": "#8a7a3a",
+    "robe2": "#5a4a1a",
+    "hair": "#5a3a1a",
+    "hat": "#e8d070"
+   },
+   "extra": {}
+  },
+  {
+   "id": "bucheron",
+   "ville": "magnolia",
+   "dx": 38,
+   "dz": -4,
+   "n": "Bûcheron Bran",
+   "look": {
+    "robe": "#6a8f3a",
+    "robe2": "#3a5a1a",
+    "hair": "#3a2a1a",
+    "hat": "#8a5a32"
+   },
+   "extra": {}
+  },
+  {
+   "id": "ambulante",
+   "ville": "magnolia",
+   "dx": -6,
+   "dz": -2,
+   "n": "Marchande ambulante",
+   "look": {
+    "robe": "#b0702f",
+    "robe2": "#80501f",
+    "hair": "#c0392b"
+   },
+   "extra": {}
+  },
+  {
+   "id": "p1",
+   "ville": "magnolia",
+   "dx": -16,
+   "dz": 20,
+   "n": "Habitante",
+   "look": {
+    "robe": "#d97aa0",
+    "robe2": "#a8507a",
+    "hair": "#5a2a1a"
+   },
+   "extra": {
+    "say": [
+     "La guilde a encore abîmé la place du marché… comme chaque semaine !",
+     "On dit que la cathédrale Kardéa sonne toute seule les soirs de pleine lune."
+    ]
+   }
+  },
+  {
+   "id": "p2",
+   "ville": "magnolia",
+   "dx": 18,
+   "dz": -6,
+   "n": "Vieil homme",
+   "look": {
+    "robe": "#7a6a5a",
+    "robe2": "#5a4a3a",
+    "hair": "#dddddd"
+   },
+   "extra": {
+    "say": [
+     "De mon temps, on racontait que la guilde avait été fondée par une certaine Mavis Vermillion.",
+     "Le mont Hakoré est au nord. Il y neige toute l'année, même en plein été !"
+    ]
+   }
+  },
+  {
+   "id": "capPort",
+   "ville": "hargeon",
+   "dx": -8,
+   "dz": -6,
+   "n": "Capitaine du port",
+   "look": {
+    "robe": "#1f3f6f",
+    "robe2": "#0f1f3f",
+    "hair": "#999999",
+    "hat": "#0f1f3f"
+   },
+   "extra": {}
+  },
+  {
+   "id": "pecheur",
+   "ville": "hargeon",
+   "dx": -20,
+   "dz": 4,
+   "n": "Pêcheur Marius",
+   "look": {
+    "robe": "#2f5f8f",
+    "robe2": "#1f3f6f",
+    "hair": "#222222",
+    "hat": "#e8d070"
+   },
+   "extra": {}
+  },
+  {
+   "id": "marchandeH",
+   "ville": "hargeon",
+   "dx": 6,
+   "dz": 8,
+   "n": "Marchande de Hargane",
+   "look": {
+    "robe": "#c08040",
+    "robe2": "#80501f",
+    "hair": "#2a1a10"
+   },
+   "extra": {}
+  },
+  {
+   "id": "shopH",
+   "ville": "hargeon",
+   "dx": -4,
+   "dz": 13,
+   "n": "Épicier du port",
+   "look": {
+    "robe": "#2f8f7a",
+    "robe2": "#1f5f50",
+    "hair": "#333333"
+   },
+   "extra": {
+    "shop": "items"
+   }
+  },
+  {
+   "id": "gearH",
+   "ville": "hargeon",
+   "dx": 9,
+   "dz": -8,
+   "n": "Armurier du port",
+   "look": {
+    "robe": "#6a4a3a",
+    "robe2": "#3a2a1a",
+    "hair": "#a0522d"
+   },
+   "extra": {
+    "gear": 2
+   }
+  },
+  {
+   "id": "innH",
+   "ville": "hargeon",
+   "dx": 13,
+   "dz": 2,
+   "n": "Aubergiste de Hargane",
+   "look": {
+    "robe": "#8a4fb0",
+    "robe2": "#5a2f80",
+    "hair": "#5a3a1a"
+   },
+   "extra": {
+    "inn": 1
+   }
+  },
+  {
+   "id": "coachH",
+   "ville": "hargeon",
+   "dx": 17,
+   "dz": 12,
+   "n": "Cocher de Hargane",
+   "look": {
+    "robe": "#3a5a3a",
+    "robe2": "#1a3a1a",
+    "hair": "#222222",
+    "hat": "#222222"
+   },
+   "extra": {
+    "coach": 1
+   }
+  },
+  {
+   "id": "phare",
+   "ville": "hargeon",
+   "dx": -26,
+   "dz": -16,
+   "n": "Gardien du phare",
+   "look": {
+    "robe": "#eaeaea",
+    "robe2": "#3a5a8a",
+    "hair": "#bbbbbb",
+    "hat": "#3a5a8a"
+   },
+   "extra": {}
+  },
+  {
+   "id": "p3",
+   "ville": "hargeon",
+   "dx": 2,
+   "dz": -14,
+   "n": "Marin",
+   "look": {
+    "robe": "#eaeaea",
+    "robe2": "#3a5a8a",
+    "hair": "#333333"
+   },
+   "extra": {
+    "say": [
+     "Hargane est le plus grand port de Fiora. Une constellationniste célèbre y a rencontré sa guilde, dit-on…",
+     "Au sud, Akaré Resort est la plage la plus chic du royaume."
+    ]
+   }
+  },
+  {
+   "id": "directeur",
+   "ville": "onibus",
+   "dx": 0,
+   "dz": -8,
+   "n": "Directeur du théâtre",
+   "look": {
+    "robe": "#6a1a2a",
+    "robe2": "#3a0a1a",
+    "hair": "#222222",
+    "hat": "#222222"
+   },
+   "extra": {}
+  },
+  {
+   "id": "celia",
+   "ville": "onibus",
+   "dx": 6,
+   "dz": -3,
+   "n": "Actrice Célia",
+   "look": {
+    "robe": "#e0a0d0",
+    "robe2": "#a05090",
+    "hair": "#f0d080"
+   },
+   "extra": {}
+  },
+  {
+   "id": "gearO",
+   "ville": "onibus",
+   "dx": -9,
+   "dz": 5,
+   "n": "Armurier d'Onibra",
+   "look": {
+    "robe": "#6a4a3a",
+    "robe2": "#3a2a1a",
+    "hair": "#222222"
+   },
+   "extra": {
+    "gear": 3
+   }
+  },
+  {
+   "id": "shopO",
+   "ville": "onibus",
+   "dx": 7,
+   "dz": 6,
+   "n": "Épicier d'Onibra",
+   "look": {
+    "robe": "#2f8f7a",
+    "robe2": "#1f5f50",
+    "hair": "#5a3a1a"
+   },
+   "extra": {
+    "shop": "items"
+   }
+  },
+  {
+   "id": "innO",
+   "ville": "onibus",
+   "dx": -10,
+   "dz": -3,
+   "n": "Aubergiste d'Onibra",
+   "look": {
+    "robe": "#8a4fb0",
+    "robe2": "#5a2f80",
+    "hair": "#222222"
+   },
+   "extra": {
+    "inn": 1
+   }
+  },
+  {
+   "id": "coachO",
+   "ville": "onibus",
+   "dx": 11,
+   "dz": 9,
+   "n": "Cocher d'Onibra",
+   "look": {
+    "robe": "#3a5a3a",
+    "robe2": "#1a3a1a",
+    "hair": "#222222",
+    "hat": "#222222"
+   },
+   "extra": {
+    "coach": 1
+   }
+  },
+  {
+   "id": "gerant",
+   "ville": "akane",
+   "dx": 0,
+   "dz": -12,
+   "n": "Gérant de l'hôtel",
+   "look": {
+    "robe": "#f0f0f0",
+    "robe2": "#2a6a8a",
+    "hair": "#333333"
+   },
+   "extra": {}
+  },
+  {
+   "id": "touriste",
+   "ville": "akane",
+   "dx": 8,
+   "dz": 4,
+   "n": "Touriste en colère",
+   "look": {
+    "robe": "#ff9a5a",
+    "robe2": "#ffffff",
+    "hair": "#e8c060",
+    "hat": "#ffe070"
+   },
+   "extra": {}
+  },
+  {
+   "id": "enfantA",
+   "ville": "akane",
+   "dx": -8,
+   "dz": 6,
+   "n": "Enfant de la plage",
+   "look": {
+    "robe": "#5ad0f0",
+    "robe2": "#2a8ab0",
+    "hair": "#5a3a1a"
+   },
+   "extra": {
+    "small": 1
+   }
+  },
+  {
+   "id": "passeur",
+   "ville": "akane",
+   "dx": -24,
+   "dz": 2,
+   "n": "Passeur",
+   "look": {
+    "robe": "#4a6a8a",
+    "robe2": "#2a4a6a",
+    "hair": "#ddd",
+    "hat": "#e8d070"
+   },
+   "extra": {
+    "boat": "galuna"
+   }
+  },
+  {
+   "id": "shopA",
+   "ville": "akane",
+   "dx": 6,
+   "dz": -4,
+   "n": "Vendeur de glaces",
+   "look": {
+    "robe": "#2f8f7a",
+    "robe2": "#ffffff",
+    "hair": "#222222"
+   },
+   "extra": {
+    "shop": "items"
+   }
+  },
+  {
+   "id": "innA",
+   "ville": "akane",
+   "dx": -6,
+   "dz": -4,
+   "n": "Réceptionniste de l'hôtel",
+   "look": {
+    "robe": "#8a4fb0",
+    "robe2": "#5a2f80",
+    "hair": "#222222"
+   },
+   "extra": {
+    "inn": 1
+   }
+  },
+  {
+   "id": "coachA",
+   "ville": "akane",
+   "dx": 12,
+   "dz": 10,
+   "n": "Cocher d'Akaré",
+   "look": {
+    "robe": "#3a5a3a",
+    "robe2": "#1a3a1a",
+    "hair": "#222222",
+    "hat": "#222222"
+   },
+   "extra": {
+    "coach": 1
+   }
+  },
+  {
+   "id": "maire",
+   "ville": "clover",
+   "dx": 0,
+   "dz": -7,
+   "n": "Maire de Clovis",
+   "look": {
+    "robe": "#3a4f8a",
+    "robe2": "#23305a",
+    "hair": "#eeeeee",
+    "hat": "#23305a"
+   },
+   "extra": {}
+  },
+  {
+   "id": "fermiere",
+   "ville": "clover",
+   "dx": -10,
+   "dz": 4,
+   "n": "Fermière Rose",
+   "look": {
+    "robe": "#a8c060",
+    "robe2": "#788a3a",
+    "hair": "#a0522d",
+    "hat": "#e8d070"
+   },
+   "extra": {}
+  },
+  {
+   "id": "shopC",
+   "ville": "clover",
+   "dx": 8,
+   "dz": 6,
+   "n": "Épicier de Clovis",
+   "look": {
+    "robe": "#2f8f7a",
+    "robe2": "#1f5f50",
+    "hair": "#333333"
+   },
+   "extra": {
+    "shop": "items"
+   }
+  },
+  {
+   "id": "innC",
+   "ville": "clover",
+   "dx": -6,
+   "dz": 9,
+   "n": "Aubergiste de Clovis",
+   "look": {
+    "robe": "#8a4fb0",
+    "robe2": "#5a2f80",
+    "hair": "#5a3a1a"
+   },
+   "extra": {
+    "inn": 1
+   }
+  },
+  {
+   "id": "coachC",
+   "ville": "clover",
+   "dx": 12,
+   "dz": -2,
+   "n": "Cocher de Clovis",
+   "look": {
+    "robe": "#3a5a3a",
+    "robe2": "#1a3a1a",
+    "hair": "#222222",
+    "hat": "#222222"
+   },
+   "extra": {
+    "coach": 1
+   }
+  },
+  {
+   "id": "chasseur",
+   "ville": "refuge",
+   "dx": 2,
+   "dz": 5,
+   "n": "Chasseur Hugo",
+   "look": {
+    "robe": "#8a5a32",
+    "robe2": "#5a3a1a",
+    "hair": "#222222",
+    "hat": "#5a3a1a"
+   },
+   "extra": {}
+  },
+  {
+   "id": "refugiste",
+   "ville": "refuge",
+   "dx": -5,
+   "dz": 3,
+   "n": "Gardienne du refuge",
+   "look": {
+    "robe": "#a03a3a",
+    "robe2": "#6a1a1a",
+    "hair": "#e0e0e0",
+    "hat": "#e8e8e8"
+   },
+   "extra": {}
+  },
+  {
+   "id": "fourreur",
+   "ville": "refuge",
+   "dx": 5,
+   "dz": -4,
+   "n": "Fourreur Igor",
+   "look": {
+    "robe": "#6a4a2a",
+    "robe2": "#3a2a1a",
+    "hair": "#3a2a1a",
+    "hat": "#7a5a3a"
+   },
+   "extra": {}
+  },
+  {
+   "id": "innR",
+   "ville": "refuge",
+   "dx": -6,
+   "dz": -4,
+   "n": "Hôte du refuge",
+   "look": {
+    "robe": "#8a4fb0",
+    "robe2": "#5a2f80",
+    "hair": "#5a3a1a"
+   },
+   "extra": {
+    "inn": 1
+   }
+  },
+  {
+   "id": "bourgmestre",
+   "ville": "shirotsume",
+   "dx": 0,
+   "dz": -7,
+   "n": "Bourgmestre de Shirotsuki",
+   "look": {
+    "robe": "#4a3a6a",
+    "robe2": "#2a1a4a",
+    "hair": "#cccccc",
+    "hat": "#2a1a4a"
+   },
+   "extra": {}
+  },
+  {
+   "id": "sacristain",
+   "ville": "shirotsume",
+   "dx": -9,
+   "dz": 4,
+   "n": "Sacristain",
+   "look": {
+    "robe": "#2a2a2a",
+    "robe2": "#111111",
+    "hair": "#aaaaaa"
+   },
+   "extra": {}
+  },
+  {
+   "id": "postiere",
+   "ville": "shirotsume",
+   "dx": 9,
+   "dz": 4,
+   "n": "Postière Elsa",
+   "look": {
+    "robe": "#c04040",
+    "robe2": "#2a3a8a",
+    "hair": "#e8c060",
+    "hat": "#2a3a8a"
+   },
+   "extra": {}
+  },
+  {
+   "id": "gearS",
+   "ville": "shirotsume",
+   "dx": -6,
+   "dz": 10,
+   "n": "Armurier de Shirotsuki",
+   "look": {
+    "robe": "#6a4a3a",
+    "robe2": "#3a2a1a",
+    "hair": "#222222"
+   },
+   "extra": {
+    "gear": 3
+   }
+  },
+  {
+   "id": "shopS",
+   "ville": "shirotsume",
+   "dx": 6,
+   "dz": 10,
+   "n": "Épicier de Shirotsuki",
+   "look": {
+    "robe": "#2f8f7a",
+    "robe2": "#1f5f50",
+    "hair": "#333333"
+   },
+   "extra": {
+    "shop": "items"
+   }
+  },
+  {
+   "id": "innS",
+   "ville": "shirotsume",
+   "dx": -11,
+   "dz": -3,
+   "n": "Aubergiste de Shirotsuki",
+   "look": {
+    "robe": "#8a4fb0",
+    "robe2": "#5a2f80",
+    "hair": "#222222"
+   },
+   "extra": {
+    "inn": 1
+   }
+  },
+  {
+   "id": "coachS",
+   "ville": "shirotsume",
+   "dx": 12,
+   "dz": -2,
+   "n": "Cocher de Shirotsuki",
+   "look": {
+    "robe": "#3a5a3a",
+    "robe2": "#1a3a1a",
+    "hair": "#222222",
+    "hat": "#222222"
+   },
+   "extra": {
+    "coach": 1
+   }
+  },
+  {
+   "id": "archiviste",
+   "ville": "oak",
+   "dx": 0,
+   "dz": -7,
+   "n": "Archiviste d'Oaklen",
+   "look": {
+    "robe": "#6a5a3a",
+    "robe2": "#3a2a1a",
+    "hair": "#888888",
+    "staff": "#9fd0f0"
+   },
+   "extra": {}
+  },
+  {
+   "id": "mineur",
+   "ville": "oak",
+   "dx": -9,
+   "dz": 6,
+   "n": "Mineur Bruno",
+   "look": {
+    "robe": "#8a6a3a",
+    "robe2": "#4a3a1a",
+    "hair": "#222222",
+    "hat": "#e8c040"
+   },
+   "extra": {}
+  },
+  {
+   "id": "gardeOak",
+   "ville": "oak",
+   "dx": 9,
+   "dz": 6,
+   "n": "Garde d'Oaklen",
+   "look": {
+    "robe": "#5a6a7a",
+    "robe2": "#2a3a4a",
+    "hair": "#5a3a1a",
+    "hat": "#8a9ab0"
+   },
+   "extra": {}
+  },
+  {
+   "id": "gearOak",
+   "ville": "oak",
+   "dx": -6,
+   "dz": 11,
+   "n": "Armurier d'Oaklen",
+   "look": {
+    "robe": "#6a4a3a",
+    "robe2": "#3a2a1a",
+    "hair": "#a0522d"
+   },
+   "extra": {
+    "gear": 3
+   }
+  },
+  {
+   "id": "shopOak",
+   "ville": "oak",
+   "dx": 6,
+   "dz": 11,
+   "n": "Épicier d'Oaklen",
+   "look": {
+    "robe": "#2f8f7a",
+    "robe2": "#1f5f50",
+    "hair": "#333333"
+   },
+   "extra": {
+    "shop": "items"
+   }
+  },
+  {
+   "id": "innOak",
+   "ville": "oak",
+   "dx": -11,
+   "dz": -2,
+   "n": "Aubergiste d'Oaklen",
+   "look": {
+    "robe": "#8a4fb0",
+    "robe2": "#5a2f80",
+    "hair": "#222222"
+   },
+   "extra": {
+    "inn": 1
+   }
+  },
+  {
+   "id": "coachOak",
+   "ville": "oak",
+   "dx": 12,
+   "dz": -3,
+   "n": "Cocher d'Oaklen",
+   "look": {
+    "robe": "#3a5a3a",
+    "robe2": "#1a3a1a",
+    "hair": "#222222",
+    "hat": "#222222"
+   },
+   "extra": {
+    "coach": 1
+   }
+  },
+  {
+   "id": "conseiller",
+   "ville": "era",
+   "dx": 0,
+   "dz": -12,
+   "n": "Conseiller Orion",
+   "look": {
+    "robe": "#e8e8f0",
+    "robe2": "#3a4a8a",
+    "hair": "#c0c0c0",
+    "staff": "#9fd0ff"
+   },
+   "extra": {}
+  },
+  {
+   "id": "erudit",
+   "ville": "era",
+   "dx": -9,
+   "dz": 4,
+   "n": "Érudit Thalès",
+   "look": {
+    "robe": "#5a4a8a",
+    "robe2": "#3a2a6a",
+    "hair": "#888888"
+   },
+   "extra": {}
+  },
+  {
+   "id": "mageC",
+   "ville": "era",
+   "dx": 9,
+   "dz": 4,
+   "n": "Mage du Conseil",
+   "look": {
+    "robe": "#3a4a8a",
+    "robe2": "#1a2a5a",
+    "hair": "#222222",
+    "hat": "#3a4a8a"
+   },
+   "extra": {}
+  },
+  {
+   "id": "postierE",
+   "ville": "era",
+   "dx": -4,
+   "dz": 11,
+   "n": "Postier d'Éras",
+   "look": {
+    "robe": "#c04040",
+    "robe2": "#2a3a8a",
+    "hair": "#5a3a1a",
+    "hat": "#2a3a8a"
+   },
+   "extra": {}
+  },
+  {
+   "id": "gearE",
+   "ville": "era",
+   "dx": -12,
+   "dz": -2,
+   "n": "Armurier du Conseil",
+   "look": {
+    "robe": "#6a4a3a",
+    "robe2": "#3a2a1a",
+    "hair": "#222222"
+   },
+   "extra": {
+    "gear": 5
+   }
+  },
+  {
+   "id": "shopE",
+   "ville": "era",
+   "dx": 12,
+   "dz": -3,
+   "n": "Épicier d'Éras",
+   "look": {
+    "robe": "#2f8f7a",
+    "robe2": "#1f5f50",
+    "hair": "#333333"
+   },
+   "extra": {
+    "shop": "items"
+   }
+  },
+  {
+   "id": "innE",
+   "ville": "era",
+   "dx": 6,
+   "dz": 12,
+   "n": "Aubergiste d'Éras",
+   "look": {
+    "robe": "#8a4fb0",
+    "robe2": "#5a2f80",
+    "hair": "#222222"
+   },
+   "extra": {
+    "inn": 1
+   }
+  },
+  {
+   "id": "coachE",
+   "ville": "era",
+   "dx": 14,
+   "dz": 8,
+   "n": "Cocher d'Éras",
+   "look": {
+    "robe": "#3a5a3a",
+    "robe2": "#1a3a1a",
+    "hair": "#222222",
+    "hat": "#222222"
+   },
+   "extra": {
+    "coach": 1
+   }
+  },
+  {
+   "id": "capGarde",
+   "ville": "crocus",
+   "dx": 0,
+   "dz": -14,
+   "n": "Capitaine de la garde royale",
+   "look": {
+    "robe": "#3a5fa8",
+    "robe2": "#23407a",
+    "hair": "#999999",
+    "hat": "#c9d0dc"
+   },
+   "extra": {}
+  },
+  {
+   "id": "organisateur",
+   "ville": "crocus",
+   "dx": -26,
+   "dz": 20,
+   "n": "Organisateur des Grands Jeux",
+   "look": {
+    "robe": "#ffd84a",
+    "robe2": "#8a1a1a",
+    "hair": "#222222",
+    "hat": "#8a1a1a"
+   },
+   "extra": {}
+  },
+  {
+   "id": "archeo",
+   "ville": "crocus",
+   "dx": 2,
+   "dz": 34,
+   "n": "Archéologue Iris",
+   "look": {
+    "robe": "#b09060",
+    "robe2": "#6a5030",
+    "hair": "#a0522d",
+    "hat": "#d8c090"
+   },
+   "extra": {}
+  },
+  {
+   "id": "gearCr",
+   "ville": "crocus",
+   "dx": -10,
+   "dz": 6,
+   "n": "Armurier royal",
+   "look": {
+    "robe": "#6a4a3a",
+    "robe2": "#3a2a1a",
+    "hair": "#222222"
+   },
+   "extra": {
+    "gear": 4
+   }
+  },
+  {
+   "id": "shopCr",
+   "ville": "crocus",
+   "dx": 10,
+   "dz": 6,
+   "n": "Épicier royal",
+   "look": {
+    "robe": "#2f8f7a",
+    "robe2": "#1f5f50",
+    "hair": "#333333"
+   },
+   "extra": {
+    "shop": "items"
+   }
+  },
+  {
+   "id": "innCr",
+   "ville": "crocus",
+   "dx": 14,
+   "dz": -6,
+   "n": "Aubergiste de Crocéa",
+   "look": {
+    "robe": "#8a4fb0",
+    "robe2": "#5a2f80",
+    "hair": "#222222"
+   },
+   "extra": {
+    "inn": 1
+   }
+  },
+  {
+   "id": "coachCr",
+   "ville": "crocus",
+   "dx": -16,
+   "dz": -4,
+   "n": "Cocher de Crocéa",
+   "look": {
+    "robe": "#3a5a3a",
+    "robe2": "#1a3a1a",
+    "hair": "#222222",
+    "hat": "#222222"
+   },
+   "extra": {
+    "coach": 1
+   }
+  },
+  {
+   "id": "p5",
+   "ville": "crocus",
+   "dx": 6,
+   "dz": 18,
+   "n": "Supporter",
+   "look": {
+    "robe": "#e0a020",
+    "robe2": "#a87010",
+    "hair": "#333333"
+   },
+   "extra": {
+    "say": [
+     "Chaque année, les Grands Jeux Magiques se tiennent ici, au Domus Flora !",
+     "Le château Mercuria domine la ville : c'est là que vit le roi de Fiora."
+    ]
+   }
+  },
+  {
+   "id": "chef",
+   "ville": "galuna",
+   "dx": 0,
+   "dz": -5,
+   "n": "Chef du village de Galunéa",
+   "look": {
+    "robe": "#8a3a5a",
+    "robe2": "#4a1a3a",
+    "hair": "#dddddd",
+    "staff": "#d8b8ff"
+   },
+   "extra": {}
+  },
+  {
+   "id": "villageois",
+   "ville": "galuna",
+   "dx": 6,
+   "dz": 4,
+   "n": "Villageois inquiet",
+   "look": {
+    "robe": "#6a5a8a",
+    "robe2": "#3a2a5a",
+    "hair": "#333333"
+   },
+   "extra": {}
+  },
+  {
+   "id": "passeurG",
+   "ville": "galuna",
+   "dx": 14,
+   "dz": 4,
+   "n": "Passeur de Galunéa",
+   "look": {
+    "robe": "#4a6a8a",
+    "robe2": "#2a4a6a",
+    "hair": "#ddd",
+    "hat": "#e8d070"
+   },
+   "extra": {
+    "boat": "akane"
+   }
+  },
+  {
+   "id": "shopG",
+   "ville": "galuna",
+   "dx": -7,
+   "dz": 4,
+   "n": "Marchande de Galunéa",
+   "look": {
+    "robe": "#2f8f7a",
+    "robe2": "#1f5f50",
+    "hair": "#333333"
+   },
+   "extra": {
+    "shop": "items"
+   }
+  },
+  {
+   "id": "innG",
+   "ville": "galuna",
+   "dx": -8,
+   "dz": -4,
+   "n": "Hutte de repos",
+   "look": {
+    "robe": "#8a4fb0",
+    "robe2": "#5a2f80",
+    "hair": "#222222"
+   },
+   "extra": {
+    "inn": 1
+   }
+  },
+  {
+   "id": "pecheurLac",
+   "ville": null,
+   "dx": 62,
+   "dz": 150,
+   "n": "Pêcheur du lac",
+   "look": {
+    "robe": "#2f5f8f",
+    "robe2": "#1f3f6f",
+    "hair": "#888888",
+    "hat": "#e8d070"
+   },
+   "extra": {},
+   "x": -4052.2,
+   "z": 1864.9,
+   "pres": "clover"
+  },
+  {
+   "id": "forestier",
+   "ville": null,
+   "dx": -40,
+   "dz": 80,
+   "n": "Garde forestier",
+   "look": {
+    "robe": "#3a6a3a",
+    "robe2": "#1a4a1a",
+    "hair": "#5a3a1a",
+    "hat": "#3a5a2a"
+   },
+   "extra": {},
+   "x": -4704,
+   "z": 712,
+   "pres": "magnolia"
+  },
+  {
+   "id": "chefK",
+   "ville": "kunugi",
+   "dx": 0,
+   "dz": -8,
+   "n": "Chef de gare de Kunagi",
+   "look": {
+    "robe": "#2a3a6a",
+    "robe2": "#1a2a4a",
+    "hair": "#888888",
+    "hat": "#1a2a4a"
+   },
+   "extra": {}
+  },
+  {
+   "id": "shopK",
+   "ville": "kunugi",
+   "dx": -8,
+   "dz": 6,
+   "n": "Épicier de Kunagi",
+   "look": {
+    "robe": "#2f8f7a",
+    "robe2": "#1f5f50",
+    "hair": "#333333"
+   },
+   "extra": {
+    "shop": "items"
+   }
+  },
+  {
+   "id": "innK",
+   "ville": "kunugi",
+   "dx": 8,
+   "dz": 6,
+   "n": "Aubergiste de Kunagi",
+   "look": {
+    "robe": "#8a4fb0",
+    "robe2": "#5a2f80",
+    "hair": "#5a3a1a"
+   },
+   "extra": {
+    "inn": 1
+   }
+  },
+  {
+   "id": "coachK",
+   "ville": "kunugi",
+   "dx": 12,
+   "dz": -4,
+   "n": "Cocher de Kunagi",
+   "look": {
+    "robe": "#3a5a3a",
+    "robe2": "#1a3a1a",
+    "hair": "#222222",
+    "hat": "#222222"
+   },
+   "extra": {
+    "coach": 1
+   }
+  },
+  {
+   "id": "pK",
+   "ville": "kunugi",
+   "dx": -6,
+   "dz": -6,
+   "n": "Voyageur pressé",
+   "look": {
+    "robe": "#a8804a",
+    "robe2": "#6a4a2a",
+    "hair": "#2a2a2a",
+    "hat": "#5a3a1a"
+   },
+   "extra": {
+    "say": [
+     "Le train pour Oshibara est encore en retard… Les bandits bloquent les voies.",
+     "Kunagi est un petit nœud ferroviaire, mais tout le nord passe par ici."
+    ]
+   }
+  },
+  {
+   "id": "chefO",
+   "ville": "oshibana",
+   "dx": 0,
+   "dz": -8,
+   "n": "Chef de gare d'Oshibara",
+   "look": {
+    "robe": "#2a3a6a",
+    "robe2": "#1a2a4a",
+    "hair": "#cccccc",
+    "hat": "#1a2a4a"
+   },
+   "extra": {}
+  },
+  {
+   "id": "voyageur",
+   "ville": null,
+   "dx": -40,
+   "dz": -545,
+   "n": "Voyageur égaré",
+   "look": {
+    "robe": "#8a6a4a",
+    "robe2": "#5a3a2a",
+    "hair": "#3a2a1a",
+    "hat": "#8a5a2a"
+   },
+   "extra": {},
+   "x": -4080.4,
+   "z": -5296.3,
+   "pres": "oshibana"
+  },
+  {
+   "id": "shopO2",
+   "ville": "oshibana",
+   "dx": -8,
+   "dz": 6,
+   "n": "Épicier d'Oshibara",
+   "look": {
+    "robe": "#2f8f7a",
+    "robe2": "#1f5f50",
+    "hair": "#333333"
+   },
+   "extra": {
+    "shop": "items"
+   }
+  },
+  {
+   "id": "innO2",
+   "ville": "oshibana",
+   "dx": 8,
+   "dz": 6,
+   "n": "Aubergiste d'Oshibara",
+   "look": {
+    "robe": "#8a4fb0",
+    "robe2": "#5a2f80",
+    "hair": "#222222"
+   },
+   "extra": {
+    "inn": 1
+   }
+  },
+  {
+   "id": "coachO2",
+   "ville": "oshibana",
+   "dx": 12,
+   "dz": -4,
+   "n": "Cocher d'Oshibara",
+   "look": {
+    "robe": "#3a5a3a",
+    "robe2": "#1a3a1a",
+    "hair": "#222222",
+    "hat": "#222222"
+   },
+   "extra": {
+    "coach": 1
+   }
+  },
+  {
+   "id": "giverO",
+   "ville": "oshibana",
+   "dx": -6,
+   "dz": -5,
+   "n": "Guichetière",
+   "look": {
+    "robe": "#c04040",
+    "robe2": "#2a3a8a",
+    "hair": "#e8c060",
+    "hat": "#2a3a8a"
+   },
+   "extra": {}
+  },
+  {
+   "id": "bains",
+   "ville": "hosenka",
+   "dx": 0,
+   "dz": -8,
+   "n": "Gérante des bains",
+   "look": {
+    "robe": "#f0d0e0",
+    "robe2": "#c06090",
+    "hair": "#2a1a1a"
+   },
+   "extra": {}
+  },
+  {
+   "id": "moine",
+   "ville": "hosenka",
+   "dx": -8,
+   "dz": 4,
+   "n": "Vieux moine",
+   "look": {
+    "robe": "#e0a040",
+    "robe2": "#a06020",
+    "hair": "#dddddd"
+   },
+   "extra": {}
+  },
+  {
+   "id": "gearHo",
+   "ville": "hosenka",
+   "dx": 8,
+   "dz": 6,
+   "n": "Armurier de Hosenkaï",
+   "look": {
+    "robe": "#6a4a3a",
+    "robe2": "#3a2a1a",
+    "hair": "#222222"
+   },
+   "extra": {
+    "gear": 4
+   }
+  },
+  {
+   "id": "shopHo",
+   "ville": "hosenka",
+   "dx": -6,
+   "dz": 10,
+   "n": "Épicier de Hosenkaï",
+   "look": {
+    "robe": "#2f8f7a",
+    "robe2": "#1f5f50",
+    "hair": "#333333"
+   },
+   "extra": {
+    "shop": "items"
+   }
+  },
+  {
+   "id": "innHo",
+   "ville": "hosenka",
+   "dx": 6,
+   "dz": 10,
+   "n": "Auberge des sources",
+   "look": {
+    "robe": "#8a4fb0",
+    "robe2": "#5a2f80",
+    "hair": "#222222"
+   },
+   "extra": {
+    "inn": 1
+   }
+  },
+  {
+   "id": "coachHo",
+   "ville": "hosenka",
+   "dx": 14,
+   "dz": -2,
+   "n": "Cocher de Hosenkaï",
+   "look": {
+    "robe": "#3a5a3a",
+    "robe2": "#1a3a1a",
+    "hair": "#222222",
+    "hat": "#222222"
+   },
+   "extra": {
+    "coach": 1
+   }
+  },
+  {
+   "id": "chefMarche",
+   "ville": "acalypha",
+   "dx": 0,
+   "dz": -8,
+   "n": "Chef du marché",
+   "look": {
+    "robe": "#d08a3a",
+    "robe2": "#8a5a1a",
+    "hair": "#3a2a1a",
+    "hat": "#c04040"
+   },
+   "extra": {}
+  },
+  {
+   "id": "epiciere",
+   "ville": "acalypha",
+   "dx": -8,
+   "dz": 4,
+   "n": "Épicière Nadia",
+   "look": {
+    "robe": "#3ad0a0",
+    "robe2": "#2a8a6a",
+    "hair": "#2a1a1a"
+   },
+   "extra": {}
+  },
+  {
+   "id": "shopAc",
+   "ville": "acalypha",
+   "dx": 8,
+   "dz": 6,
+   "n": "Marchand d'Acalyne",
+   "look": {
+    "robe": "#2f8f7a",
+    "robe2": "#1f5f50",
+    "hair": "#333333"
+   },
+   "extra": {
+    "shop": "items"
+   }
+  },
+  {
+   "id": "innAc",
+   "ville": "acalypha",
+   "dx": -6,
+   "dz": 10,
+   "n": "Aubergiste d'Acalyne",
+   "look": {
+    "robe": "#8a4fb0",
+    "robe2": "#5a2f80",
+    "hair": "#222222"
+   },
+   "extra": {
+    "inn": 1
+   }
+  },
+  {
+   "id": "coachAc",
+   "ville": "acalypha",
+   "dx": 12,
+   "dz": -2,
+   "n": "Cocher d'Acalyne",
+   "look": {
+    "robe": "#3a5a3a",
+    "robe2": "#1a3a1a",
+    "hair": "#222222",
+    "hat": "#222222"
+   },
+   "extra": {
+    "coach": 1
+   }
+  },
+  {
+   "id": "capMarg",
+   "ville": "margaret",
+   "dx": 0,
+   "dz": -8,
+   "n": "Capitaine de Margarel",
+   "look": {
+    "robe": "#1f3f6f",
+    "robe2": "#0f1f3f",
+    "hair": "#bbbbbb",
+    "hat": "#0f1f3f"
+   },
+   "extra": {}
+  },
+  {
+   "id": "gardeP",
+   "ville": "margaret",
+   "dx": -8,
+   "dz": 4,
+   "n": "Gardienne de la balise",
+   "look": {
+    "robe": "#eaeaea",
+    "robe2": "#3a5a8a",
+    "hair": "#c08040"
+   },
+   "extra": {}
+  },
+  {
+   "id": "gearMa",
+   "ville": "margaret",
+   "dx": 8,
+   "dz": 6,
+   "n": "Armurier de Margarel",
+   "look": {
+    "robe": "#6a4a3a",
+    "robe2": "#3a2a1a",
+    "hair": "#222222"
+   },
+   "extra": {
+    "gear": 3
+   }
+  },
+  {
+   "id": "shopMa",
+   "ville": "margaret",
+   "dx": -6,
+   "dz": 10,
+   "n": "Épicier de Margarel",
+   "look": {
+    "robe": "#2f8f7a",
+    "robe2": "#1f5f50",
+    "hair": "#333333"
+   },
+   "extra": {
+    "shop": "items"
+   }
+  },
+  {
+   "id": "innMa",
+   "ville": "margaret",
+   "dx": 6,
+   "dz": 10,
+   "n": "Aubergiste de Margarel",
+   "look": {
+    "robe": "#8a4fb0",
+    "robe2": "#5a2f80",
+    "hair": "#222222"
+   },
+   "extra": {
+    "inn": 1
+   }
+  },
+  {
+   "id": "coachMa",
+   "ville": "margaret",
+   "dx": 14,
+   "dz": -2,
+   "n": "Cocher de Margarel",
+   "look": {
+    "robe": "#3a5a3a",
+    "robe2": "#1a3a1a",
+    "hair": "#222222",
+    "hat": "#222222"
+   },
+   "extra": {
+    "coach": 1
+   }
+  },
+  {
+   "id": "fleuriste",
+   "ville": "freesia",
+   "dx": 0,
+   "dz": -8,
+   "n": "Fleuriste Lila",
+   "look": {
+    "robe": "#ff9ac8",
+    "robe2": "#c05080",
+    "hair": "#f0d080"
+   },
+   "extra": {}
+  },
+  {
+   "id": "shopF",
+   "ville": "freesia",
+   "dx": -8,
+   "dz": 6,
+   "n": "Épicier de Freesiane",
+   "look": {
+    "robe": "#2f8f7a",
+    "robe2": "#1f5f50",
+    "hair": "#333333"
+   },
+   "extra": {
+    "shop": "items"
+   }
+  },
+  {
+   "id": "innF",
+   "ville": "freesia",
+   "dx": 8,
+   "dz": 6,
+   "n": "Aubergiste de Freesiane",
+   "look": {
+    "robe": "#8a4fb0",
+    "robe2": "#5a2f80",
+    "hair": "#222222"
+   },
+   "extra": {
+    "inn": 1
+   }
+  },
+  {
+   "id": "coachF",
+   "ville": "freesia",
+   "dx": 12,
+   "dz": -4,
+   "n": "Cocher de Freesiane",
+   "look": {
+    "robe": "#3a5a3a",
+    "robe2": "#1a3a1a",
+    "hair": "#222222",
+    "hat": "#222222"
+   },
+   "extra": {
+    "coach": 1
+   }
+  },
+  {
+   "id": "pF",
+   "ville": "freesia",
+   "dx": -6,
+   "dz": -5,
+   "n": "Apicultrice",
+   "look": {
+    "robe": "#f0d040",
+    "robe2": "#a08020",
+    "hair": "#3a2a1a",
+    "hat": "#ffffff"
+   },
+   "extra": {
+    "say": [
+     "Les prairies de Freesiane donnent le meilleur miel de Fiora.",
+     "Depuis que des loups noirs rôdent, mes abeilles sont nerveuses."
+    ]
+   }
+  },
+  {
+   "id": "fermierMi",
+   "ville": "mildian",
+   "dx": 0,
+   "dz": -8,
+   "n": "Fermier de Mildane",
+   "look": {
+    "robe": "#8a7a3a",
+    "robe2": "#5a4a1a",
+    "hair": "#5a3a1a",
+    "hat": "#e8d070"
+   },
+   "extra": {}
+  },
+  {
+   "id": "chevalierMi",
+   "ville": "mildian",
+   "dx": -8,
+   "dz": 4,
+   "n": "Écuyer inquiet",
+   "look": {
+    "robe": "#8a9ab0",
+    "robe2": "#3a4a6a",
+    "hair": "#5a3a1a"
+   },
+   "extra": {}
+  },
+  {
+   "id": "gearMi",
+   "ville": "mildian",
+   "dx": 8,
+   "dz": 6,
+   "n": "Armurier de Mildane",
+   "look": {
+    "robe": "#6a4a3a",
+    "robe2": "#3a2a1a",
+    "hair": "#222222"
+   },
+   "extra": {
+    "gear": 4
+   }
+  },
+  {
+   "id": "shopMi",
+   "ville": "mildian",
+   "dx": -6,
+   "dz": 10,
+   "n": "Épicier de Mildane",
+   "look": {
+    "robe": "#2f8f7a",
+    "robe2": "#1f5f50",
+    "hair": "#333333"
+   },
+   "extra": {
+    "shop": "items"
+   }
+  },
+  {
+   "id": "innMi",
+   "ville": "mildian",
+   "dx": 6,
+   "dz": 10,
+   "n": "Aubergiste de Mildane",
+   "look": {
+    "robe": "#8a4fb0",
+    "robe2": "#5a2f80",
+    "hair": "#222222"
+   },
+   "extra": {
+    "inn": 1
+   }
+  },
+  {
+   "id": "coachMi",
+   "ville": "mildian",
+   "dx": 14,
+   "dz": -2,
+   "n": "Cocher de Mildane",
+   "look": {
+    "robe": "#3a5a3a",
+    "robe2": "#1a3a1a",
+    "hair": "#222222",
+    "hat": "#222222"
+   },
+   "extra": {
+    "coach": 1
+   }
+  },
+  {
+   "id": "passeurT",
+   "ville": "hargeon",
+   "dx": -36,
+   "dz": 10,
+   "n": "Passeur de Tenrya",
+   "look": {
+    "robe": "#2a4a6a",
+    "robe2": "#1a2a4a",
+    "hair": "#cccccc",
+    "hat": "#c9a64a"
+   },
+   "extra": {
+    "boat": "tenro"
+   }
+  },
+  {
+   "id": "passeurT2",
+   "ville": null,
+   "dx": -1424,
+   "dz": 6,
+   "n": "Passeur de Tenrya",
+   "look": {
+    "robe": "#2a4a6a",
+    "robe2": "#1a2a4a",
+    "hair": "#cccccc",
+    "hat": "#c9a64a"
+   },
+   "extra": {
+    "boat": "hargeon"
+   },
+   "x": -8763.3,
+   "z": -237.2,
+   "pres": "camptenro"
+  },
+  {
+   "id": "gardienneT",
+   "ville": null,
+   "dx": -1390,
+   "dz": 28,
+   "n": "Gardienne de Tenrya",
+   "look": {
+    "robe": "#f4f0e0",
+    "robe2": "#3a8a5a",
+    "hair": "#e8c070",
+    "staff": "#a8f0c0"
+   },
+   "extra": {},
+   "x": -8657.8,
+   "z": -169,
+   "pres": "camptenro"
+  },
+  {
+   "id": "ermite",
+   "ville": null,
+   "dx": -1398,
+   "dz": 8,
+   "n": "Ermite de l'île",
+   "look": {
+    "robe": "#7a6a4a",
+    "robe2": "#4a3a2a",
+    "hair": "#eeeeee",
+    "hat": "#5a4a2a"
+   },
+   "extra": {},
+   "x": -8682.6,
+   "z": -231,
+   "pres": "camptenro"
+  },
+  {
+   "id": "innT",
+   "ville": null,
+   "dx": -1384,
+   "dz": 8,
+   "n": "Feu de camp",
+   "look": {
+    "robe": "#8a4fb0",
+    "robe2": "#5a2f80",
+    "hair": "#5a3a1a"
+   },
+   "extra": {
+    "inn": 1
+   },
+   "x": -8639.2,
+   "z": -231,
+   "pres": "camptenro"
+  },
+  {
+   "id": "anima",
+   "ville": null,
+   "dx": -80,
+   "dz": -70,
+   "n": "Faille d'Anima",
+   "look": null,
+   "extra": {
+    "portal": "edolas",
+    "cond": "m17"
+   },
+   "x": -4072,
+   "z": -1536,
+   "pres": "onibus"
+  },
+  {
+   "id": "animaE",
+   "ville": null,
+   "dx": 1182,
+   "dz": 114,
+   "n": "Faille d'Anima",
+   "look": null,
+   "extra": {
+    "portal": "main"
+   },
+   "x": 13456,
+   "z": 1712,
+   "pres": "edovillage"
+  },
+  {
+   "id": "resistant",
+   "ville": null,
+   "dx": 1178,
+   "dz": 72,
+   "n": "Chef de la résistance",
+   "look": {
+    "robe": "#4a5a8a",
+    "robe2": "#2a3a5a",
+    "hair": "#1a1a1a",
+    "hat": "#3a4a6a"
+   },
+   "extra": {},
+   "x": 13408,
+   "z": 1208,
+   "pres": "edovillage"
+  },
+  {
+   "id": "edolien",
+   "ville": null,
+   "dx": 1192,
+   "dz": 88,
+   "n": "Edolien curieux",
+   "look": {
+    "robe": "#e0a0d0",
+    "robe2": "#8a4a9a",
+    "hair": "#4ad0c0"
+   },
+   "extra": {},
+   "x": 13576,
+   "z": 1400,
+   "pres": "edovillage"
+  },
+  {
+   "id": "pecheurCiel",
+   "ville": null,
+   "dx": 1168,
+   "dz": 92,
+   "n": "Pêcheur du ciel",
+   "look": {
+    "robe": "#ff9a4a",
+    "robe2": "#8a4a2a",
+    "hair": "#2a2a2a",
+    "hat": "#4a6ad8"
+   },
+   "extra": {},
+   "x": 13288,
+   "z": 1448,
+   "pres": "edovillage"
+  },
+  {
+   "id": "shopEd",
+   "ville": null,
+   "dx": 1166,
+   "dz": 76,
+   "n": "Marchande d'Edoria",
+   "look": {
+    "robe": "#4ad0c0",
+    "robe2": "#2a8a80",
+    "hair": "#e8e0f0"
+   },
+   "extra": {
+    "shop": "items"
+   },
+   "x": 13264,
+   "z": 1256,
+   "pres": "edovillage"
+  },
+  {
+   "id": "gearEd",
+   "ville": null,
+   "dx": 1196,
+   "dz": 74,
+   "n": "Armurier d'Edoria",
+   "look": {
+    "robe": "#6a4a8a",
+    "robe2": "#3a2a5a",
+    "hair": "#ffd84a"
+   },
+   "extra": {
+    "gear": 6
+   },
+   "x": 13624,
+   "z": 1232,
+   "pres": "edovillage"
+  },
+  {
+   "id": "innEd",
+   "ville": null,
+   "dx": 1172,
+   "dz": 66,
+   "n": "Aubergiste d'Edoria",
+   "look": {
+    "robe": "#8a4fb0",
+    "robe2": "#5a2f80",
+    "hair": "#4ad0c0"
+   },
+   "extra": {
+    "inn": 1
+   },
+   "x": 13336,
+   "z": 1136,
+   "pres": "edovillage"
+  },
+  {
+   "id": "sora",
+   "ville": null,
+   "dx": -84,
+   "dz": -193,
+   "n": "Sora",
+   "look": {
+    "robe": "#6fd8b0",
+    "robe2": "#1f7a5a",
+    "hair": "#e8e0f0"
+   },
+   "extra": {},
+   "x": -3896,
+   "z": -3180,
+   "pres": "refuge"
+  }
+ ],
+ "gardiens": {
+  "golem": {
+   "x": -2784,
+   "z": -1148,
+   "pres": "magnolia"
+  },
+  "pirate": {
+   "x": -7168,
+   "z": 4928,
+   "pres": "akane"
+  },
+  "wyverne": {
+   "x": -3608,
+   "z": -3576,
+   "pres": "refuge"
+  },
+  "vesper": {
+   "x": -1184,
+   "z": -3411.2,
+   "pres": "manoir"
+  },
+  "colosse": {
+   "x": -5576,
+   "z": 1914.1,
+   "pres": "oakruines"
+  },
+  "gardien": {
+   "x": -7800,
+   "z": 3659.1,
+   "pres": "galuna"
+  },
+  "demon": {
+   "x": -960,
+   "z": 2736,
+   "pres": "ruines"
+  },
+  "nox": {
+   "x": -960,
+   "z": 2976,
+   "pres": "ruines"
+  },
+  "roiVulcain": {
+   "x": -4136,
+   "z": -3432,
+   "pres": "refuge"
+  },
+  "dameBlanche": {
+   "x": -4569.7,
+   "z": 1037.5,
+   "pres": "oak"
+  },
+  "champion": {
+   "x": -376,
+   "z": 112,
+   "hidden": 1,
+   "pres": "crocus"
+  },
+  "chevalierNoir": {
+   "x": -1308,
+   "z": 6008,
+   "pres": "mildian"
+  },
+  "gardienArbre": {
+   "x": -8316.5,
+   "z": -187.6,
+   "pres": "camptenro"
+  },
+  "colosseRoyal": {
+   "x": 13920,
+   "z": -1136,
+   "pres": "edocite"
+  },
+  "roiPoisson": {
+   "x": 15120,
+   "z": 640,
+   "pres": "edocite"
+  }
+ },
+ "zones": {
+  "plaine": {
+   "n": "Plaines de Magnélia",
+   "kinds": [
+    "loup",
+    "champi"
+   ],
+   "lv": [
+    1,
+    3
+   ],
+   "cx": -30,
+   "cz": 50,
+   "region": "Plaines de Magnélia",
+   "rx": -3440.6,
+   "rz": 393.2
+  },
+  "foret": {
+   "n": "Forêt de l'Est",
+   "kinds": [
+    "loup",
+    "champi",
+    "sanglier"
+   ],
+   "lv": [
+    3,
+    6
+   ],
+   "cx": 110,
+   "cz": -40,
+   "region": "Forêt de l'Est",
+   "rx": -2031.6,
+   "rz": -786.4
+  },
+  "cote": {
+   "n": "Côte de Hargane",
+   "kinds": [
+    "crabe"
+   ],
+   "lv": [
+    5,
+    8
+   ],
+   "cx": -345,
+   "cz": -60,
+   "region": "Côte de Hargane",
+   "rx": -5832.7,
+   "rz": -1048.6
+  },
+  "onibus": {
+   "n": "Collines d'Onibra",
+   "kinds": [
+    "bandit",
+    "loup"
+   ],
+   "lv": [
+    7,
+    10
+   ],
+   "cx": -200,
+   "cz": -70,
+   "region": "Collines d'Onibra",
+   "rx": -4915.2,
+   "rz": -2490.4
+  },
+  "akane": {
+   "n": "Plages d'Akaré",
+   "kinds": [
+    "crabe",
+    "bandit"
+   ],
+   "lv": [
+    8,
+    11
+   ],
+   "cx": -300,
+   "cz": 270,
+   "region": "Plages d'Akaré",
+   "rx": -6357,
+   "rz": 3473.4
+  },
+  "hakobe": {
+   "n": "Mont Hakoré",
+   "kinds": [
+    "vulcain",
+    "yeti"
+   ],
+   "lv": [
+    10,
+    14
+   ],
+   "cx": -60,
+   "cz": -200,
+   "region": "Mont Hakoré",
+   "rx": -3211.3,
+   "rz": -3342.3
+  },
+  "sud": {
+   "n": "Plaines du sud",
+   "kinds": [
+    "sanglier",
+    "bandit"
+   ],
+   "lv": [
+    10,
+    13
+   ],
+   "cx": 60,
+   "cz": 200,
+   "region": "Plaines du sud",
+   "rx": -3113,
+   "rz": 3014.7
+  },
+  "worth": {
+   "n": "Forêt de Worthen",
+   "kinds": [
+    "loupN",
+    "spectre"
+   ],
+   "lv": [
+    12,
+    15
+   ],
+   "cx": -85,
+   "cz": 105,
+   "region": "Forêt de Worthen",
+   "rx": -3670,
+   "rz": 1507.3
+  },
+  "oak": {
+   "n": "Landes d'Oaklen",
+   "kinds": [
+    "golemP",
+    "bandit"
+   ],
+   "lv": [
+    14,
+    17
+   ],
+   "cx": -140,
+   "cz": 210,
+   "region": "Landes d'Oaklen",
+   "rx": -5308.4,
+   "rz": 983
+  },
+  "shiro": {
+   "n": "Bois de Shirotsuki",
+   "kinds": [
+    "spectre",
+    "chauve"
+   ],
+   "lv": [
+    16,
+    19
+   ],
+   "cx": 180,
+   "cz": -180,
+   "region": "Bois de Shirotsuki",
+   "rx": -1572.9,
+   "rz": -2293.8
+  },
+  "era": {
+   "n": "Plateau d'Éras",
+   "kinds": [
+    "chevalier",
+    "golemP"
+   ],
+   "lv": [
+    20,
+    24
+   ],
+   "cx": 400,
+   "cz": -160,
+   "region": "Plateau d'Éras",
+   "rx": 917.5,
+   "rz": -2424.8
+  },
+  "crocus_plaine": {
+   "n": "Plaines de Crocéa",
+   "kinds": [
+    "chevalier",
+    "spectre"
+   ],
+   "lv": [
+    21,
+    25
+   ],
+   "cx": 380,
+   "cz": 90,
+   "region": "Plaines de Crocéa",
+   "rx": 0,
+   "rz": 655.4
+  },
+  "galuna": {
+   "n": "Île Galunéa",
+   "kinds": [
+    "spectreL",
+    "demonL"
+   ],
+   "lv": [
+    24,
+    28
+   ],
+   "cx": -430,
+   "cz": 290,
+   "region": "Île Galunéa",
+   "rx": -7798.8,
+   "rz": 4456.4
+  },
+  "ruines": {
+   "n": "Ruines du sud",
+   "kinds": [
+    "demonL",
+    "chevalier"
+   ],
+   "lv": [
+    27,
+    31
+   ],
+   "cx": 320,
+   "cz": 180,
+   "region": "Ruines du sud",
+   "rx": -720.9,
+   "rz": 3670
+  },
+  "kunugi": {
+   "n": "Environs de Kunagi",
+   "kinds": [
+    "bandit",
+    "loup"
+   ],
+   "lv": [
+    8,
+    11
+   ],
+   "cx": -250,
+   "cz": -400,
+   "region": "Environs de Kunagi",
+   "rx": -4915.2,
+   "rz": -4194.3
+  },
+  "oshibana": {
+   "n": "Environs d'Oshibara",
+   "kinds": [
+    "spectre",
+    "bandit"
+   ],
+   "lv": [
+    10,
+    13
+   ],
+   "cx": 60,
+   "cz": -440,
+   "region": "Environs d'Oshibara",
+   "rx": -3538.9,
+   "rz": -5013.5
+  },
+  "hosenka": {
+   "n": "Monts de Hosenkaï",
+   "kinds": [
+    "yeti",
+    "golemP"
+   ],
+   "lv": [
+    18,
+    22
+   ],
+   "cx": 330,
+   "cz": -430,
+   "region": "Monts de Hosenkaï",
+   "rx": -917.5,
+   "rz": -5374
+  },
+  "acalypha": {
+   "n": "Côte d'Acalyne",
+   "kinds": [
+    "sanglier",
+    "champi"
+   ],
+   "lv": [
+    5,
+    8
+   ],
+   "cx": 560,
+   "cz": -20,
+   "region": null,
+   "rx": null,
+   "rz": null
+  },
+  "margaret": {
+   "n": "Rivages de Margarel",
+   "kinds": [
+    "crabe",
+    "chevalier"
+   ],
+   "lv": [
+    14,
+    18
+   ],
+   "cx": 580,
+   "cz": 200,
+   "region": "Rivages de Margarel",
+   "rx": 3473.4,
+   "rz": 3145.7
+  },
+  "freesia": {
+   "n": "Prairies de Freesiane",
+   "kinds": [
+    "loupN",
+    "spectre"
+   ],
+   "lv": [
+    15,
+    19
+   ],
+   "cx": -220,
+   "cz": 410,
+   "region": "Prairies de Freesiane",
+   "rx": -5079,
+   "rz": 5636.1
+  },
+  "mildian": {
+   "n": "Vergers de Mildane",
+   "kinds": [
+    "bandit",
+    "sanglier"
+   ],
+   "lv": [
+    19,
+    23
+   ],
+   "cx": 150,
+   "cz": 430,
+   "region": "Vergers de Mildane",
+   "rx": -1802.2,
+   "rz": 5505
+  },
+  "nord": {
+   "n": "Terres du nord",
+   "kinds": [
+    "yeti",
+    "loupN"
+   ],
+   "lv": [
+    12,
+    16
+   ],
+   "cx": -100,
+   "cz": -520,
+   "region": "Terres du nord",
+   "rx": -2457.6,
+   "rz": -6160.4
+  },
+  "est": {
+   "n": "Collines de l'est",
+   "kinds": [
+    "sanglier",
+    "bandit"
+   ],
+   "lv": [
+    10,
+    14
+   ],
+   "cx": 560,
+   "cz": 80,
+   "region": "Collines de l'est",
+   "rx": 2949.1,
+   "rz": 1310.7
+  },
+  "sudlointain": {
+   "n": "Plaines lointaines",
+   "kinds": [
+    "sanglier",
+    "chevalier"
+   ],
+   "lv": [
+    16,
+    20
+   ],
+   "cx": 0,
+   "cz": 520,
+   "region": "Plaines lointaines",
+   "rx": -3276.8,
+   "rz": 6881.3
+  },
+  "tenro": {
+   "n": "Île Tenrya",
+   "kinds": [
+    "loupSacre",
+    "espritT",
+    "golemT"
+   ],
+   "lv": [
+    30,
+    34
+   ],
+   "cx": -1300,
+   "cz": -40,
+   "area": "tenro",
+   "region": "Île Tenrya",
+   "rx": -8978.4,
+   "rz": 393.2
+  },
+  "edolas": {
+   "n": "Terres d'Edoria",
+   "kinds": [
+    "soldat",
+    "poissonCiel",
+    "champiG"
+   ],
+   "lv": [
+    33,
+    38
+   ],
+   "cx": 1260,
+   "cz": 60,
+   "area": "edolas",
+   "region": "Terres d'Edoria",
+   "rx": 13762.6,
+   "rz": 0
+  }
+ },
+ "eclats": [
+  {
+   "x": -4944,
+   "z": 280,
+   "pres": "magnolia"
+  },
+  {
+   "x": -4552,
+   "z": -936,
+   "pres": "onibus"
+  },
+  {
+   "x": -3744,
+   "z": 832,
+   "pres": "magnolia"
+  },
+  {
+   "x": -2424,
+   "z": 472,
+   "pres": "magnolia"
+  },
+  {
+   "x": -2311.5,
+   "z": -1728.6,
+   "pres": "shirotsume"
+  },
+  {
+   "x": -5232,
+   "z": -608,
+   "pres": "hargeon"
+  },
+  {
+   "x": -6612,
+   "z": -848,
+   "pres": "hargeon"
+  },
+  {
+   "x": -5512,
+   "z": -2496,
+   "pres": "onibus"
+  },
+  {
+   "x": -6904,
+   "z": 5384,
+   "pres": "akane"
+  },
+  {
+   "x": -4678.3,
+   "z": 2196.2,
+   "pres": "oak"
+  },
+  {
+   "x": -3128,
+   "z": -2304,
+   "pres": "refuge"
+  },
+  {
+   "x": -4088,
+   "z": -3744,
+   "pres": "refuge"
+  },
+  {
+   "x": -3008,
+   "z": -4224,
+   "pres": "refuge"
+  },
+  {
+   "x": -4065.3,
+   "z": 2127.6,
+   "pres": "clover"
+  },
+  {
+   "x": -4497.2,
+   "z": 1200.4,
+   "pres": "oak"
+  },
+  {
+   "x": -5775.2,
+   "z": 2167.6,
+   "pres": "oakruines"
+  },
+  {
+   "x": -1136.3,
+   "z": -2288.2,
+   "pres": "shirotsume"
+  },
+  {
+   "x": -624.4,
+   "z": -3523.1,
+   "pres": "manoir"
+  },
+  {
+   "x": 1318.4,
+   "z": -2118.5,
+   "pres": "era"
+  },
+  {
+   "x": 1328,
+   "z": 352,
+   "pres": "crocus"
+  },
+  {
+   "x": -1704,
+   "z": 1824,
+   "pres": "ruines"
+  },
+  {
+   "x": -7756.2,
+   "z": 4044.6,
+   "pres": "galuna"
+  },
+  {
+   "x": -360,
+   "z": 3096,
+   "pres": "ruines"
+  },
+  {
+   "x": -1360.2,
+   "z": -1281,
+   "pres": "shirotsume"
+  }
+ ],
+ "monstres15": [
+  "loup",
+  "loupN",
+  "sanglier",
+  "champi",
+  "crabe",
+  "vulcain",
+  "yeti",
+  "bandit",
+  "spectre",
+  "spectreL",
+  "chauve",
+  "golemP",
+  "chevalier",
+  "demonL",
+  "loupSacre",
+  "espritT",
+  "golemT",
+  "soldat",
+  "poissonCiel",
+  "champiG",
+  "golem",
+  "pirate",
+  "wyverne",
+  "vesper",
+  "colosse",
+  "gardien",
+  "demon",
+  "nox",
+  "roiVulcain",
+  "dameBlanche",
+  "gardienArbre",
+  "colosseRoyal",
+  "roiPoisson",
+  "chevalierNoir",
+  "champion"
+ ]
+}

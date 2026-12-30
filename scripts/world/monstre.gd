@@ -44,6 +44,7 @@ var _t_brule := 0.0
 var face := 0.0
 var vol_eff := 0.0
 var vivant := true
+var quete := ""                  # gardien d'une quête (étape 15)
 var modele: Node3D
 var ap: AnimationPlayer
 var anims := {}
@@ -69,8 +70,9 @@ func setup(id_: String, niv: int, pos: Vector3, donjon_: bool, c) -> void:
 	modele = load("res://assets/monstres/%s.glb" % String(d.modele)).instantiate()
 	add_child(modele)
 	modele.scale = Vector3.ONE * Bestiaire.echelle(id)
-	ap = modele.find_children("*", "AnimationPlayer", true, false)[0]
-	var liste := ap.get_animation_list()
+	var aps := modele.find_children("*", "AnimationPlayer", true, false)
+	ap = aps[0] if not aps.is_empty() else null      # le poisson volant n'a pas d'animation
+	var liste := ap.get_animation_list() if ap else PackedStringArray()
 	for role in Bestiaire.ANIMS: anims[role] = Bestiaire.anim(liste, role)
 	for role in ["repos", "marche", "course"]:
 		if String(anims[role]) != "": ap.get_animation(String(anims[role])).loop_mode = Animation.LOOP_LINEAR
@@ -195,7 +197,7 @@ func _attaquer() -> void:
 	var role := "attaque"
 	if String(anims.attaque2) != "" and randf() < 0.35: role = "attaque2"
 	var n := String(anims[role]) if String(anims[role]) != "" else String(anims.attaque)
-	var l := ap.get_animation(n).length if n != "" else 1.0
+	var l := ap.get_animation(n).length if n != "" and ap else 1.0
 	var voulu := 1.35 if boss else 1.0
 	var vit := clampf(l / voulu, 0.7, 2.2)
 	duree_attaque = l / vit
@@ -223,7 +225,7 @@ func _grand_coup(jp: Vector3) -> void:
 	t_special = randf_range(8.0, 11.0)
 	_cible_special = jp
 	var n := String(anims.attaque2) if String(anims.attaque2) != "" else String(anims.attaque)
-	var l := ap.get_animation(n).length if n != "" else 1.0
+	var l := ap.get_animation(n).length if n != "" and ap else 1.0
 	duree_attaque = 1.9
 	etat = "attaque"; t = 0.0; frappe_faite = false; special = true
 	t_attaque = 2.4
@@ -334,6 +336,10 @@ func _poser(dt: float) -> void:
 	rotation.y = face
 
 func _jouer(role: String, vitesse_anim := 1.0, relancer := false) -> void:
+	if ap == null:
+		# sans animation : il penche quand il frappe ou tombe
+		if role == "mort": modele.rotation.z = lerpf(modele.rotation.z, 1.4, 0.5)
+		return
 	var n := String(anims.get(role, ""))
 	if n == "": n = String(anims.get("repos", ""))
 	if n == "": return

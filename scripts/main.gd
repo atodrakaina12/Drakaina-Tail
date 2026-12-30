@@ -13,7 +13,7 @@ var eaux: Eaux
 var ponts: Ponts
 var villes: Villes
 var sites: Sites
-const VERSION_JEU := "Refonte 0.13.0 (test)"
+const VERSION_JEU := "Refonte 0.14.0 (test)"
 var etat := "jeu"                   # « titre », « creation » ou « jeu »
 var titre: EcranTitre
 var creation: Creation
@@ -27,6 +27,8 @@ var habitants: Habitants           # les habitants des villes
 var dialogue: Dialogue             # la boîte de dialogue
 var sons: SonsMonde                # pas, ambiances, bruits du monde et musique
 var combat: Combat                 # le combat, la magie, les monstres (étape 14)
+var quetes: Quetes                 # les quêtes (étape 15)
+var journal: Journal               # J : le journal des quêtes
 var pause_menu: MenuPause          # Échap en jeu
 var crash_precedent := ""          # le jeu s'est fermé tout seul la dernière fois : pendant quoi
 var _parle_a: Habitants.Habitant = null
@@ -252,6 +254,8 @@ func _ready():
 	sons.setup(self)
 	combat = Combat.new(); combat.name = "Combat"; add_child(combat)
 	combat.setup(self)
+	quetes = Quetes.new(); quetes.name = "Quetes"; add_child(quetes)
+	quetes.setup(self)
 	if vue == "" and test == "": Reglages.appliquer(self)
 	if heure >= 0.0: sky.hour = heure
 	if nuages_test >= 0.0: sky.couverture = nuages_test
@@ -345,6 +349,7 @@ func _creation_terminee(p: Dictionary) -> void:
 	_appliquer_perso(p)
 	_entrer_en_jeu()
 	combat.activer(p, {})
+	quetes.depuis_dict({})
 	var d := _depart_guilde()
 	teleport(d[0].x, d[0].z)
 	rig.yaw = atan2(-(d[1] as Vector3).x, -(d[1] as Vector3).z)
@@ -362,6 +367,7 @@ func _continuer() -> void:
 	_appliquer_perso(perso_actuel)
 	_entrer_en_jeu()
 	combat.activer(perso_actuel, sv.get("heros", {}) if sv.get("heros", {}) is Dictionary else {})
+	quetes.depuis_dict(sv.get("quetes", {}) if sv.get("quetes", {}) is Dictionary else {})
 	var pos = sv.get("position", null)
 	if pos is Array and (pos as Array).size() >= 3: teleport(float(pos[0]), float(pos[2]))
 	else:
@@ -411,6 +417,7 @@ func _sauver() -> void:
 	var d := {"perso": perso_actuel, "position": [p.x, p.y, p.z], "regard": rig.yaw, "heure": sky.hour,
 		"lieu": String(l.n) if not l.is_empty() else "royaume de Fiora"}
 	if combat and combat.actif: d["heros"] = combat.heros.vers_dict()
+	if quetes: d["quetes"] = quetes.vers_dict()
 	Sauvegarde.enregistrer(d)
 
 func _notification(what: int) -> void:
@@ -491,11 +498,13 @@ func _retour_titre() -> void:
 	if habitants: habitants.vider()
 	if flying: set_flying(false)
 	if map_ui and map_ui.visible: _toggle_map()
+	if journal: _fermer_journal()
 	if combat: combat.desactiver()
 	_ouvrir_titre()
 
 # ---------------------------------------------------------------- habitants et dialogues
 func _parler(h: Habitants.Habitant) -> void:
+	if quetes and quetes.parler(h): return
 	_parle_a = h
 	h.parle = true
 	player.frozen = true
@@ -635,6 +644,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.is_action_pressed("carte") or e.is_action_pressed("menu"):
 			_toggle_map()
 		return
+	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).physical_keycode == KEY_J and not dialogue.ouvert():
+		_ouvrir_journal(); return
 	if e.is_action_pressed("carte"): _toggle_map()
 	elif e.is_action_pressed("voler"): set_flying(not flying)
 	elif e.is_action_pressed("interagir") and not flying and donjon == null:
@@ -713,7 +724,7 @@ func _build_ui() -> void:
 	hud.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75)); hud.add_theme_constant_override("outline_size", 6)
 	cl.add_child(hud)
 	help = Label.new()
-	help.text = "ZQSD : marcher · Maj : courir · Espace : sauter · clic gauche : frapper · 1-4 : sorts · 5 : potion · 6 : éther · clic droit : esquiver · Tab : cible · E : parler · X : monture · M : carte · F : voler · Échap : menu"
+	help.text = "ZQSD : marcher · Maj : courir · Espace : sauter · clic gauche : frapper · 1-4 : sorts · 5 : potion · 6 : éther · clic droit : esquiver · Tab : cible · E : parler · J : quêtes · X : monture · M : carte · F : voler · Échap : menu"
 	help.anchor_top = 1.0; help.anchor_bottom = 1.0; help.offset_top = -34; help.offset_left = 18
 	help.add_theme_font_override("font", font); help.add_theme_font_size_override("font_size", 16)
 	help.add_theme_color_override("font_color", Color(1, 1, 1, 0.92))
@@ -749,6 +760,24 @@ func _toast(t: String) -> void:
 	await get_tree().create_timer(4.0).timeout
 	if me == _toast_id: _toast_label.visible = false
 
+func _ouvrir_journal() -> void:
+	if journal or quetes == null: return
+	journal = Journal.new(); journal.name = "Journal"
+	interface.add_child(journal)
+	journal.construire(quetes)
+	journal.ferme.connect(_fermer_journal)
+	rig.menu_open = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	SonsMonde.ui("ouvrir")
+
+func _fermer_journal() -> void:
+	if journal == null: return
+	journal.queue_free(); journal = null
+	rig.menu_open = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	SonsMonde.ui("fermer")
+
+var _marques_carte: Array[Label] = []
 func _map_rect() -> Rect2:
 	var r := map_tex.get_global_rect()
 	var s := minf(r.size.x, r.size.y)
@@ -765,6 +794,21 @@ func _place_dot() -> void:
 	var p: Vector3 = fly_cam.global_position if flying else player.global_position
 	var uv := Vector2((p.x + WD.HALF) / WD.WORLD, (p.z + WD.HALF) / WD.WORLD)
 	map_dot.position = r.position + uv * r.size - map_dot.size * 0.5
+	# les quêtes : la cible suivie (◆) et ceux qui ont une quête à proposer (!)
+	var ms: Array = quetes.marqueurs_carte() if quetes and etat == "jeu" else []
+	while _marques_carte.size() < ms.size():
+		var l := StyleUI.etiquette("!", 18, StyleUI.OR, "titre")
+		l.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.0)); l.add_theme_constant_override("outline_size", 5)
+		map_ui.add_child(l); _marques_carte.append(l)
+	for i in _marques_carte.size():
+		var l := _marques_carte[i]
+		l.visible = i < ms.size()
+		if not l.visible: continue
+		var q: Vector3 = ms[i][0]
+		l.text = String(ms[i][2]); l.add_theme_color_override("font_color", ms[i][1])
+		l.add_theme_font_size_override("font_size", 26 if i == 0 and String(ms[i][2]) == "◆" else 18)
+		var u2 := Vector2((q.x + WD.HALF) / WD.WORLD, (q.z + WD.HALF) / WD.WORLD)
+		l.position = r.position + u2 * r.size - Vector2(8, 16)
 
 func _map_click(pos: Vector2) -> void:
 	var r := _map_rect()
@@ -809,6 +853,9 @@ func _one_vue(nm: String, path: String) -> void:
 		return
 	if nm.begins_with("combat"):
 		await _vue_combat(nm, path)
+		return
+	if nm.begins_with("quetes"):
+		await _vue_quetes(nm, path)
 		return
 	if nm.begins_with("habitants:"):
 		await _vue_habitants(nm, path)
@@ -1083,6 +1130,43 @@ func _vue_combat(nm: String, path: String) -> void:
 	get_viewport().get_texture().get_image().save_png(path)
 	print("vue enregistrée : ", path)
 
+## capture des quêtes : « quetes:guilde » (devant la guilde : la réceptionniste et son « ! », la quête à faire en haut
+## à droite), « quetes:journal » (le journal ouvert). À lancer avec --fixed-fps 30.
+func _vue_quetes(nm: String, path: String) -> void:
+	var sorte := nm.split(":")[1] if nm.contains(":") else "guilde"
+	RenderingServer.render_loop_enabled = false
+	habitants.MAX = 8
+	etat = "jeu"
+	perso_actuel = (EXEMPLES_PERSO[0] as Dictionary).duplicate(true)
+	_appliquer_perso(perso_actuel)
+	hud.visible = false; help.visible = true
+	combat.activer(perso_actuel, {"niveau": 3, "xp": 120, "joyaux": 420})
+	combat.monstres.max_dehors = 0
+	quetes.depuis_dict({})
+	var d := _depart_guilde()
+	var n: Vector3 = d[1]
+	teleport((d[0] as Vector3).x + n.x * 2.0, (d[0] as Vector3).z + n.z * 2.0)
+	player.facing = atan2(n.x, n.z)
+	rig.yaw = player.facing + PI + 0.25; rig.pitch = -0.1; rig.want_dist = 4.6; rig.dist = 4.6
+	sky.hour = 10.5; sky.frozen = true
+	flying = false; fly_cam.current = false; rig.cam.current = true; rig.enabled = true
+	_monde_visible(false)
+	for i in 50:
+		terrain.update_view(rig.cam.global_position); couvert.update_view(rig.cam.global_position); foret.update_view(rig.cam.global_position)
+		await get_tree().process_frame
+	if sorte == "journal":
+		quetes.accepter("m1")
+		for q in ["s1", "s4", "s3"]: quetes.accepter(q)
+		quetes.etat["m1"].n = 1
+		quetes.suivie = "m1"
+		_ouvrir_journal()
+	for i in 10: await get_tree().process_frame
+	RenderingServer.render_loop_enabled = true
+	_monde_visible(true)
+	for i in frames: await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png(path)
+	print("vue enregistrée : ", path)
+
 ## capture dans un donjon : « donjon:<id>:<salle> »
 func _vue_donjon(nm: String, path: String) -> void:
 	var parts := nm.split(":")
@@ -1160,6 +1244,10 @@ func _run_test() -> void:
 		return
 	if test == "combat":
 		await _test_combat()
+		get_tree().quit()
+		return
+	if test == "quetes":
+		await _test_quetes()
 		get_tree().quit()
 		return
 	if test == "creation_stress":
@@ -1871,6 +1959,157 @@ func _test_combat() -> void:
 	print("sons de combat joués : %d (%s)" % [int(sons.stats.get("combat", 0)), ", ".join(sons.stats.keys().filter(func(k): return String(k).begins_with("c_")).map(func(k): return String(k).substr(2)))])
 	if int(sons.stats.get("combat", 0)) < 5: print("ÉCHEC : sons de combat"); ok = false
 	print("TEST combat : OK" if ok else "TEST combat : ÉCHEC")
+
+## --test=quetes : toutes les quêtes se tiennent (personnages, monstres, gardiens, lieux), les personnages sont sur la
+## terre ferme ; « Premiers pas » se prend, se fait et se rend ; un gardien dehors, un lieu, un éclat, un gardien de
+## donjon, un passeur ; l'enregistrement
+func _lire_dialogue() -> void:
+	for i in 80:
+		if not dialogue.ouvert(): return
+		dialogue.suivant()
+		await get_tree().process_frame
+		await get_tree().process_frame
+
+func _habitant_de(id: String) -> Habitants.Habitant:
+	var hid := String(quetes.pnj[id].hab)
+	for i in 120:
+		if habitants.vivants.has(hid): return habitants.vivants[hid]
+		await get_tree().create_timer(0.05).timeout
+	print("  (habitant %s introuvable : joueur en %s, donjon %s, %d habitants : %s)" % [hid, str(player.global_position.snapped(Vector3.ONE)), str(donjon != null), habitants.vivants.size(), str(habitants.vivants.keys().slice(0, 6))])
+	return null
+
+func _test_quetes() -> void:
+	var ok := true
+	var pj := {"nom": "Essai", "element": "glace", "look": {}}
+	perso_actuel = pj
+	_appliquer_perso(pj)
+	_entrer_en_jeu()
+	combat.activer(pj, {})
+	quetes.depuis_dict({})
+	var H := combat.heros
+	# 0) tout se tient
+	var manque := []
+	for qid in quetes.Q:
+		var q: Dictionary = quetes.Q[qid]
+		if not quetes.pnj.has(String(q.g)): manque.append("%s : donneur %s" % [qid, q.g])
+		for st in q.steps:
+			match String(st.k):
+				"talk":
+					if not quetes.pnj.has(String(st.npc)): manque.append("%s : %s" % [qid, st.npc])
+				"kill":
+					for k in st.kinds:
+						if not Bestiaire.M.has(String(Bestiaire.DE_15.get(String(k), "?"))): manque.append("%s : monstre %s" % [qid, k])
+				"boss":
+					if not Bestiaire.M.has(String(Bestiaire.DE_15.get(String(st.boss), "?"))) or not quetes.gardiens.has(String(st.boss)): manque.append("%s : gardien %s" % [qid, st.boss])
+				"goto":
+					if not st.has("rx"): manque.append("%s : lieu" % qid)
+	var mouilles := []
+	for id in quetes.pnj:
+		var pp: Vector3 = quetes.pnj[id].pos
+		if String(quetes.pnj[id].hab).begins_with("q_") and _wet(pp.x, pp.z): mouilles.append(id)
+	print("quêtes : %d ; personnages placés : %d ; gardiens dans un donjon : %s ; manques : %s ; dans l'eau : %s" % [quetes.Q.size(), quetes.pnj.size(), str(quetes.donjon_de), str(manque), str(mouilles)])
+	if not manque.is_empty() or not mouilles.is_empty(): print("ÉCHEC : quêtes incomplètes"); ok = false
+	# 1) la réceptionniste propose « Premiers pas »
+	var rp: Vector3 = quetes.pnj.recept.pos
+	teleport(rp.x + 2.0, rp.z + 2.0)
+	var h := await _habitant_de("recept")
+	quetes._marques()
+	var marque := h != null and h.marque != null and h.marque.visible and h.marque.text == "!"
+	if h: _parler(h)
+	var offre := dialogue.ouvert() and dialogue.choix.size() == 2
+	await _lire_dialogue()
+	print("réceptionniste : %s, marque « ! » %s, offre avec choix %s, quête prise %s" % ["là" if h else "absente", str(marque), str(offre), str(quetes.etat.has("m1"))])
+	if h == null or not marque or not offre or not quetes.etat.has("m1"): print("ÉCHEC : la première quête ne se prend pas"); ok = false
+	# 2) trois monstres dans les plaines de Magnélia
+	var m0: Dictionary = WD.lieu("magnolia")
+	var pre := Vector2(float(m0.x) + 900.0, float(m0.z) + 200.0)
+	for k in 40:
+		var a := k * 0.7; var r := 900.0 + k * 25.0
+		var x := float(m0.x) + cos(a) * r; var z := float(m0.z) + sin(a) * r
+		if combat.monstres.milieu(x, z) in ["herbe", "foret", "route"] and String(WD.region_at(x, z).get("n", "")) == "Plaines de Magnélia": pre = Vector2(x, z); break
+	teleport(pre.x, pre.y)
+	combat.monstres.max_dehors = 0
+	await _attendre(0.5)
+	for k in 3:
+		var mm := combat.monstres.apparaitre("loup" if k < 2 else "champignon", 1, _devant_joueur(3.0 + k), false)
+		combat.toucher(mm, 1e6, "", false)
+	await _attendre(0.4)
+	print("plaines : étape %d de « Premiers pas » (%s)" % [int(quetes.etat.get("m1", {"e": -1}).e) + 1, quetes.objectif("m1")])
+	if int(quetes.etat.get("m1", {"e": 0}).e) != 1: print("ÉCHEC : les monstres ne comptent pas"); ok = false
+	# 3) retour à la réceptionniste : quête rendue, récompenses, Mina rejoint l'équipe
+	var pot0 := int(H.objets.potion); var xp0 := H.xp + Heros.xp_requise(1) * (H.niveau - 1)
+	teleport(rp.x + 2.0, rp.z + 2.0)
+	h = await _habitant_de("recept")
+	quetes._marques()
+	var marque2 := h != null and h.marque != null and h.marque.visible and h.marque.text == "?"
+	if h: _parler(h)
+	await _lire_dialogue()
+	print("quête rendue %s (marque « ? » %s) ; potions %d -> %d ; niveau %d, XP %d ; équipe %s ; suivante disponible %s" % [str(quetes.faites.has("m1")), str(marque2), pot0, int(H.objets.potion), H.niveau, H.xp, str(quetes.compagnons), str(quetes.disponible("m2"))])
+	if not quetes.faites.has("m1") or int(H.objets.potion) != pot0 + 3 or not ("mina" in quetes.compagnons) or not quetes.disponible("m2"): print("ÉCHEC : la quête ne se rend pas"); ok = false
+	# 4) un gardien dehors : le golem de mousse (m3)
+	quetes.faites["m2"] = true
+	quetes.accepter("m3")
+	var bp := quetes._point_boss("golem")
+	teleport(bp.x + 25.0, bp.z)
+	await _attendre(1.6)
+	var g = quetes.boss.get("m3")
+	var gid := String((g as Monstre).id) if g != null and is_instance_valid(g) else "aucun"
+	if g != null and is_instance_valid(g): combat.toucher(g, 1e7, "", false)
+	await _attendre(0.4)
+	print("gardien de quête : %s ; étape suivante : %s" % [gid, quetes.objectif("m3")])
+	if gid != "golem_mousse" or int(quetes.etat.get("m3", {"e": 0}).e) != 1: print("ÉCHEC : le gardien de la quête"); ok = false
+	# 5) aller quelque part (s2 : le chat perdu)
+	var ig := -1
+	for k in (quetes.Q.s2.steps as Array).size():
+		if String(quetes.Q.s2.steps[k].k) == "goto": ig = k
+	quetes.etat["s2"] = {"e": ig, "n": 0}
+	var c2 := quetes.cible("s2")
+	teleport(c2.x, c2.z)
+	await _attendre(1.2)
+	print("lieu à atteindre (s2) : étape %d -> %d" % [ig + 1, int(quetes.etat.get("s2", {"e": 99}).e) + 1])
+	if int(quetes.etat.get("s2", {"e": ig}).e) == ig: print("ÉCHEC : le lieu n'est pas reconnu"); ok = false
+	# 6) un éclat de lacrima
+	var e0: Vector3 = quetes.eclats[0]
+	teleport(e0.x, e0.z)
+	player.global_position = Vector3(e0.x, WD.h(e0.x, e0.z) + 0.2, e0.z)
+	await _attendre(1.2)
+	print("éclats : %d trouvés sur %d" % [quetes.eclats_pris.size(), quetes.eclats.size()])
+	if not quetes.eclats_pris.has(0): print("ÉCHEC : l'éclat ne se ramasse pas"); ok = false
+	# 7) un gardien de donjon : Vesper attend au fond du manoir (m10)
+	quetes.etat["m10"] = {"e": 0, "n": 0}
+	var ent: Dictionary = {}
+	for e in sites.entrees:
+		if String((e.def as Dictionary).get("id", "")) == "manoir": ent = e
+	_entrer_donjon(ent.def, ent.sortie, ent.dehors)
+	await _attendre(1.5)
+	var gv: Monstre = combat.monstres.gardien
+	var gvid := gv.id if gv and is_instance_valid(gv) else "aucun"
+	if gv and is_instance_valid(gv): combat.toucher(gv, 1e7, "", false)
+	await _attendre(0.4)
+	print("donjon du manoir : gardien %s ; « Le manoir de Vesper » étape %d" % [gvid, int(quetes.etat.get("m10", {"e": -1}).e) + 1])
+	if gvid != "vesper" or int(quetes.etat.get("m10", {"e": 0}).e) != 1: print("ÉCHEC : le gardien du donjon"); ok = false
+	_sortir_donjon(false)
+	await _attendre(0.3)
+	# 8) le passeur d'Akaré emmène à Galunéa (m12, étape 2)
+	quetes.etat["m12"] = {"e": 1, "n": 0}
+	var pp2: Vector3 = quetes.pnj.passeur.pos
+	teleport(pp2.x + 2.0, pp2.z + 2.0)
+	var hp := await _habitant_de("passeur")
+	var trouve := hp != null
+	if hp: _parler(hp)
+	await _lire_dialogue()
+	await _attendre(0.3)
+	var gal: Dictionary = WD.lieu("galuna")
+	var dg := Vector2(player.global_position.x - float(gal.x), player.global_position.z - float(gal.z)).length()
+	print("passeur : %s ; à %.0f m de Galunéa" % ["là" if trouve else "absent", dg])
+	if not trouve or dg > 600.0: print("ÉCHEC : le passeur"); ok = false
+	# 9) enregistrement
+	var d := quetes.vers_dict()
+	var n_faites := quetes.faites.size(); var n_etat := quetes.etat.size(); var n_ecl := quetes.eclats_pris.size()
+	quetes.depuis_dict(JSON.parse_string(JSON.stringify(d)))
+	print("enregistrement : %d terminées, %d en cours, %d éclats, suivie « %s »" % [quetes.faites.size(), quetes.etat.size(), quetes.eclats_pris.size(), quetes.suivie])
+	if quetes.faites.size() != n_faites or quetes.etat.size() != n_etat or quetes.eclats_pris.size() != n_ecl: print("ÉCHEC : enregistrement des quêtes"); ok = false
+	print("TEST quetes : OK" if ok else "TEST quetes : ÉCHEC")
 
 func _test_donjons() -> void:
 	var ok := true

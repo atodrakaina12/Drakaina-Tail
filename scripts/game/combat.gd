@@ -98,6 +98,7 @@ func _actor() -> Actor:
 func _peut_agir() -> bool:
 	if not actif or ko or jeu.etat != "jeu" or jeu.flying or jeu.pause_menu != null: return false
 	if jeu.map_ui.visible or jeu.dialogue.ouvert() or jeu.player.boat != null or jeu.player.swimming: return false
+	if jeu.get("journal") != null: return false
 	return true
 
 # ---------------------------------------------------------------- commandes
@@ -563,6 +564,7 @@ func _monstre_mort(m: Monstre) -> void:
 		heros.objets["ether"] = int(heros.objets.get("ether", 0)) + 1; trouve = "Éther trouvé"
 	if trouve != "" and not m.boss: info(trouve + " !")
 	if m == cible: cible = null
+	if jeu.get("quetes"): jeu.quetes.monstre_vaincu(m)
 	hud.maj_tout()
 
 func _niveau_gagne(n: int) -> void:
@@ -634,6 +636,15 @@ func entrer_donjon(dj: Donjon, dehors: Vector3) -> void:
 	var lv := String(WD.region_at(dehors.x, dehors.z).get("lv", "1-3")).split("-")
 	_niv_donjon = int(lv[lv.size() - 1]) + 1
 	monstres.peupler_donjon(dj, _niv_donjon)
+	# le gardien d'une quête attend au fond, à la place du gardien habituel
+	if jeu.get("quetes"):
+		var gq: Array = jeu.quetes.gardien_du_donjon(dj.def)
+		if not gq.is_empty():
+			if monstres.gardien and is_instance_valid(monstres.gardien):
+				monstres.liste.erase(monstres.gardien); monstres.gardien.queue_free()
+			var g := monstres.apparaitre(String(gq[1]), maxi(int(gq[2]), _niv_donjon + 2), dj.gardien + Vector3(0, 0.4, 0), true)
+			g.quete = String(gq[0])
+			monstres.gardien = g
 
 func sortir_donjon() -> void:
 	monstres.vider()

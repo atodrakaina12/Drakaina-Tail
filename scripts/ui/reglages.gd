@@ -179,7 +179,7 @@ func _page_commandes() -> Control:
 			["E", "parler, barque"], ["X", "siffler ta monture"], ["M", "carte"], ["F", "voler"],
 			["Échap", "menu"], ["F11", "plein écran"], ["[ ]", "changer l'heure"], ["P", "figer l'heure"],
 			["Clic gauche", "frapper (4 coups)"], ["1 2 3 4", "sorts"], ["5 / 6", "potion / éther"], ["Clic droit", "esquiver"],
-			["Tab", "choisir la cible"], ["Alt", "montrer la souris"]]:
+			["Tab", "choisir la cible"], ["J", "journal des quêtes"], ["Alt", "montrer la souris"]]:
 		g.add_child(StyleUI.etiquette(String(k[0]), 16, StyleUI.OR_CLAIR, "gras"))
 		g.add_child(StyleUI.etiquette(String(k[1]), 16, StyleUI.TEXTE))
 	p.add_child(g)

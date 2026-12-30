@@ -38,6 +38,13 @@ func setup() -> void:
 				if not cases.has(k): cases[k] = []
 				cases[k].append(h.id)
 
+## un habitant de plus (les personnages des quêtes qui n'ont pas pris la place d'un habitant)
+func ajouter(h: Dictionary) -> void:
+	defs[String(h.id)] = h
+	var k := Vector2i(floori(float(h.x) / CASE), floori(float(h.z) / CASE))
+	if not cases.has(k): cases[k] = []
+	if not (String(h.id) in cases[k]): cases[k].append(String(h.id))
+
 ## distance d'un habitant (pas encore créé) au joueur : sa place, ou le point le plus proche de son trajet
 func _distance(h: Dictionary, p: Vector3) -> float:
 	if not h.has("chemin"): return Vector2(float(h.x) - p.x, float(h.z) - p.z).length()
@@ -111,6 +118,7 @@ class Habitant extends Node3D:
 	var parle := false
 	var cap := 0.0
 	var etiquette: Label3D
+	var marque: Label3D              # « ! » ou « ? » des quêtes
 	var _ressorts := true
 
 	func nom() -> String:
@@ -147,7 +155,24 @@ class Habitant extends Node3D:
 		etiquette.visible = false
 		add_child(etiquette)
 
+	## « ! » (une quête à proposer), « ? » (on l'attend), « » : rien
+	func marquer(t: String) -> void:
+		if t == "":
+			if marque: marque.visible = false
+			return
+		if marque == null:
+			marque = Label3D.new(); marque.name = "Quete"
+			marque.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			marque.font_size = 120; marque.pixel_size = 0.006; marque.outline_size = 22
+			marque.modulate = Color(1.0, 0.82, 0.25); marque.outline_modulate = Color(0.25, 0.12, 0.0)
+			marque.font = load("res://assets/fonts/CinzelDecorative-Black.ttf")
+			marque.position = Vector3(0, 2.55 * float(def.get("look", {}).get("taille", 1.0)), 0)
+			add_child(marque)
+		marque.text = t
+		marque.visible = true
+
 	func tick(delta: float, pj: Vector3) -> void:
+		if marque and marque.visible: marque.position.y = 2.55 * float(def.get("look", {}).get("taille", 1.0)) + sin(Time.get_ticks_msec() * 0.003) * 0.08
 		var d := global_position.distance_to(pj)
 		etiquette.visible = d < 10.0
 		var r := d < 14.0

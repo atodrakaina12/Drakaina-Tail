@@ -75,6 +75,9 @@ func _essayer_groupe(jp: Vector3, nuit: bool) -> void:
 		if lieu == "route": cands += Bestiaire.candidats("herbe", niv)
 		if nuit: cands += Bestiaire.candidats("nuit", niv)
 		if cands.is_empty(): cands = Bestiaire.candidats("herbe", niv)
+		# une quête demande ces monstres ici : ils viennent plus souvent
+		var voulus: Array = combat.jeu.quetes.monstres_voulus(x, z) if combat.jeu.get("quetes") else []
+		if not voulus.is_empty() and rng.randf() < 0.65: cands = voulus
 		if cands.is_empty(): continue
 		var id: String = cands[rng.randi() % cands.size()]
 		var nb := 1 + rng.randi() % (3 if id in GROUPES else 2)

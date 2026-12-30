@@ -3,6 +3,8 @@ class_name Dialogue extends Control
 ## E (ou un clic) pour la suite. Les répliques peuvent contenir {nom} : le nom du personnage du joueur.
 
 signal fini
+signal choisi(i: int)                # la réponse choisie à la dernière réplique (E : la première, R : la seconde)
+var choix: Array = []
 const OR := Color(0.93, 0.76, 0.36)
 var cadre: PanelContainer
 var titre: Label
@@ -49,8 +51,9 @@ func _ready() -> void:
 func ouvert() -> bool:
 	return visible
 
-func ouvrir(qui: String, repliques: Array, joueur := "mage") -> void:
+func ouvrir(qui: String, repliques: Array, joueur := "mage", reponses: Array = []) -> void:
 	nom_joueur = joueur if joueur.strip_edges() != "" else "mage"
+	choix = reponses.duplicate()
 	lignes = repliques.duplicate()
 	if lignes.is_empty(): lignes = ["…"]
 	k = 0
@@ -63,6 +66,7 @@ func _afficher() -> void:
 	texte.visible_characters = 0
 	_lettres = 0.0
 	aide.text = "E : suite  (%d / %d)" % [k + 1, lignes.size()] if k < lignes.size() - 1 else "E : au revoir"
+	if k >= lignes.size() - 1 and choix.size() >= 2: aide.text = "E : %s   ·   R : %s" % [String(choix[0]).to_lower(), String(choix[1]).to_lower()]
 
 func _process(delta: float) -> void:
 	if not visible: return
@@ -80,9 +84,17 @@ func suivant() -> void:
 		return
 	k += 1
 	if k >= lignes.size():
+		if not choix.is_empty(): choisi.emit(0)
 		fermer()
 		return
 	_afficher()
+
+func _unhandled_input(e: InputEvent) -> void:
+	if not visible or choix.size() < 2 or k < lignes.size() - 1: return
+	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).physical_keycode == KEY_R:
+		get_viewport().set_input_as_handled()
+		choisi.emit(1)
+		fermer()
 
 func fermer() -> void:
 	if not visible: return

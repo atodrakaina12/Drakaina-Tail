@@ -32,7 +32,12 @@ static func sort(element: String, i: int) -> Dictionary:
 		"geste": GESTES[i][0], "vitesse": GESTES[i][1], "lancer": GESTES[i][2], "rayon": [0.0, 6.5, 1.6, 7.0][i], "portee": [32.0, 0.0, 16.0, 26.0][i]}
 
 const OBJETS := {
-	"potion": {"n": "Potion", "pv": 80}, "hipot": {"n": "Grande potion", "pv": 300},
-	"ether": {"n": "Éther", "pm": 30}, "hiether": {"n": "Grand éther", "pm": 100},
-	"plume": {"n": "Plume du phénix"}, "pain": {"n": "Pain", "pv": 25}, "eau": {"n": "Eau fraîche", "pm": 8},
+	"potion": {"n": "Potion", "np": "potions", "pv": 80}, "hipot": {"n": "Grande potion", "np": "grandes potions", "pv": 300},
+	"ether": {"n": "Éther", "np": "éthers", "pm": 30}, "hiether": {"n": "Grand éther", "np": "grands éthers", "pm": 100},
+	"plume": {"n": "Plume du phénix", "np": "plumes du phénix"}, "pain": {"n": "Pain", "np": "pains", "pv": 25}, "eau": {"n": "Eau fraîche", "np": "eaux fraîches", "pm": 8},
 }
+
+## « 3 potions », « 1 éther »
+static func quantite(id: String, n: int) -> String:
+	var o: Dictionary = OBJETS.get(id, {"n": id})
+	return "%d %s" % [n, String(o.get("np", String(o.n) + "s")) if n > 1 else String(o.n).to_lower()]

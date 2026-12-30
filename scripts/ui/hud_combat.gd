@@ -12,6 +12,7 @@ var _t_info := 0.0
 var _banniere := ""
 var _sous := ""
 var _t_banniere := 0.0
+var _taille_banniere := 54
 var _cible_vue: Monstre = null
 var _t_cible := 0.0
 var _pv_cible := 1.0
@@ -67,7 +68,11 @@ func montrer_cible(m: Monstre) -> void:
 func info(t: String) -> void:
 	_info = t; _t_info = 2.6
 
+func banniere(titre: String, sous: String) -> void:
+	_banniere = titre; _sous = sous; _t_banniere = 5.0; _taille_banniere = 38
+
 func niveau(n: int, nouveau: String) -> void:
+	_taille_banniere = 54
 	_banniere = "Niveau %d !" % n
 	_sous = ("Nouveau sort : " + nouveau) if nouveau != "" else "Tes PV et tes PM sont au plus haut."
 	_t_banniere = 4.5
@@ -172,11 +177,54 @@ func _draw() -> void:
 			if m.faible(h.element): t += "  ·  craint ta magie"
 			_texte(Vector2(0, 56), t, 18, Color(1, 0.95, 0.88), HORIZONTAL_ALIGNMENT_CENTER, S.x)
 			_jauge(rc, m.pv / m.pv_max, Color(0.82, 0.22, 0.18))
+	_quete(S)
 	# passage de niveau
 	if _t_banniere > 0.0:
 		var a := clampf(_t_banniere, 0.0, 1.0) * clampf((4.5 - _t_banniere) * 3.0, 0.0, 1.0)
-		_texte(Vector2(0, S.y * 0.3), _banniere, 54, Color(StyleUI.OR, a), HORIZONTAL_ALIGNMENT_CENTER, S.x, "titre2", 8)
+		_texte(Vector2(0, S.y * 0.3), _banniere, _taille_banniere, Color(StyleUI.OR, a), HORIZONTAL_ALIGNMENT_CENTER, S.x, "titre2", 8)
 		_texte(Vector2(0, S.y * 0.3 + 40), _sous, 22, Color(1, 0.96, 0.88, a), HORIZONTAL_ALIGNMENT_CENTER, S.x, "gras", 5)
+
+## la quête suivie, en haut à droite : son titre, l'objectif, la distance et une flèche vers l'endroit où aller
+func _quete(S: Vector2) -> void:
+	var q = combat.jeu.get("quetes")
+	if q == null: return
+	var qs: Quetes = q
+	var titre := ""; var obj := ""; var tete := ""
+	if qs.suivie != "" and qs.etat.has(qs.suivie):
+		var d: Dictionary = qs.Q[qs.suivie]
+		tete = ("QUÊTE PRINCIPALE · CHAPITRE %d" % int(d.ch)) if int(d.get("main", 0)) == 1 else "QUÊTE SECONDAIRE"
+		titre = String(d.t); obj = qs.objectif(qs.suivie)
+	else:
+		var p := qs.prochaine_principale()
+		if p == "": return
+		tete = "À FAIRE · CHAPITRE %d" % int(qs.Q[p].ch)
+		titre = String(qs.Q[p].t)
+		obj = "À voir : %s, au « ! » doré." % String(qs.pnj.get(String(qs.Q[p].g), {"n": "?"}).n)
+	var w := 360.0
+	var x := S.x - w - 22.0; var y := 108.0
+	var f := StyleUI.police("texte")
+	var lignes := 1 + int(f.get_string_size(obj, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x / (w - 28.0)) if f else 2
+	var h := 74.0 + lignes * 19.0
+	draw_style_box(StyleUI.boite(Color(0.035, 0.03, 0.055, 0.72), Color(StyleUI.OR, 0.45), 1, 10, 0), Rect2(x, y, w, h))
+	_texte(Vector2(x + 14, y + 20), tete, 12, Color(StyleUI.OR, 0.9), HORIZONTAL_ALIGNMENT_LEFT, -1, "gras", 2)
+	_texte(Vector2(x + 14, y + 43), titre, 19, StyleUI.OR_CLAIR, HORIZONTAL_ALIGNMENT_LEFT, w - 28, "gras", 3)
+	if f:
+		draw_multiline_string_outline(f, Vector2(x + 14, y + 66), obj, HORIZONTAL_ALIGNMENT_LEFT, w - 28, 15, -1, 3, Color(0, 0, 0, 0.7))
+		draw_multiline_string(f, Vector2(x + 14, y + 66), obj, HORIZONTAL_ALIGNMENT_LEFT, w - 28, 15, -1, Color(0.94, 0.93, 0.9))
+	var c := qs.cible_suivie()
+	if c == Vector3.INF: return
+	var jp: Vector3 = combat.jeu.player.global_position
+	var v := c - jp
+	var dist := Vector2(v.x, v.z).length()
+	var yaw: float = combat.jeu.rig.yaw
+	var rel := wrapf(atan2(v.x, v.z) - atan2(-sin(yaw), -cos(yaw)), -PI, PI)
+	var centre := Vector2(x + w - 30.0, y + 30.0)
+	var rot := -rel
+	var pts := PackedVector2Array([Vector2(0, -13), Vector2(9, 9), Vector2(0, 4), Vector2(-9, 9)])
+	for i in pts.size(): pts[i] = centre + pts[i].rotated(rot)
+	draw_colored_polygon(pts, Color(1.0, 0.82, 0.3, 0.95))
+	var dt := "%d m" % roundi(dist) if dist < 1000.0 else "%.1f km" % (dist / 1000.0)
+	_texte(Vector2(x + w - 90.0, y + 58.0), dt, 13, Color(1, 0.95, 0.8), HORIZONTAL_ALIGNMENT_RIGHT, 80.0)
 
 func _joyau(c: Vector2) -> void:
 	var pts := PackedVector2Array([c + Vector2(0, -8), c + Vector2(7, -2), c + Vector2(0, 9), c + Vector2(-7, -2)])
