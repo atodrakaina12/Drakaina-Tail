@@ -33,8 +33,15 @@ Projet Godot 4.8 de la refonte (branche « refonte » = version jouable pour le 
 - shaders/sol.gdshader : pavés (cellules de Voronoï), routes de terre (ornières, herbe au milieu), sentiers ;
   scripts/world/ponts.gd + shaders/pont.gdshader : ponts de pierre (arches, piles, parapets) et de bois, avec collisions
 - tools/gen/ruisseaux.py : creuse le lit des ruisseaux que le relief recouvrait (avant rives.py et routes.py)
-- tools/villes/magnelia.py : plan de Magnélia (rues le long de la rivière, îlots bordés de maisons, place du Marché, hôtel de ville,
-  cathédrale, maison de la guilde, quais, parc de la Porte Sud) ; adoucit le relief de la ville ; écrit assets/villes/magnelia.json.
-  Ordre complet : ruisseaux.py → rives.py → magnelia.py → routes.py (les rues des villes y sont pavées et aplanies)
-- scripts/world/villes.gd + shaders/batiment.gdshader : maisons et grands bâtiments construits au chargement (façades, fenêtres,
-  volets, colombages, tuiles dessinés par le shader ; fenêtres allumées la nuit ; murs solides)
+- tools/villes/plan_ville.py : plan de Magnélia (graine 1207) : cellules de Voronoï autour de la place, grandes rues du centre
+  vers les entrées, rues, ruelles, impasses et petites places, maisons serrées le long des rues (portes côté rue), quais,
+  ponts de la ville, cathédrale, hôtel de ville, guilde Drakaina Tail et parc ; écrit assets/villes/magnolia.json
+- tools/villes/plan_villes.py : le même plan pour toutes les autres villes, villages, ports et guildes (--sauf magnolia pour
+  garder Magnélia) ; style selon le climat (centre, nord et neige, montagne en terrasses, sud, désert à toits plats, jungle
+  en chaume, Edoria blanche et bleue) ; capitale avec cathédrale, palais et esplanade ; églises, chapelles et puits des villages ;
+  maisons des guildes avec leurs bannières ; adoucit le relief des villes, retire arbres et champs.
+  Ordre complet : ruisseaux.py → rives.py → plan_ville.py (/tmp/orig2 → /tmp/orig3) → plan_villes.py --sauf magnolia
+  (→ /tmp/orig4) → routes.py --origine /tmp/orig4 --reprendre (les rues des villes y sont pavées et aplanies)
+- scripts/world/villes.gd + shaders/batiment.gdshader : maisons et grands bâtiments construits au chargement, par carreaux
+  de 64 m (façades, fenêtres, volets, colombages, bardages, moucharabiehs, tuiles, ardoises, chaume, terrasses et neige
+  dessinés par le shader ; fenêtres et vitraux allumés la nuit ; murs solides, un corps de collision par carreau)

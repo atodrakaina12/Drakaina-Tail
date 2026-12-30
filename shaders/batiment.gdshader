@@ -44,9 +44,9 @@ vec3 crepi_couleur(int k) {
 	if (k == 3) return vec3(0.68, 0.66, 0.60);    // blanc cassé
 	if (k == 4) return vec3(0.64, 0.57, 0.33);    // jaune paille
 	if (k == 5) return vec3(0.47, 0.50, 0.52);    // gris bleuté
-	if (k == 6) return vec3(0.62, 0.47, 0.30);    // terre crue, sable (désert)
+	if (k == 6) return vec3(0.68, 0.47, 0.27);    // terre crue, sable (désert)
 	if (k == 7) return vec3(0.78, 0.77, 0.72);    // blanc de chaux (sud, Edoria)
-	if (k == 10) return vec3(0.56, 0.32, 0.20);   // terre cuite
+	if (k == 10) return vec3(0.60, 0.33, 0.19);   // terre cuite
 	return vec3(0.5);
 }
 vec3 volet_couleur(int k) {
@@ -88,9 +88,12 @@ void fragment() {
 		float ww = grand ? 0.75 : (f == 0 ? 0.55 : 0.48);
 		float y0 = f == 0 ? 0.85 : 0.9, y1 = f == 0 ? 2.45 : 2.3;
 		if (grand) { y0 = 0.9; y1 = 3.3; }
+		bool desert = (bits & 8) != 0 && genre == 0;        // maisons du désert : petites baies en arc
+		if (desert) { ww = 0.34; y0 = f == 0 ? 1.05 : 1.0; y1 = f == 0 ? 1.95 : 1.85; }
 		bool porte = case_porte >= 0 && f == 0 && abs(ci - float(case_porte)) < 0.5 && !pignon;
 		float dw = grand || guilde ? 1.15 : 0.62, dh = grand || guilde ? 3.2 : 2.25;
 		bool fen = L > 2.2 && abs(lx) < ww && fy > y0 && fy < y1 && !porte && v > 0.0;
+		if (desert && !porte && L > 2.2 && v > 0.0 && fy >= y1 && length(vec2(lx, fy - y1)) < ww) fen = true;
 		if (pignon) {
 			// une petite fenêtre au milieu du pignon
 			float vt = v - (hr + he * float(etages - 1));
@@ -147,10 +150,16 @@ void fragment() {
 			float bx = ww - abs(lx), by = min(fy - y0, y1 - fy);
 			float cadre = 1.0 - step(0.07, min(bx, by));
 			float croix = step(abs(lx), 0.035) + step(abs(fy - (y0 + (y1 - y0) * 0.62)), 0.03);
+			if (desert) {
+				// moucharabieh : treillis de bois sombre, sans encadrement clair
+				vec2 q = vec2(lx, fy) / 0.11;
+				croix = step(0.8, abs(fract(q.x + q.y) - 0.5) * 2.0) + step(0.8, abs(fract(q.x - q.y) - 0.5) * 2.0);
+				cadre = 0.0;
+			}
 			vec3 verre = vec3(0.018, 0.024, 0.03);
 			float id = h1(vec2(ci, float(f)) + info.y * 13.0 + floor(wp.x / 50.0));
 			float allume = step(id, 0.42) * smoothstep(0.25, 0.75, night);
-			col = mix(verre, vec3(0.55, 0.52, 0.47), clamp(cadre + croix, 0.0, 1.0));
+			col = mix(verre, desert ? vec3(0.12, 0.075, 0.04) : vec3(0.55, 0.52, 0.47), clamp(cadre + croix, 0.0, 1.0));
 			rough = mix(0.05, 0.7, clamp(cadre + croix, 0.0, 1.0));
 			spec = 0.7;
 			if (cadre + croix < 0.5) emis = vec3(1.0, 0.62, 0.28) * allume * (0.55 + 0.45 * id) * 2.2;
@@ -201,6 +210,13 @@ void fragment() {
 		float m = texture(bruit, wp.xz / 4.0).b;
 		col = mix(col, vec3(0.09, 0.11, 0.05), smoothstep(0.62, 0.85, m) * 0.5);
 		rough = ardoise ? 0.55 : (k == 4 ? 0.95 : 0.75);
+		// neige sur les toits des villes du nord
+		if ((bits & 2) != 0 && wn.y > 0.2) {
+			float nz = texture(bruit, wp.xz / 2.7).r;
+			float cov = smoothstep(0.2, 0.5, wn.y) * smoothstep(0.2, 0.5, nz + 0.3 * fy);
+			col = mix(col, vec3(0.80, 0.83, 0.88) * (0.92 + 0.1 * nz), cov);
+			rough = mix(rough, 0.62, cov);
+		}
 		// dessous des débords : sombre
 		if (wn.y < -0.2) { col = vec3(0.06, 0.045, 0.03); rough = 0.9; }
 	} else if (genre == 2) {
@@ -218,7 +234,8 @@ void fragment() {
 		col = pierre(uv, 0.36, jn) * vec3(1.05, 1.02, 0.96);
 		rough = 0.92;
 		// 2 : baies des clochers, 8 : fenêtres hautes de la nef, 1 : bas-côtés et chevet, 4 : façade
-		float sp = (bits & 2) != 0 ? 2.6 : 4.6;
+		float sp0 = (bits & 2) != 0 ? 2.6 : 4.6;
+		float sp = L / max(1.0, floor(L / sp0));        // baies centrées sur le mur
 		float ci = floor(uv.x / sp);
 		float lx = uv.x - (ci + 0.5) * sp;
 		float v = uv.y;
@@ -240,12 +257,12 @@ void fragment() {
 		bool rosace = false;
 		bool portail = false;
 		if ((bits & 4) != 0) {
-			bool petite = (bits & 16) != 0;
-			float rv = petite ? 5.4 : 15.5, rr0 = petite ? 1.1 : 3.2;
+			bool petite = (bits & 16) != 0, moyenne = (bits & 32) != 0;
+			float rv = petite ? 5.4 : (moyenne ? 8.6 : 15.5), rr0 = petite ? 1.1 : (moyenne ? 2.0 : 3.2);
 			float rr = length(vec2(uv.x - L * 0.5, v - rv));
 			if (rr < rr0) { rosace = true; fen = rr < rr0 - 0.2; }
 			float px = abs(uv.x - L * 0.5);
-			float pw = petite ? 1.1 : 2.4, ph = petite ? 2.4 : 4.6;
+			float pw = petite ? 1.1 : (moyenne ? 1.6 : 2.4), ph = petite ? 2.4 : (moyenne ? 3.4 : 4.6);
 			fen = fen && !(px < pw + 0.3 && v < ph + 4.0) || (rosace && fen);
 			if (px < pw && v > -0.5) {
 				float r = pw * 1.6;

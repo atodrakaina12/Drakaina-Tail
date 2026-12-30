@@ -331,6 +331,12 @@ def planifier(lieu, cfg, rng):
         c = CENTRE + n_loc * (pb + 2.5 + 10.0)
         if pose(rect(c, t_loc, 36.0, 22.0)):
             BAT.append({"type": "hotel_de_ville", "c": P2(c), "l": 34.0, "p": 20.0, "angle": ang_of(t_loc), "face": 0})
+        else:
+            # une route du royaume passe là : l'hôtel de ville se met sur un autre côté de la place
+            r_ = cherche(36.0, 22.0, pb + 14.0)
+            if r_ is not None:
+                cc, tc, nc = r_
+                BAT.append({"type": "hotel_de_ville", "c": P2(cc), "l": 34.0, "p": 20.0, "angle": ang_of(tc), "face": 0})
     if cfg.get("cathedrale"):
         if RIVF:
             tc, nc = repere(-160.0); cc = np.array(monde(-160.0, QUAI + 105.0), float)
@@ -354,17 +360,33 @@ def planifier(lieu, cfg, rng):
             cc, tc, nc = r_
             BAT.append({"type": "eglise", "c": P2(cc), "l": W_, "p": L_, "angle": ang_of(tc), "grande": int(grand)})
     if cfg.get("palais"):
-        r_ = cherche(86.0, 64.0, pb + 80.0)
+        # le palais de l'autre côté de la place (l'hôtel de ville est devant), une esplanade pavée entre les deux
+        r_ = cherche(86.0, 64.0, pb + 80.0, angs=(3.14, 2.6, -2.6, 2.0, -2.0, 1.57, -1.57, 1.0, -1.0, 0.0))
         if r_ is not None:
             cc, tc, nc = r_
             BAT.append({"type": "palais", "c": P2(cc), "l": 70.0, "p": 44.0, "angle": ang_of(tc)})
+            d0 = float(np.dot(cc - CENTRE, nc))
+            a_, b_ = pb - 3.0, d0 - 31.0
+            if b_ > a_ + 6.0:
+                esp = rect(CENTRE + nc * ((a_ + b_) / 2), tc, 34.0, b_ - a_)
+                res = masque_local(esp)
+                if res is not None:
+                    mn, m = res; hh, ww = m.shape
+                    sub = OCC[mn[1]:mn[1] + hh, mn[0]:mn[0] + ww]
+                    sub[m & (sub == 0)] = 2
+                PLACES.append([P2(p) for p in esp]); paver(esp)
+            PALAIS_VUE = (CENTRE - nc * 6.0, cc)
     if cfg.get("guilde"):
         # la maison de la guilde au centre du lieu, sa place devant
         tg, ng = t_loc, n_loc
-        gc = CENTRE + ng * 14.0
+        gc = CENTRE + ng * 16.5
         pl = rect(CENTRE - ng * 6.0, tg, 40.0, 14.0)
         remplit(pl, 2); PLACES.append([P2(p) for p in pl]); paver(pl)
-        if pose(rect(gc, tg, 44.0, 30.0)):
+        ok_ = pose(rect(gc, tg, 44.0, 30.0))
+        if not ok_:
+            r_ = cherche(44.0, 30.0, 16.5)
+            if r_ is not None: gc, tg, ng = r_; ok_ = True
+        if ok_:
             BAT.append({"type": "guilde", "c": P2(gc), "l": 38.0, "p": 24.0, "angle": ang_of(tg), "banniere": GUILDES.get(lieu["id"], 0)})
     if cfg.get("guilde_dt") and RIVF:
         tg, ng = repere(330.0)
@@ -528,6 +550,7 @@ def planifier(lieu, cfg, rng):
         ks = [k for k, _ in sty["toits"]]; ps = np.array([p for _, p in sty["toits"]], float)
         return int(rng.choice(ks, p=ps / ps.sum()))
     nmaisons = 0
+    REJ = {"libre": 0, "pente": 0, "petit": 0}
     for r in sorted(RUES, key=lambda r: ordre.get(r["classe"], 9)):
         if ordre.get(r["classe"], 9) >= 9: continue
         Pp = np.array(r["pts"], float)
@@ -557,15 +580,15 @@ def planifier(lieu, cfg, rng):
                     if np.dot(nside, nr_) * dv_ < 0: nside = -nside
                 placed = False
                 for (ww_, dp) in [(w, dpt), (w, dpt - 2.0), (w * 0.75, dpt), (w * 0.75, dpt - 3.0), (w, dpt - 3.5)]:
-                    if dp < 6.0 or ww_ < 4.5: continue
+                    if dp < 6.0 or ww_ < 4.5: REJ["petit"] += 1; continue
                     w = ww_
                     recul = hw + 0.95 + float(rng.uniform(0.0, 0.3)) + (float(rng.uniform(0, 2.5)) if village else 0.0)
                     c = pm + nside * (recul + dp / 2)
                     tt = np.array([nside[1], -nside[0]])
                     poly = rect(c, tt, w, dp)
-                    if not libre(rect(c, tt, w - 0.5, dp - 0.5)): continue
+                    if not libre(rect(c, tt, w - 0.5, dp - 0.5)): REJ["libre"] += 1; continue
                     hgs = sol(np.array([q[0] for q in poly]), np.array([q[1] for q in poly]))
-                    if hgs.max() - hgs.min() > (0.9 if cfg.get("raide") else (0.55 if cfg["style"] in ("montagne", "nord") else 0.4)) * max(w, dp): continue
+                    if hgs.max() - hgs.min() > (0.9 if cfg.get("raide") else (0.75 if cfg["style"] in ("montagne", "nord") else 0.6)) * max(w, dp): REJ["pente"] += 1; continue
                     marque(poly, 3)
                     f = 1.0 - min(rc, 1.0)
                     et = int(np.clip(round(cfg["etages"][0] + cfg["etages"][1] * f + rng.normal(0, 0.55)), 1, 4))
@@ -581,6 +604,22 @@ def planifier(lieu, cfg, rng):
                     nmaisons += 1; placed = True
                     break
                 s += w if placed else 1.5
+    # ------------------------------------------------ jardins : quelques arbres au cœur des îlots
+    ess = {"centre": [0, 1, 2, 3, 4, 5, 6], "nord": [9, 10, 11, 5, 6], "montagne": [7, 8, 9, 10, 11], "sud": [0, 1, 12, 13, 14, 15],
+           "desert": [12, 13], "jungle": [16, 17, 12, 13], "edoria": [0, 1, 2, 3, 4]}[cfg["style"]]
+    dt = ndimage.distance_transform_edt(OCC == 0) * PX
+    cand = np.argwhere(dt > (4.2 if cfg["style"] != "desert" else 3.2))
+    if len(cand):
+        cand = cand[rng.permutation(len(cand))[:40000]]
+        nmax = int(nmaisons * (0.3 if cfg["style"] != "desert" else 0.06)) + 2
+        prise = set()
+        for (j, i) in cand:
+            x = X0 + (i + 0.5) * PX; z = Z0 + (j + 0.5) * PX
+            k = (int(x // 11.0), int(z // 11.0))
+            if any((k[0] + a_, k[1] + b_) in prise for a_ in (-1, 0, 1) for b_ in (-1, 0, 1)): continue
+            prise.add(k)
+            ARBRES.append({"c": [round(float(x), 2), round(float(z), 2)], "v": int(rng.choice(ess)), "echelle": round(float(rng.uniform(0.55, 0.85)), 2)})
+            if len(prise) >= nmax: break
     # ------------------------------------------------ masque de la ville (relief adouci, arbres retirés)
     c8 = np.arange(N) * 8.0 - HALF
     I0 = max(int((CX - W0 - 100 + HALF) / 8), 0); I1 = min(int((CX + W0 + 100 + HALF) / 8), N)
@@ -608,6 +647,11 @@ def planifier(lieu, cfg, rng):
     elif gu:
         a = gu[0]["angle"]; ncv = np.array([-math.sin(a), math.cos(a)]); tcv = np.array([math.cos(a), math.sin(a)])
         VUES["guilde"] = P2(np.array(gu[0]["c"]) - ncv * 42.0 - tcv * 10.0) + [1.8] + gu[0]["c"] + [8.0]
+    eg = [b for b in BAT if b["type"] == "eglise"]
+    if eg:
+        a = eg[0]["angle"]; tcv = np.array([math.cos(a), math.sin(a)]); ncv = np.array([-math.sin(a), math.cos(a)])
+        fac = np.array(eg[0]["c"]) - ncv * (eg[0]["p"] / 2.0)
+        VUES["eglise"] = P2(fac - ncv * 19.0 - tcv * 6.0) + [1.7] + P2(fac) + [8.0 if eg[0]["grande"] else 6.0]
     pal = [b for b in BAT if b["type"] == "palais"]
     if pal:
         a = pal[0]["angle"]; ncv = np.array([-math.sin(a), math.cos(a)])
@@ -636,13 +680,14 @@ def planifier(lieu, cfg, rng):
     if ru:
         Pp = np.array(max(ru, key=lambda r: len(r["pts"]))["pts"]); k = len(Pp) // 2
         VUES["rue"] = P2(Pp[k]) + [1.7] + P2(Pp[min(len(Pp) - 1, k + 4)]) + [3.0]
-    print("%-28s %-9s R %3.0f m · %4d maisons · rues %s" % (lieu["n"], cfg["style"], R, nmaisons, nb), flush=True)
+    print("%-28s %-9s R %3.0f m · %4d maisons · %3d arbres · rues %s · refus %s" % (lieu["n"], cfg["style"], R, nmaisons, len(ARBRES), nb, REJ), flush=True)
     os.makedirs("/tmp/plans", exist_ok=True)
     im = np.zeros(OCC.shape + (3,), np.uint8)
     im[OCC == 0] = (90, 140, 70); im[OCC == 1] = (40, 60, 120); im[OCC == 2] = (150, 150, 150); im[OCC == 3] = (180, 70, 50)
     Image.fromarray(im).resize((max(NG // 3, 1), max(NG // 3, 1))).save("/tmp/plans/%s.png" % lieu["id"])
     return {"nom": lieu["n"], "id": lieu["id"], "type": lieu["t"], "style": cfg["style"], "centre": [CX, CZ], "rues": RUES,
-            "batiments": BAT, "quais": QUAIS, "arbres": ARBRES, "places": PLACES, "vues": VUES}
+            "batiments": BAT, "quais": QUAIS, "arbres": ARBRES, "places": PLACES, "vues": VUES,
+            "neige": int(cfg["style"] == "nord" or float(sol(np.array([CX]), np.array([CZ]))[0]) > 1300.0)}
 
 # ---------------------------------------------------------------- toutes les villes
 seul = set(A.seulement.split(",")) - {""}
@@ -657,6 +702,11 @@ for l in LIEUX:
     if cfg is None: continue
     rng = np.random.default_rng(zlib.crc32(l["id"].encode()) & 0xFFFFFFFF)
     vj = planifier(l, cfg, rng)
+    if vj is not None and sum(1 for b in vj["batiments"] if b["type"] == "maison") < 20:
+        # trop peu de place (lac, falaise) : la ville s'étend plus loin
+        cfg = dict(cfg); cfg["R"] = cfg["R"] * 1.45
+        rng = np.random.default_rng((zlib.crc32(l["id"].encode()) + 7) & 0xFFFFFFFF)
+        vj = planifier(l, cfg, rng)
     if vj is None:
         print("  (pas de place pour %s)" % l["n"]); continue
     json.dump(vj, open(os.path.join(VILLES, l["id"] + ".json"), "w"), ensure_ascii=False, separators=(",", ":"))

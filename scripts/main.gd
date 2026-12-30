@@ -83,6 +83,41 @@ const VUES := {
 	"ville_ruelle": [0.37025, 0.48739, 1.7, 0.3705, 0.48661, 2.2, 13.0, 0.3, 1],
 	"ville_rue": [0.36324, 0.50024, 1.7, 0.36248, 0.50028, 3.0, 11.0, 0.3, 1],
 	"ville_nuit": [0.37097, 0.50234, 70.0, 0.37071, 0.48975, 0.0, 22.5, 0.3, 1],
+	"crocus_vue": [0.48412, 0.50174, 114.4, 0.50024, 0.49243, 0.0, 14.0, 0.3, 1],
+	"crocus_palais": [0.49903, 0.49341, 1.8, 0.49737, 0.49475, 12.0, 15.0, 0.3, 1],
+	"crocus_cathedrale": [0.50083, 0.49378, 1.7, 0.50155, 0.49396, 17.0, 15.0, 0.3, 1],
+	"crocus_place": [0.49958, 0.49252, 1.8, 0.50141, 0.49227, 7.0, 15.0, 0.3, 1],
+	"crocus_ruelle": [0.49574, 0.48842, 1.7, 0.49498, 0.48838, 2.2, 15.0, 0.3, 1],
+	"sablor_vue": [0.34449, 0.85057, 57.5, 0.34985, 0.85986, 0.0, 14.0, 0.3, 1],
+	"sablor_rue": [0.35742, 0.86137, 1.7, 0.35666, 0.86154, 3.0, 15.0, 0.3, 1],
+	"sablor_ruelle": [0.35135, 0.86212, 1.7, 0.35157, 0.86291, 2.2, 15.0, 0.3, 1],
+	"sablor_eglise": [0.3501, 0.86019, 1.7, 0.35071, 0.86027, 8.0, 11.0, 0.3, 1],
+	"givrelune_vue": [0.29932, 0.17905, 54.8, 0.29932, 0.1687, 0.0, 14.0, 0.3, 1],
+	"givrelune_place": [0.29989, 0.16878, 1.8, 0.29837, 0.16856, 7.0, 15.0, 0.3, 1],
+	"givrelune_rue": [0.30623, 0.16714, 1.7, 0.30556, 0.16749, 3.0, 15.0, 0.3, 1],
+	"givrelune_eglise": [0.3001, 0.16839, 1.7, 0.30048, 0.16791, 8.0, 11.0, 0.3, 1],
+	"edocite_vue": [0.9248, 0.46286, 73.3, 0.9248, 0.44995, 0.0, 14.0, 0.3, 1],
+	"edocite_rue": [0.93312, 0.45298, 1.7, 0.93322, 0.45224, 3.0, 15.0, 0.3, 1],
+	"edocite_place": [0.92529, 0.45027, 1.8, 0.92396, 0.4494, 7.0, 15.0, 0.3, 1],
+	"edocite_eglise": [0.92561, 0.4502, 1.7, 0.9262, 0.45006, 8.0, 11.0, 0.3, 1],
+	"v15_vue": [0.33341, 0.72192, 45.0, 0.33984, 0.72192, 0.0, 14.0, 0.3, 1],
+	"v15_rue": [0.34312, 0.72127, 1.7, 0.3424, 0.72112, 3.0, 15.0, 0.3, 1],
+	"v15_eglise": [0.33965, 0.72186, 1.7, 0.33937, 0.7224, 6.0, 11.0, 0.3, 1],
+	"hosenka_vue": [0.47441, 0.37508, 72.3, 0.46802, 0.36401, 0.0, 14.0, 0.3, 1],
+	"hosenka_place": [0.46748, 0.36423, 1.8, 0.46891, 0.36366, 7.0, 15.0, 0.3, 1],
+	"sabre_vue": [0.53491, 0.53955, 45.0, 0.53979, 0.53955, 0.0, 14.0, 0.3, 1],
+	"sabre_guilde": [0.53949, 0.53923, 1.8, 0.53978, 0.54051, 8.0, 15.0, 0.3, 1],
+	"pegase_guilde": [0.43218, 0.3715, 1.8, 0.43093, 0.37189, 8.0, 15.0, 0.3, 1],
+	"pegase_vue": [0.42944, 0.3676, 45.0, 0.43188, 0.37183, 0.0, 14.0, 0.3, 1],
+	"kharzem_vue": [0.68064, 0.87666, 50.9, 0.68555, 0.86816, 0.0, 14.0, 0.3, 1],
+	"portbanquise_vue": [0.04517, 0.13458, 59.0, 0.04517, 0.14551, 0.0, 14.0, 0.3, 1],
+	"v8_vue": [0.63683, 0.41462, 45.0, 0.63989, 0.41992, 0.0, 14.0, 0.3, 1],
+	"v8_eglise": [0.63987, 0.41972, 1.7, 0.63926, 0.41969, 6.0, 11.0, 0.3, 1],
+	"oak_place": [0.33822, 0.5454, 1.8, 0.33735, 0.54413, 7.0, 15.0, 0.3, 1],
+	"oak_eglise": [0.33706, 0.54476, 1.7, 0.33649, 0.54497, 8.0, 11.0, 0.3, 1],
+	"onibus_vue": [0.33077, 0.43848, 66.7, 0.34277, 0.43848, 0.0, 14.0, 0.3, 1],
+	"freesia_vue": [0.33449, 0.65386, 67.5, 0.34497, 0.65991, 0.0, 14.0, 0.3, 1],
+	"freesia_rue": [0.35167, 0.66595, 1.7, 0.35095, 0.66567, 3.0, 15.0, 0.3, 1],
 	# routes, chemins et ponts
 	"route_royale": [0.48517, 0.4476, 1.7, 0.48599, 0.44719, 0.6, 10.5, 0.35],
 	"route_terre": [0.6648, 0.39831, 1.6, 0.66548, 0.39797, 0.5, 11.5, 0.35],
@@ -441,14 +476,22 @@ func _run_test() -> void:
 		get_tree().quit()
 		return
 	var ok := true
+	# on marche dans la grande rue de chaque ville (le joueur suit la rue)
 	for spot in [["hargeon", Vector2(60, 40)], ["givrelune", Vector2(30, 0)], ["sablor", Vector2(80, 40)], ["kharzem", Vector2(-60, 20)], ["era", Vector2(0, 30)]]:
 		var l: Dictionary = WD.lieu(spot[0])
-		teleport(float(l.x) + spot[1].x, float(l.z) + spot[1].y)
+		var rue := _grande_rue(spot[0])
+		if rue.size() >= 2: teleport(rue[0].x, rue[0].y)
+		else: teleport(float(l.x) + spot[1].x, float(l.z) + spot[1].y)
 		await get_tree().create_timer(0.6).timeout
 		var p0 := player.global_position
-		player.auto_input = Vector2(0.3, -1.0); player.auto_sprint = true
-		var worst := 0.0; var t := 0.0
+		player.auto_input = Vector2(0.3, -1.0) if rue.size() < 2 else Vector2(0.0, -1.0)
+		player.auto_sprint = true
+		var worst := 0.0; var t := 0.0; var k := 1
 		while t < 6.0:
+			if rue.size() >= 2:
+				var pp := Vector2(player.global_position.x, player.global_position.z)
+				while k < rue.size() - 1 and pp.distance_to(rue[k]) < 3.0: k += 1
+				rig.yaw = atan2(-(rue[k].x - pp.x), -(rue[k].y - pp.y))
 			await get_tree().physics_frame
 			t += 1.0 / 60.0
 			var p := player.global_position
@@ -463,6 +506,31 @@ func _run_test() -> void:
 		if dist < 15.0 or absf(p1.y - g1) > 0.6 or p1.y < g1 - 1.0: ok = false
 	print("TEST MARCHE : ", "OK" if ok else "ÉCHEC")
 	get_tree().quit()
+
+## la plus longue rue d'une ville (pour le test de marche), en points (x, z)
+func _grande_rue(id: String) -> Array:
+	var f := "res://assets/villes/%s.json" % id
+	if not FileAccess.file_exists(f): return []
+	var d = JSON.parse_string(FileAccess.get_file_as_string(f))
+	if d == null: return []
+	# la place (fontaine, puits, étals) n'est pas une rue : on la contourne
+	var centre := Vector2(1e9, 1e9)
+	for b in d.batiments:
+		if String(b.type) in ["fontaine", "puits"]: centre = Vector2(float(b.c[0]), float(b.c[1]))
+	var best := []; var bl := 0.0
+	for r in d.rues:
+		if not (String(r.classe) in ["principale", "rue"]): continue
+		var pts := []
+		for q in r.pts:
+			var v := Vector2(float(q[0]), float(q[1]))
+			if v.distance_to(centre) < 28.0:
+				if pts.size() >= 2: break
+				pts.clear(); continue
+			pts.append(v)
+		var L := 0.0
+		for i in range(1, pts.size()): L += (pts[i] as Vector2).distance_to(pts[i - 1])
+		if L > bl: bl = L; best = pts
+	return best
 
 # ---------------------------------------------------------------- test : les troncs sont solides
 func _test_tronc() -> void:
