@@ -1,7 +1,13 @@
 {
-  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, lacs, désert, canyon et îles ; sol réaliste, herbe, fleurs, plus de 4 millions d'arbres, eau réaliste, vrai ciel, routes, chemins et ponts, toutes les villes et tous les villages (plus de 23 000 maisons), les lieux remarquables et neuf donjons. Et maintenant : crée ton personnage, siffle ta monture (X) et prends une barque (E). Vole avec F et téléporte-toi en cliquant sur la carte (M).",
+  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, lacs, désert, canyon et îles ; sol réaliste, herbe, fleurs, plus de 4 millions d'arbres, eau réaliste, vrai ciel, routes, chemins et ponts, toutes les villes et tous les villages, les lieux remarquables et neuf donjons. Crée ton personnage, siffle ta monture (X), prends une barque, et parle aux habitants (E). Vole avec F et téléporte-toi en cliquant sur la carte (M).",
   "image": "apercu.jpg",
   "history": [
+    {
+      "version": "0.11.0",
+      "name": "Les habitants et les dialogues",
+      "date": "2026-12-30",
+      "notes": "- Plus de 1 200 habitants dans les 63 villes, villages, ports et guildes : des passants qui vont et viennent dans les rues, des marchands derrière les étals, des gardes aux entrées, des habitants qui bavardent autour des fontaines, un prêtre devant l'église, un intendant devant l'hôtel de ville ou le palais, et des mages devant chaque maison de guilde\n- Chacun a son nom, son allure (coiffure, couleurs, taille) et ses répliques : son métier, les nouvelles de la ville, la région, et des rumeurs sur les lieux remarquables avec leur direction et leur distance\n- À Magnélia, devant la maison de Drakaina Tail : la réceptionniste, le doyen Albéric, Mina la mage de soin, le barman, la cuisinière Margot et la petite Lisa\n- E pour parler, E pour la suite, Échap pour couper court ; le nom s'affiche au-dessus de la tête quand tu t'approches\n- La nuit, les passants rentrent chez eux ; les gardes et les mages restent\n- Correction : une nouvelle partie commence bien devant la maison de la guilde\n\nProchaine étape : les sons et la musique."
+    },
     {
       "version": "0.10.1",
       "name": "Coiffures et traits du visage",
