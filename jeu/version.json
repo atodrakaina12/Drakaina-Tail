@@ -1,7 +1,13 @@
 {
-  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, lacs, désert, canyon et îles ; sol réaliste, herbe, fleurs, plus de 4 millions d'arbres, eau réaliste, vrai ciel, routes, chemins et ponts, toutes les villes et tous les villages (plus de 23 000 maisons), et maintenant les lieux remarquables et neuf donjons à explorer. Vole avec F et téléporte-toi en cliquant sur la carte (M).",
+  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, lacs, désert, canyon et îles ; sol réaliste, herbe, fleurs, plus de 4 millions d'arbres, eau réaliste, vrai ciel, routes, chemins et ponts, toutes les villes et tous les villages (plus de 23 000 maisons), les lieux remarquables et neuf donjons. Et maintenant : crée ton personnage, siffle ta monture (X) et prends une barque (E). Vole avec F et téléporte-toi en cliquant sur la carte (M).",
   "image": "apercu.jpg",
   "history": [
+    {
+      "version": "0.10.0",
+      "name": "Ton personnage, ta monture et les barques",
+      "date": "2026-12-30",
+      "notes": "- Écran titre : Continuer (ta partie est enregistrée sur ton ordinateur), Nouvelle partie, Quitter, avec la caméra qui survole Magnélia\n- Création du personnage façon GTA, dans un studio avec un podium : tourne autour du personnage à la souris ou avec Q et E, rapproche-toi avec la molette\n- Huit catégories : Base (Fille, Garçon, Ato, Violette), Corps (taille, corpulence, carrure, tête), Visage (taille des yeux, regard, sourcils, bouche, sourire, crocs), Couleurs (teint, cheveux, yeux), Tenue (haut, détails, bas, chaussures), Marque de guilde (dix emplacements, douze couleurs), Magie (feu, glace, foudre, céleste, ténèbres) et Nom, plus « Au hasard » et « Terminer »\n- La partie commence devant la maison de la guilde Drakaina Tail, à Magnélia ; elle est enregistrée toutes les 45 secondes et quand tu quittes\n- La monture : X pour la siffler, elle arrive au galop par un chemin dégagé et s'arrête à côté de toi ; X pour monter et pour descendre\n- Les barques : seize quais avec un ponton de bois (ports, villes au bord de l'eau, lacs, rivière de Magnélia) ; E pour monter à bord, ZQSD pour naviguer, E près d'un rivage ou d'un ponton pour accoster\n- Nouvelles poses : le saut (jambes repliées, bras écartés en retombant), la réception, la nage (crawl quand tu avances, sur place sinon)\n- Pour l'instant, chaque modèle garde sa coiffure et sa tenue (tu changes leurs couleurs) ; pour Ato et Violette, le visage et les cheveux ne changent pas encore\n\nProchaine étape : les habitants et les dialogues."
+    },
     {
       "version": "0.9.0",
       "name": "Donjons et lieux remarquables",
