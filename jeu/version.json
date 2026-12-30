@@ -1,7 +1,13 @@
 {
-  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, lacs, désert, canyon et îles ; sol réaliste, herbe, fleurs, plus de 4 millions d'arbres, eau réaliste, vrai ciel, routes, chemins et ponts, et maintenant toutes les villes et tous les villages du royaume : plus de 23 000 maisons. Vole avec F et téléporte-toi en cliquant sur la carte (M).",
+  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, lacs, désert, canyon et îles ; sol réaliste, herbe, fleurs, plus de 4 millions d'arbres, eau réaliste, vrai ciel, routes, chemins et ponts, toutes les villes et tous les villages (plus de 23 000 maisons), et maintenant les lieux remarquables et neuf donjons à explorer. Vole avec F et téléporte-toi en cliquant sur la carte (M).",
   "image": "apercu.jpg",
   "history": [
+    {
+      "version": "0.9.0",
+      "name": "Donjons et lieux remarquables",
+      "date": "2026-12-30",
+      "notes": "- Treize lieux remarquables dans le royaume : la Cité de Nirvanis et ses flèches, la Tour du Paradis (près de 250 m), le Cube de Tartare qui flotte au-dessus du sol, le Cimetière des Dragons et ses squelettes géants, la Tour de la Queue du Corbeau, le Sanctuaire des Aurores et son cercle de pierres, le Temple de la Lune, la Grande grotte de Tenrya, le Manoir abandonné, les Ruines du sud, l'ancienne guilde d'Oaklen, le Refuge du mont Hakoré et la Tombe du premier maître sous son arbre immense\n- Neuf donjons à explorer : on entre par la porte, la grotte ou le rayon de lumière, et on ressort par le cercle de lumière de la première salle\n- Chaque donjon a son ambiance : grottes et stalagmites, Abysses de Cristal lumineuses, crypte, temple de la Lune bleuté, salles dorées de Nirvanis, étages de la Tour du Paradis et de la Tour du Corbeau, couloirs de métal noir aux runes rouges du Cube, salles du manoir\n- Des salles et des couloirs, des torches qui vacillent, des coffres au fond des culs-de-sac et la grande salle du gardien (les monstres et les combats viendront avec l'étape 14)\n\nProchaine étape : le personnage du joueur, ses animations, sa monture et son bateau."
+    },
     {
       "version": "0.8.1",
       "name": "Toits pointus et portes",
