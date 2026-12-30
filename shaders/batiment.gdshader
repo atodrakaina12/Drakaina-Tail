@@ -339,6 +339,37 @@ void fragment() {
 		rough = 0.05;
 		spec = 0.6;
 		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(r.x * 0.2, 0.0, r.y * 0.2, 0.0)).xyz);
+	} else if (genre == 9) {
+		// ---------------------------------------------------------------- os (cimetière des dragons)
+		float n1 = texture(bruit, uv / 3.0).r, n2 = texture(bruit, uv / 0.7 + 0.3).g;
+		col = mix(vec3(0.50, 0.46, 0.38), vec3(0.70, 0.66, 0.56), n1) * (0.85 + 0.25 * n2);
+		col *= 1.0 - 0.45 * step(0.93, texture(bruit, uv / 1.9 + 0.7).b);     // fissures
+		rough = 0.8;
+	} else if (genre == 10) {
+		// ---------------------------------------------------------------- roche (grottes)
+		vec3 q = wp / 2.3;
+		float n1 = texture(bruit, q.xz + q.y * 0.37).r * 0.5 + texture(bruit, q.xy * 0.7).g * 0.3 + texture(bruit, q.zy * 0.9 + 0.5).b * 0.2;
+		vec3 c0 = coul == 1 ? vec3(0.10, 0.11, 0.14) : (coul == 2 ? vec3(0.20, 0.13, 0.09) : vec3(0.17, 0.16, 0.14));
+		col = c0 * (0.6 + 0.9 * n1);
+		rough = 0.95;
+		ao = 0.75 + 0.25 * n1;
+	} else if (genre == 11) {
+		// ---------------------------------------------------------------- Cube de Tartare : plaques de métal noir, runes rouges
+		vec2 pq = uv / 3.0;
+		vec2 f2 = abs(fract(pq) - 0.5);
+		float joint = step(0.47, max(f2.x, f2.y));
+		float rune = step(0.985, h1(floor(uv / 0.5) + floor(pq) * 7.0)) + step(abs(fract(uv.y / 12.0) - 0.5), 0.012);
+		col = vec3(0.025, 0.022, 0.026) * (0.8 + 0.4 * h1(floor(pq)));
+		col = mix(col, vec3(0.005), joint);
+		emis = vec3(0.9, 0.06, 0.03) * clamp(rune, 0.0, 1.0) * (0.75 + 0.25 * sin(TIME * 1.7 + uv.x * 0.3)) * 2.0;
+		rough = 0.35; spec = 0.6;
+	} else if (genre == 12) {
+		// ---------------------------------------------------------------- cristal lumineux
+		float f = 0.5 + 0.5 * sin(wp.y * 3.0 + TIME * 0.8 + info.y * 6.0);
+		vec3 c0 = coul == 1 ? vec3(0.55, 0.25, 0.95) : vec3(0.25, 0.75, 1.0);
+		col = c0 * 0.15;
+		emis = c0 * (0.9 + 0.5 * f) * 1.8;
+		rough = 0.1; spec = 0.9;
 	}
 	ALBEDO = col;
 	ROUGHNESS = rough;
