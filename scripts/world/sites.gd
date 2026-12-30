@@ -130,6 +130,8 @@ func _eboulis(c: Vector3, R: float, n: int, rng: RandomNumberGenerator, sombre :
 
 ## flamme (deux quads croisés) pour les torches et les braseros
 func _flamme(p: Vector3, h: float, g: float) -> void:
+	# pour les sons : le feu crépite (SonsMonde cherche les plus proches dans le groupe « feux »)
+	var mk := Marker3D.new(); mk.position = p + Vector3(0, h * 0.4, 0); mk.add_to_group("feux"); add_child(mk)
 	var w := h * 0.42
 	for ax in [Vector3(w, 0, 0), Vector3(0, 0, w)]:
 		var a: Vector3 = p - ax; var b: Vector3 = p + ax

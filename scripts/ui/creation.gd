@@ -259,6 +259,7 @@ func _bouton(t: String, principal := false) -> Button:
 	b.add_theme_color_override("font_color", Color(0.08, 0.06, 0.04) if principal else Color(0.92, 0.92, 0.95))
 	b.add_theme_color_override("font_hover_color", Color(0.05, 0.04, 0.03) if principal else Color.WHITE)
 	b.add_theme_font_size_override("font_size", 17 if principal else 15)
+	b.pressed.connect(func(): SonsMonde.ui("valider" if principal else "clic"))
 	return b
 
 func _etiquette(t: String, taille := 15, c := Color(0.9, 0.9, 0.93)) -> Label:
@@ -396,6 +397,7 @@ func _nuancier(t: String, cle: String, palette: Array, origine := true) -> void:
 			b.text = "×"; b.tooltip_text = "Couleur d'origine du modèle"
 			b.add_theme_color_override("font_color", Color(0.9, 0.9, 0.9))
 		b.pressed.connect(func():
+			SonsMonde.ui("survol")
 			look[cle] = c
 			for j in pastilles.size():
 				var pc: Color = palette[j]

@@ -66,6 +66,7 @@ func _finir(nom: String, mat: Material, centre: Vector3) -> void:
 	mi.visibility_range_end = 2600.0
 	add_child(mi)
 	var body := StaticBody3D.new(); body.name = nom + "_corps"
+	body.set_meta("sol", "bois" if nom.begins_with("PontBois") else "pierre")
 	body.position = centre
 	var cs := CollisionShape3D.new()
 	var sh := ConcavePolygonShape3D.new()

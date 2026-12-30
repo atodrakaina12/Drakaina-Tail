@@ -13,7 +13,7 @@ var eaux: Eaux
 var ponts: Ponts
 var villes: Villes
 var sites: Sites
-const VERSION_JEU := "Refonte 0.11.0 (test)"
+const VERSION_JEU := "Refonte 0.12.0 (test)"
 var etat := "jeu"                   # « titre », « creation » ou « jeu »
 var titre: EcranTitre
 var creation: Creation
@@ -25,6 +25,7 @@ var donjon: Donjon = null          # le donjon où l'on est (null : dehors)
 var deplacements: Deplacements     # monture (X) et barques (E)
 var habitants: Habitants           # les habitants des villes
 var dialogue: Dialogue             # la boîte de dialogue
+var sons: SonsMonde                # pas, ambiances, bruits du monde et musique
 var _parle_a: Habitants.Habitant = null
 var _dehors := Vector3.ZERO        # où l'on ressort
 var _dehors_regard := Vector3.FORWARD
@@ -238,6 +239,8 @@ func _ready():
 	deplacements.setup(self)
 	dialogue = Dialogue.new(); dialogue.name = "Dialogue"; interface.add_child(dialogue)
 	dialogue.fini.connect(_fin_dialogue)
+	sons = SonsMonde.new(); sons.name = "Sons"; add_child(sons)
+	sons.setup(self)
 	if heure >= 0.0: sky.hour = heure
 	if nuages_test >= 0.0: sky.couverture = nuages_test
 	if test != "":
@@ -400,8 +403,10 @@ func _parler(h: Habitants.Habitant) -> void:
 	player.frozen = true
 	var lignes: Array = h.def.get("lignes", ["Bonjour !"])
 	dialogue.ouvrir(h.nom(), lignes, String(perso_actuel.get("nom", "mage")))
+	SonsMonde.ui("ouvrir")
 
 func _fin_dialogue() -> void:
+	SonsMonde.ui("fermer")
 	if _parle_a and is_instance_valid(_parle_a): _parle_a.parle = false
 	_parle_a = null
 	if etat == "jeu" and not flying: player.frozen = false
@@ -470,6 +475,7 @@ func _wet(x: float, z: float) -> bool:
 	return WD.h0(x, z) < WD.SEA + 0.4 or (eaux != null and eaux.water_level(x, z) > -999.0)
 
 func _process(delta: float) -> void:
+	if sons: sons.maj(delta)
 	var cp: Vector3 = fly_cam.global_position if flying else rig.cam.global_position
 	if etat == "creation": return
 	if etat == "jeu" and deplacements: deplacements.tick(delta)
@@ -531,7 +537,9 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("carte"): _toggle_map()
 	elif e.is_action_pressed("voler"): set_flying(not flying)
 	elif e.is_action_pressed("interagir") and not flying and donjon == null:
-		if dialogue.ouvert(): dialogue.suivant()
+		if dialogue.ouvert():
+			dialogue.suivant()
+			if dialogue.ouvert(): SonsMonde.ui("suite")
 		else:
 			var h: Habitants.Habitant = habitants.proche(player.global_position) if habitants else null
 			if h and player.boat == null: _parler(h)
@@ -692,7 +700,7 @@ func _one_vue(nm: String, path: String) -> void:
 	if nm.begins_with("donjon:"):
 		await _vue_donjon(nm, path)
 		return
-	if nm.begins_with("creation") or nm == "titre":
+	if nm.begins_with("creation") or nm.begins_with("titre"):
 		await _vue_creation(nm, path)
 		return
 	if nm.begins_with("pose:"):
@@ -878,9 +886,10 @@ const EXEMPLES_PERSO := [
 func _vue_creation(nm: String, path: String) -> void:
 	var parts := nm.split(":")
 	sky.frozen = true
-	if nm == "titre":
+	if nm.begins_with("titre"):
 		_ouvrir_titre()
 		sky.hour = 17.4
+		if parts.size() > 1: titre._ouvrir_panneau(parts[1])
 		for i in frames + 3:
 			_camera_titre(1.0 / 60.0)
 			terrain.update_view(fly_cam.global_position); eaux.follow(fly_cam.global_position)
@@ -972,6 +981,10 @@ func _run_test() -> void:
 		await _test_habitants()
 		get_tree().quit()
 		return
+	if test == "sons":
+		await _test_sons()
+		get_tree().quit()
+		return
 	var ok := true
 	# on marche dans la grande rue de chaque ville (le joueur suit la rue)
 	for spot in [["hargeon", Vector2(60, 40)], ["givrelune", Vector2(30, 0)], ["sablor", Vector2(80, 40)], ["kharzem", Vector2(-60, 20)], ["era", Vector2(0, 30)]]:
@@ -1059,6 +1072,248 @@ func _test_habitants() -> void:
 				if not dialogue.ouvert(): break
 			if dialogue.ouvert() or player.frozen or r.parle: print("ÉCHEC : le dialogue ne se ferme pas"); ok = false
 	print("TEST HABITANTS : ", "OK" if ok else "ÉCHEC")
+
+## les sons : banques chargées, sol sous les pieds, pas à la marche, sabots au galop, ambiances du jour et de la nuit,
+## mer, ville, montagne, donjon (écho, gouttes, torches), musique de chaque lieu
+func _test_sons() -> void:
+	var ok := true
+	etat = "jeu"
+	perso_actuel = {"nom": "Essai"}
+	var S := sons
+	# banques
+	var manque := []
+	for k in ["pas/herbe", "pas/terre", "pas/feuilles", "pas/pierre", "pas/sable", "pas/neige", "pas/gravier", "pas/boue", "pas/bois", "pas/eau", "sabots/mou", "sabots/dur", "sabots/bois"]:
+		if (S.banques.get(k, []) as Array).size() < 4: manque.append(k)
+	for nom in S.LITS.keys():
+		if (S.lits[nom].joueur as AudioStreamPlayer).stream == null: manque.append("ambiance " + String(nom))
+	for z in S.MORCEAUX.keys():
+		for m in S.MORCEAUX[z]:
+			if not ResourceLoader.exists("res://assets/musique/%s.ogg" % m): manque.append("musique " + String(m))
+	for nm in ["oiseau_1", "chouette", "loup", "coq", "chien", "pigeon", "mouettes", "cloches", "goutte_1", "hennit", "brasse_1", "grince_1", "plouf"]:
+		if not ResourceLoader.exists("res://assets/sons/ponctuels/%s.ogg" % nm): manque.append(nm)
+	if not FileAccess.file_exists("res://assets/sons/CREDITS.txt"): manque.append("CREDITS.txt")
+	print("banques : %d séries de pas, %d ambiances, %d musiques · manquants : %s" % [S.banques.size(), S.lits.size(), S.inv.get("musiques", {}).size(), manque])
+	if not manque.is_empty(): print("ÉCHEC : sons manquants"); ok = false
+	if SonsMonde.sols.size() != 2049 * 2049: print("ÉCHEC : carte des sols"); ok = false
+	# le sol : la carte des routes n'est pas chargée sans écran ; on la lit ici pour l'essai
+	if WD.routes_img == null:
+		var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/monde/routes.png")) if FileAccess.file_exists("res://assets/monde/routes.png") else null
+		if img == null:
+			var tx: Texture2D = load("res://assets/monde/routes.png")
+			if tx: img = tx.get_image()
+		if img and img.is_compressed(): img.decompress()
+		if img and not img.is_empty(): WD.routes_img = img
+	var sols_vus := {}
+	var rue := _grande_rue("magnolia")
+	if WD.routes_img and rue.size() >= 2:
+		var q: Vector2 = rue[rue.size() / 2]
+		var sr := S.sol_ici(Vector3(q.x, WD.h0(q.x, q.y), q.y))
+		sols_vus["rue de Magnélia"] = sr
+		if sr != "pierre": print("ÉCHEC : la grande rue de Magnélia n'est pas pavée pour les pas (%s)" % sr); ok = false
+	elif WD.routes_img == null: print("(carte des routes illisible ici : rues non vérifiées)")
+	# un point de chaque sol de la carte, loin des routes et de l'eau
+	var cherche := {"feuilles": "", "sable": "", "neige": "", "herbe": "", "gravier": ""}
+	var rng := RandomNumberGenerator.new(); rng.seed = 7
+	for essai in 30000:
+		var x := rng.randf_range(-15000.0, 15000.0); var z := rng.randf_range(-15000.0, 15000.0)
+		if SonsMonde.sol_carte(x, z) == "herbe" and cherche.herbe != "": continue
+		if WD.h0(x, z) < 2.0: continue
+		var sc := SonsMonde.sol_carte(x, z)
+		if not cherche.has(sc) or cherche[sc] != "": continue
+		# toute la case et ses voisines du même sol, pas de route ni d'eau
+		var pareils := 0
+		for dd in [Vector2(16, 0), Vector2(-16, 0), Vector2(0, 16), Vector2(0, -16)]:
+			if SonsMonde.sol_carte(x + dd.x, z + dd.y) == sc: pareils += 1
+		if pareils < (2 if sc == "gravier" else 4): continue
+		if eaux.water_level(x, z) > -999.0: continue
+		var r := WD.route_at(x, z)
+		if r.w > 0.5 and Vector2(r.x, r.y).length() < r.z + 3.0: continue
+		var got := S.sol_ici(Vector3(x, WD.h0(x, z), z))
+		cherche[sc] = got
+		sols_vus["%s (%.0f, %.0f)" % [sc, x, z]] = got
+		if got != sc: print("ÉCHEC : sol %s lu %s en (%.0f, %.0f)" % [sc, got, x, z]); ok = false
+	for k in cherche:
+		if cherche[k] == "": print("ÉCHEC : pas trouvé de %s sur la carte" % k); ok = false
+	# un pont de bois
+	for pt in ponts.liste:
+		if String(pt.get("type", "")) != "bois": continue
+		var a := Vector3(float(pt.a[0]), float(pt.a[1]), float(pt.a[2]))
+		var b := Vector3(float(pt.b[0]), float(pt.b[1]), float(pt.b[2]))
+		var m := (a + b) * 0.5
+		terrain.update_physics(m, true)
+		await _attendre_physique(2)
+		var hy := _sol_reel(m.x, m.z, m.y + 30.0)
+		var sp := S.sol_ici(Vector3(m.x, hy, m.z))
+		sols_vus["pont de bois"] = sp
+		if sp != "bois": print("ÉCHEC : le pont de bois sonne « %s »" % sp); ok = false
+		break
+	# de l'eau peu profonde au bord d'un lac
+	var bord := Vector3.INF
+	for kc in eaux.lake_cells.keys():
+		var lv: float = eaux.lake_cells[kc]
+		var x := (kc as Vector2i).x * 16.0 - WD.HALF + 8.0; var z := (kc as Vector2i).y * 16.0 - WD.HALF + 8.0
+		for k in 16:
+			var xx := x + rng.randf_range(-8.0, 8.0); var zz := z + rng.randf_range(-8.0, 8.0)
+			var dp := lv - WD.h0(xx, zz)
+			if dp > 0.15 and dp < 0.8: bord = Vector3(xx, WD.h0(xx, zz), zz); break
+		if bord != Vector3.INF: break
+	if bord != Vector3.INF:
+		var se := S.sol_ici(bord)
+		sols_vus["bord du lac"] = se
+		if se != "eau": print("ÉCHEC : on ne patauge pas au bord du lac (%s)" % se); ok = false
+	print("sols : ", sols_vus)
+	# la marche dans la grande rue de Magnélia : des pas sur la pierre
+	sky.hour = 10.0; sky.frozen = true
+	if rue.size() >= 2: teleport(rue[0].x, rue[0].y)
+	await _attendre_physique(40)
+	var pas0 := int(S.stats.get("pas", 0)); var pierre0 := int(S.stats.get("pas_pierre", 0))
+	var k2 := 1
+	player.auto_input = Vector2(0, -1)
+	for i in 60 * 5:
+		if rue.size() >= 2:
+			var pp := Vector2(player.global_position.x, player.global_position.z)
+			while k2 < rue.size() - 1 and pp.distance_to(rue[k2]) < 3.0: k2 += 1
+			rig.yaw = atan2(-(rue[k2].x - pp.x), -(rue[k2].y - pp.y))
+		await get_tree().physics_frame
+	player.auto_input = Vector2.ZERO
+	await _attendre_physique(20)
+	var npas := int(S.stats.get("pas", 0)) - pas0
+	var npierre := int(S.stats.get("pas_pierre", 0)) - pierre0
+	print("marche 5 s dans la rue : %d pas (dont %d sur la pierre) · passants entendus : %d" % [npas, npierre, int(S.stats.get("pas_pnj", 0))])
+	if npas < 8 or npas > 30: print("ÉCHEC : nombre de pas"); ok = false
+	if WD.routes_img and npierre < npas / 2: print("ÉCHEC : les pas de la rue ne sont pas sur la pierre"); ok = false
+	# en ville : ambiance, musique
+	await get_tree().create_timer(0.6).timeout
+	print("ville : %.2f · marché %.2f · zone de musique « %s »" % [float(S.c.get("ville", 0.0)), float(S.c.get("marche", 0.0)), S.zone_voulue()])
+	if float(S.c.get("ville", 0.0)) < 0.5 or S.zone_voulue() != "ville": print("ÉCHEC : on n'est pas en ville pour les sons"); ok = false
+	# la fontaine de Magnélia
+	var fo := S._proches("fontaines", player.global_position, 3000.0, 1)
+	if fo.is_empty(): print("ÉCHEC : pas de fontaine"); ok = false
+	else:
+		var fp: Vector3 = fo[0][1]
+		player.global_position = fp + Vector3(6.0, 0.5, 0.0)
+		await get_tree().create_timer(0.8).timeout
+		print("fontaine à %.1f m : %s" % [fp.distance_to(player.global_position), "on l'entend" if S._fontaines[0].playing else "silence"])
+		if not S._fontaines[0].playing: print("ÉCHEC : la fontaine ne coule pas"); ok = false
+	# la campagne, le jour puis la nuit (forêt près de Magnélia)
+	var foret_pt := Vector2.INF
+	var m0: Dictionary = WD.lieu("magnolia")
+	for essai in 4000:
+		var x := float(m0.x) + rng.randf_range(-2500.0, 2500.0); var z := float(m0.z) + rng.randf_range(-2500.0, 2500.0)
+		var s8 := SonsMonde.sols_autour(x, z, 64.0)
+		if s8[2] > 0.8 and WD.h0(x, z) > 5.0 and eaux.water_level(x, z) < -999.0 and villes.ville_proche(x, z).is_empty() == false:
+			var vp: Dictionary = villes.ville_proche(x, z)
+			if Vector2(float(vp.cx) - x, float(vp.cz) - z).length() > float(vp.r) * 1.3: foret_pt = Vector2(x, z); break
+	if foret_pt == Vector2.INF: print("ÉCHEC : pas de forêt trouvée"); ok = false
+	else:
+		teleport(foret_pt.x, foret_pt.y)
+		sky.hour = 10.0
+		await get_tree().create_timer(1.2).timeout
+		var jour := [float(S.lits.jour.cible), float(S.lits.nuit.cible)]
+		var zj := S.zone_voulue()
+		sky.hour = 23.5
+		await get_tree().create_timer(1.2).timeout
+		var nuit := [float(S.lits.jour.cible), float(S.lits.nuit.cible)]
+		var zn := S.zone_voulue()
+		print("forêt (%.0f, %.0f) : le jour oiseaux %.2f insectes %.2f (musique « %s ») ; la nuit oiseaux %.2f insectes %.2f (musique « %s »)" % [foret_pt.x, foret_pt.y, jour[0], jour[1], zj, nuit[0], nuit[1], zn])
+		if jour[0] < 0.3 or jour[1] > 0.05 or nuit[1] < 0.3 or nuit[0] > 0.05: print("ÉCHEC : jour et nuit"); ok = false
+		if zj != "campagne" or zn != "nuit": print("ÉCHEC : musique de la campagne"); ok = false
+		sky.hour = 10.0
+	# la mer
+	var cote := Vector2.INF
+	for essai in 3000:
+		var x := rng.randf_range(-14000.0, 14000.0); var z := rng.randf_range(-14000.0, 14000.0)
+		var g := WD.h0(x, z)
+		if g > 1.0 and g < 4.0 and S._distance_mer(Vector3(x, g, z)) < 35.0: cote = Vector2(x, z); break
+	if cote == Vector2.INF: print("ÉCHEC : pas de côte trouvée"); ok = false
+	else:
+		teleport(cote.x, cote.y)
+		await get_tree().create_timer(0.8).timeout
+		print("côte (%.0f, %.0f) : vagues %.2f · vent %.2f" % [cote.x, cote.y, float(S.lits.mer.cible), float(S.lits.vent.cible)])
+		if float(S.lits.mer.cible) < 0.5: print("ÉCHEC : on n'entend pas la mer"); ok = false
+	# une rivière
+	if eaux.riv_pts.size() > 0:
+		var i := (eaux.riv_pts.size() / 4) / 2
+		var rx := eaux.riv_pts[i * 4]; var rz := eaux.riv_pts[i * 4 + 1]; var rw := eaux.riv_pts[i * 4 + 2]
+		teleport(rx + rw + 4.0, rz)
+		await get_tree().create_timer(0.8).timeout
+		print("rivière (%.0f, %.0f) : %.2f" % [rx, rz, float(S.lits.riviere.cible)])
+		if float(S.lits.riviere.cible) < 0.3: print("ÉCHEC : la rivière ne s'entend pas"); ok = false
+	# la montagne : le vent
+	var haut := Vector2.INF; var hmax := 0.0
+	for essai in 3000:
+		var x := rng.randf_range(-15000.0, 15000.0); var z := rng.randf_range(-15000.0, 15000.0)
+		var g := WD.h0(x, z)
+		if g > hmax: hmax = g; haut = Vector2(x, z)
+	teleport(haut.x, haut.y)
+	await get_tree().create_timer(0.8).timeout
+	print("sommet (%.0f m) : vent %.2f, vent fort %.2f, hurlant %.2f, oiseaux %.2f" % [hmax, float(S.lits.vent.cible), float(S.lits.vent_fort.cible), float(S.lits.vent_hurle.cible), float(S.lits.jour.cible)])
+	if float(S.lits.vent.cible) < 0.6 or float(S.lits.vent_fort.cible) < 0.3 or float(S.lits.jour.cible) > 0.15: print("ÉCHEC : le vent des sommets"); ok = false
+	# la monture : les sabots au galop
+	var d := _depart_guilde()
+	teleport(d[0].x, d[0].z)
+	await _attendre_physique(30)
+	deplacements.siffler()
+	for i in 60 * 14:
+		await get_tree().physics_frame
+		if deplacements.cheval and deplacements.cheval.state == "attend": break
+	await get_tree().create_timer(0.3).timeout
+	var hen := int(S.stats.get("p_hennit", 0))
+	var sab0 := int(S.stats.get("sabot", 0))
+	deplacements.touche_monture()
+	await _attendre_physique(70)
+	player.auto_input = Vector2(0, -1); player.auto_sprint = true
+	await _attendre_physique(60 * 4)
+	player.auto_input = Vector2.ZERO; player.auto_sprint = false
+	await _attendre_physique(30)
+	var nsab := int(S.stats.get("sabot", 0)) - sab0
+	print("monture : %s · %d coups de sabot pendant le trajet monté (4 s de galop)" % ["hennissement à l'arrivée" if hen > 0 else "pas de hennissement", nsab])
+	if player.mount == null or nsab < 6: print("ÉCHEC : sabots"); ok = false
+	if hen == 0: print("ÉCHEC : la monture ne hennit pas en arrivant"); ok = false
+	deplacements.touche_monture()
+	await _attendre_physique(70)
+	# la barque : clapotis et remous, musique de la mer
+	if not deplacements.barques.is_empty():
+		var bq: Barque = deplacements.barques[0]
+		var terre := bq.landing_point()
+		if terre != Vector3.INF:
+			player.global_position = terre + Vector3(0, 0.3, 0)
+			await _attendre_physique(20)
+			deplacements.interagir()
+			if player.boat == bq:
+				var b0 := int(S.stats.get("barque", 0))
+				player.auto_input = Vector2(0, -1)
+				await _attendre_physique(60 * 4)
+				player.auto_input = Vector2.ZERO
+				print("barque : clapotis %s, %d remous en 4 s, musique « %s »" % ["oui" if S._coque.playing else "non", int(S.stats.get("barque", 0)) - b0, S.zone_voulue()])
+				if not S._coque.playing or int(S.stats.get("barque", 0)) - b0 < 2 or S.zone_voulue() != "mer": print("ÉCHEC : sons de la barque"); ok = false
+				deplacements.interagir()
+				await _attendre_physique(20)
+	# un donjon : écho, gouttes, torches, musique
+	var def: Dictionary = {}
+	var ent: Dictionary = {}
+	for e in sites.entrees:
+		if String((e.def as Dictionary).get("theme", "")) == "grotte": def = e.def; ent = e; break
+	if def.is_empty() and not sites.entrees.is_empty(): ent = sites.entrees[0]; def = ent.def
+	if def.is_empty(): print("ÉCHEC : pas de donjon"); ok = false
+	else:
+		_entrer_donjon(def, ent.sortie, ent.dehors)
+		await _attendre_physique(10)
+		await get_tree().create_timer(3.0).timeout
+		var echo := AudioServer.is_bus_effect_enabled(AudioServer.get_bus_index("Effets"), 0)
+		print("donjon « %s » (%s) : sol %s · grotte %.2f · écho %s · torches proches %d · gouttes %d · musique « %s » · oiseaux %.2f" % [String(def.get("nom", "?")), String(def.get("theme", "?")), S.sol_ici(player.global_position), float(S.lits.grotte.cible), echo, int(S.stats.get("feux", 0)), int(S.stats.get("p_goutte_1", 0)) + int(S.stats.get("p_goutte_2", 0)), S.zone_voulue(), float(S.lits.jour.cible)])
+		if float(S.lits.grotte.cible) < 0.5 or not echo or S.zone_voulue() != "donjon" or float(S.lits.jour.cible) > 0.0: print("ÉCHEC : sons du donjon"); ok = false
+		if String(def.get("theme", "")) != "cristal" and String(def.get("theme", "")) != "cube" and int(S.stats.get("feux", 0)) == 0: print("ÉCHEC : les torches ne crépitent pas"); ok = false
+		_sortir_donjon(true)
+		await _attendre_physique(10)
+	# le titre
+	etat = "titre"
+	await get_tree().create_timer(0.6).timeout
+	print("écran titre : musique « %s »" % S.zone_voulue())
+	if S.zone_voulue() != "titre": print("ÉCHEC : musique du titre"); ok = false
+	etat = "jeu"
+	print("compteurs : ", S.stats)
+	print("TEST SONS : ", "OK" if ok else "ÉCHEC")
 
 ## la monture : on la siffle, elle arrive, on monte, on galope, on descend ; puis une barque : à bord, on navigue, on accoste
 func _attendre_physique(n: int) -> void:

@@ -53,7 +53,8 @@ Projet Godot 4.8 de la refonte (branche « refonte » = version jouable pour le 
 - scripts/world/villes.gd + shaders/batiment.gdshader : maisons et grands bâtiments construits au chargement, par carreaux
   de 64 m (façades, fenêtres, volets, colombages, bardages, moucharabiehs, tuiles, ardoises, chaume, terrasses et neige
   dessinés par le shader ; fenêtres et vitraux allumés la nuit ; murs solides, un corps de collision par carreau)
-- scripts/ui/titre.gd : l'écran titre (Continuer · Nouvelle partie · Quitter), la caméra survole Magnélia derrière
+- scripts/ui/titre.gd : l'écran titre (Continuer · Nouvelle partie · Son · Crédits · Quitter), la caméra survole Magnélia derrière ;
+  « Son » règle les volumes (musique, ambiances, bruitages ; user://reglages_son.json), « Crédits » affiche assets/sons/CREDITS.txt
 - scripts/ui/creation.gd : la création du personnage, façon GTA, dans un studio 5 000 m sous Magnélia : modèle, silhouette
   (taille, corpulence, carrure, tête), visage (yeux, regard, sourcils, bouche, sourire, crocs), teint, cheveux, yeux, tenue
   (haut, détails, bas, chaussures), marque de guilde (emplacement et couleur), magie, nom ; « Au hasard » et « Terminer ».
@@ -83,3 +84,20 @@ Projet Godot 4.8 de la refonte (branche « refonte » = version jouable pour le 
 - scripts/world/habitants.gd : seuls les habitants proches du joueur existent (22 au plus, un créé toutes les deux
   images) ; les passants marchent, s'arrêtent au bout de leur rue et rentrent la nuit. scripts/ui/dialogue.gd : la boîte
   de dialogue (E). Test : --test=habitants ; captures : --vue=habitants:guilde,habitants:place
+- tools/sons/preparer.py : les sons et les musiques (étape 13), tous libres (CC0 ou CC BY, un crédit par fichier dans
+  assets/sons/CREDITS.txt) : pas, sabots, ambiances bouclées sans raccord, bruits ponctuels, interface (Kenney, CC0),
+  paquets libres tirés de freesound.org (CC-Sounds de Fris0uman, Sound Pack for Minetest d'AntumMT, noixer, Ambience Redo),
+  musiques de Tanner Helland (CC BY 4.0). Coupe, égalise (EBU R128 pour les boucles et les musiques), boucle et encode en
+  Ogg Vorbis ; écrit assets/sons/{pas,sabots,ambiances,ponctuels,interface}, assets/musique et assets/sons/sons.json :
+  python3 tools/sons/preparer.py <sources> . <free-music> (sources : clones git des dépôts cités en tête du script)
+- tools/sons/sols.py : la carte des sols pour les pas (assets/monde/sols.u8, une case de 16 m : herbe, terre, feuilles,
+  pierre, sable, neige, gravier, boue), d'après les mêmes cartes de contrôle et le même relief que le shader du sol
+- scripts/game/sons_monde.gd : les sons du monde. Pas calés sur les pieds de l'animation (un pied qui descend et
+  s'arrête), selon le sol (carte des sols, routes et rues pavées, eau peu profonde, méta « sol » des ponts, pontons,
+  perrons et quais) ; pas des passants proches ; sabots calés sur les phases du galop ; nage, barque, réception d'un saut.
+  Ambiances mêlées selon le lieu, l'heure et le temps (oiseaux, insectes et grenouilles la nuit, vent selon l'altitude
+  et la météo, rivières, mer, lacs, rumeur des marchés, cigales du sud, grottes) ; feux (groupe « feux » des torches et
+  braseros), fontaines, chutes d'eau, cloches à l'heure pleine ; oiseaux, pic, coq à l'aube, chiens, pigeons, mouettes,
+  bêtes des champs, chouette, loups, gouttes ; écho des donjons (bus Effets) ; musique de chaque lieu (titre, campagne,
+  ville, nuit, donjon, mer) avec des silences. Bus : Musique, Ambiance, Effets, Interface. Test : --test=sons
+

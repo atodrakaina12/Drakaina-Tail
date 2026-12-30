@@ -1,0 +1,101 @@
+SONS ET MUSIQUES DE DRAKAINA TAIL (LA REFONTE)
+
+Tous les sons et toutes les musiques du jeu sont libres : domaine public (CC0) ou licence
+Creative Commons Attribution (CC BY), qui permet de les partager à condition de citer leurs auteurs.
+Merci à eux. Les fichiers ont été coupés, égalisés en niveau, bouclés et réencodés en Ogg Vorbis.
+
+Licences : CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+           CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+           CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+
+== MUSIQUES
+musique/titre : « Destiny », par Tanner Helland (CC BY 4.0) — https://github.com/tannerhelland/free-music ; niveau égalisé, réencodé
+musique/campagne_1 : « Familiar Roads », par Tanner Helland (CC BY 4.0) — https://github.com/tannerhelland/free-music ; niveau égalisé, réencodé
+musique/campagne_2 : « The Forest Awakes », par Tanner Helland (CC BY 4.0) — https://github.com/tannerhelland/free-music ; niveau égalisé, réencodé
+musique/campagne_3 : « Crossroads », par Tanner Helland (CC BY 4.0) — https://github.com/tannerhelland/free-music ; niveau égalisé, réencodé
+musique/ville_1 : « Home », par Tanner Helland (CC BY 4.0) — https://github.com/tannerhelland/free-music ; niveau égalisé, réencodé
+musique/ville_2 : « A Memory Away », par Tanner Helland (CC BY 4.0) — https://github.com/tannerhelland/free-music ; niveau égalisé, réencodé
+musique/nuit_1 : « Remember », par Tanner Helland (CC BY 4.0) — https://github.com/tannerhelland/free-music ; niveau égalisé, réencodé
+musique/donjon_1 : « Deeper », par Tanner Helland (CC BY 4.0) — https://github.com/tannerhelland/free-music ; niveau égalisé, réencodé
+musique/donjon_2 : « The Haunting », par Tanner Helland (CC BY 4.0) — https://github.com/tannerhelland/free-music ; niveau égalisé, réencodé
+musique/mer_1 : « Wild Waters », par Tanner Helland (CC BY 4.0) — https://github.com/tannerhelland/free-music ; niveau égalisé, réencodé
+musique/mer_2 : « Lost Islands », par Tanner Helland (CC BY 4.0) — https://github.com/tannerhelland/free-music ; niveau égalisé, réencodé
+
+== AMBIANCES
+ambiances/jour : Forest day 517042 (oiseaux de la forêt), par sonidosreales245 (CC0) — https://freesound.org/s/517042/ ; bouclé, niveau égalisé
+ambiances/nuit : Night ambience 275595 (insectes de la nuit), par rsn267 (CC0) — https://freesound.org/s/275595/ ; bouclé, élargi en stéréo, niveau égalisé
+ambiances/nuit_eau : Frogs and crickets 32655 (grenouilles et grillons), par greysound (CC0) — https://freesound.org/s/32655/ ; bouclé, niveau égalisé
+ambiances/grillons : Cricket 530477, par GB01 (CC0) — https://freesound.org/s/530477/ ; répété, doublé d'une copie plus aiguë, bouclé
+ambiances/vent : Flurries 453167 (vent léger), par florianreichelt (CC0) — https://freesound.org/s/453167/ ; bouclé, élargi en stéréo, niveau égalisé
+ambiances/vent_fort : Snowstorm 473815 (vent fort), par guyburns (CC0) — https://freesound.org/s/473815/ ; bouclé, élargi en stéréo, niveau égalisé
+ambiances/vent_hurle : Wind (bouclable) — OpenGameArt node 101110, par Jonathan Shaw (InspectorJ) (CC BY 3.0) — https://opengameart.org/node/101110 ; bouclé, niveau égalisé
+ambiances/riviere : Small waterfall 155940 (ruisseau), par ali_k (CC0) — https://freesound.org/s/155940/ ; extrait bouclé, niveau égalisé
+ambiances/fontaine : Small waterfall 155940, filtré (filet d'eau), par ali_k (CC0) — https://freesound.org/s/155940/ ; extrait bouclé, filtré
+ambiances/mer : Waves of Hawaii 450755 (vagues), par florianreichelt (CC0) — https://freesound.org/s/450755/ ; bouclé, niveau égalisé
+ambiances/lac : Waves of Hawaii 450755, très adouci (clapotis), par florianreichelt (CC0) — https://freesound.org/s/450755/ ; extrait bouclé, passe-bas
+ambiances/feu : Campfire 433783 (feu de camp, braseros), par cagancelik (CC0) — https://freesound.org/s/433783/ ; extrait bouclé, niveau égalisé
+ambiances/torche : Fire crackle 499032, par 16FThumaF (CC0) — https://freesound.org/s/499032/ ; bouclé
+ambiances/grotte : Underground ambience 421826, par Kinoton (CC0) — https://freesound.org/s/421826/ ; bouclé, élargi en stéréo, niveau égalisé
+ambiances/foule : Bar crowd in Belgrade 394290, filtré (rumeur lointaine), par epicwizard (CC0) — https://freesound.org/s/394290/ ; bouclé, filtré pour n'en garder qu'une rumeur
+ambiances/cigales : Cicadas 554120 (beau_rl), 321591 (macdaddyno1), 434330 (Ian Davies), 396809 (Jedo), par beau_rl ; macdaddyno1 ; Ian Davies ; Jedo (CC0) — https://freesound.org/s/434330/ ; quatre prises enchaînées et bouclées
+
+== PAS
+pas/herbe_00 à 04 : footstep_grass (Impact Sounds), par Kenney (CC0) — https://www.kenney.nl/assets/impact-sounds ; coupé, niveau égalisé, réencodé
+pas/herbe_05 à 08 : pas dans l'herbe 151228, 151229, 151230, 151235, par Ashe Kirk (CC0) — https://freesound.org/s/151229/ ; coupé, niveau égalisé, réencodé
+pas/terre_00 à 09 : footstep00-09 (RPG Audio), par Kenney (CC0) — https://www.kenney.nl/assets/rpg-audio ; coupé, adouci (passe-bas), niveau égalisé
+pas/gravier_00 à 09 : pas sur le gravier 384871 à 384880, par ali_6868 (CC0) — https://freesound.org/s/384871/ ; coupé, niveau égalisé, réencodé
+pas/pierre_00 à 04 : footstep_concrete (Impact Sounds), par Kenney (CC0) — https://www.kenney.nl/assets/impact-sounds ; coupé, niveau égalisé, réencodé
+pas/pierre_05 à 08 : pas sur la roche 197778 à 197781, par samulis (CC0) — https://freesound.org/s/197781/ ; coupé, niveau égalisé, réencodé
+pas/bois_00 à 04 : footstep_wood (Impact Sounds), par Kenney (CC0) — https://www.kenney.nl/assets/impact-sounds ; coupé, niveau égalisé, réencodé
+pas/bois_05 à 07 : pas sur un plancher 406747 à 406749, par kretopi (CC0) — https://freesound.org/s/406749/ ; coupé, niveau égalisé, réencodé
+pas/sable_00 à 02 : pas dans le sable 319224, par worthahep88 (CC0) — https://freesound.org/s/319224/ ; coupé, niveau égalisé, réencodé
+pas/sable_03 à 04 : footstep_snow (Impact Sounds), adouci, par Kenney (CC0) — https://www.kenney.nl/assets/impact-sounds ; coupé, niveau égalisé, réencodé
+pas/neige_00 à 04 : footstep_snow (Impact Sounds), par Kenney (CC0) — https://www.kenney.nl/assets/impact-sounds ; coupé, niveau égalisé, réencodé
+pas/neige_05 à 09 : pas dans la neige 94337, par Ryding (CC0) — https://freesound.org/s/94337/ ; coupé, niveau égalisé, réencodé
+pas/eau_00 à 09 : pas dans l'eau 372518, par dawidwmika (CC0) — https://freesound.org/s/372518/ ; coupé, niveau égalisé, réencodé
+pas/eau_10 : pas dans l'eau peu profonde 145242, par nathanaelj83 (CC0) — https://freesound.org/s/145242/ ; coupé, niveau égalisé, réencodé
+pas/feuilles_00 à 07 : footstep_grass (Kenney, CC0) mêlé à « leaves » 362253 (DSOADigital, CC0), par Kenney ; DSOADigital (CC0) — https://freesound.org/s/362253/ ; deux prises mêlées
+pas/boue_00 à 05 : footstep (Kenney, CC0) et pas dans l'eau 145242 (nathanaelj83, CC0), par Kenney ; nathanaelj83 (CC0) — https://freesound.org/s/145242/ ; deux prises mêlées, passe-bas
+
+== SABOTS
+sabots/mou_00 à 11 : Horse Gallop 403025, 403026 (coups isolés), par Alan McKinney (alanmcki) (CC BY 3.0) — https://freesound.org/s/403026/ ; coups de sabot découpés dans le galop, niveau égalisé
+sabots/dur_00 à 09 : footstep_concrete (Impact Sounds), ralenti (plus grave), par Kenney (CC0) — https://www.kenney.nl/assets/impact-sounds ; ralenti, passe-bas
+sabots/bois_00 à 04 : impactPlank_medium (Impact Sounds), ralenti, par Kenney (CC0) — https://www.kenney.nl/assets/impact-sounds ; ralenti
+
+== BRUITS
+ponctuels/oiseau_1 à 3 : Bird Song (soundbible 340), par Jc Guan (CC0) — https://soundbible.com/340-Bird-Song.html ; coupé, niveau égalisé, réencodé
+ponctuels/serin_1 à 3 : Canary (MediaCollege), par MediaCollege.com (CC0) — https://www.mediacollege.com/downloads/sound-effects/animals/bird/ ; coupé, niveau égalisé, réencodé
+ponctuels/pic : Woodpecker 66955, par Benboncan (CC BY 3.0) — https://freesound.org/s/66955/ ; coupé, niveau égalisé, réencodé
+ponctuels/chouette : Owl hoot 398734, par Anthousai (CC0) — https://freesound.org/s/398734/ ; coupé, niveau égalisé, réencodé
+ponctuels/loup : Wolf howl 395192, par killyourpepe (CC0) — https://freesound.org/s/395192/ ; coupé, niveau égalisé, réencodé
+ponctuels/coq : Rooster 269496, par poorenglishjuggler (CC0) — https://freesound.org/s/269496/ ; coupé, niveau égalisé, réencodé
+ponctuels/chien : Dog bark 328730, par ivolipa (CC0) — https://freesound.org/s/328730/ ; coupé, niveau égalisé, réencodé
+ponctuels/pigeon : Pigeon 524345, par JavierSerrat (CC0) — https://freesound.org/s/524345/ ; coupé, niveau égalisé, réencodé
+ponctuels/mouette_1 et 2 : Seagull 353416, par squashy555 (CC0) — https://freesound.org/s/353416/ ; coupé, niveau égalisé, réencodé
+ponctuels/mouettes : Seagulls 462462, par Soojay (CC0) — https://freesound.org/s/462462/ ; coupé, niveau égalisé, réencodé
+ponctuels/mouton : Sheep 414342, par mikewest (CC0) — https://freesound.org/s/414342/ ; coupé, niveau égalisé, réencodé
+ponctuels/vache_1 et 2 : Cow moo 177253, par JosephSardin (CC0) — https://freesound.org/s/177253/ ; coupé, niveau égalisé, réencodé
+ponctuels/chevre_1 et 2 : Ziegengatter (pdsounds), par Stephan (CC0) — https://pdsounds.org/ ; coupé, niveau égalisé, réencodé
+ponctuels/agneau : Lamb 182509, par swiftoid (CC0) — https://freesound.org/s/182509/ ; coupé, niveau égalisé, réencodé
+ponctuels/grenouille : Frog 251495, par kayceemixer (CC0) — https://freesound.org/s/251495/ ; coupé, niveau égalisé, réencodé
+ponctuels/arbre : Tree creak 95262, par Department64 (CC0) — https://freesound.org/s/95262/ ; coupé, niveau égalisé, réencodé
+ponctuels/cloches : Church bells 563885, par Nox_Sound (CC0) — https://freesound.org/s/563885/ ; coupé, niveau égalisé, réencodé
+ponctuels/cloche : Church bells 371267, par Jonathan Shaw (InspectorJ) (CC BY 3.0) — https://freesound.org/s/371267/ ; coupé, niveau égalisé, réencodé
+ponctuels/goutte_1 et 2 : drippingwater (mod Dripping Water), par kddekadenz (CC0) — https://github.com/minetest-mirrors/ambience ; coupé, niveau égalisé, réencodé
+ponctuels/chauves_souris : Bats in cave 616219, par SaloSensei (CC0) — https://freesound.org/s/616219/ ; coupé, niveau égalisé, réencodé
+ponctuels/plouf : big splash 442773, par qubodup (CC0) — https://freesound.org/s/442773/ ; coupé, niveau égalisé, réencodé
+ponctuels/hennit : Horse neigh 149024, par foxen10 (CC0) — https://freesound.org/s/149024/ ; coupé, niveau égalisé, réencodé
+ponctuels/ebroue_1 : Horse snort 184503, par madklown (CC0) — https://freesound.org/s/184503/ ; coupé, niveau égalisé, réencodé
+ponctuels/ebroue_2 : Horse snort 475480, par 0_ciz (CC0) — https://freesound.org/s/475480/ ; coupé, niveau égalisé, réencodé
+ponctuels/grince_1 à 3 : creak (RPG Audio), par Kenney (CC0) — https://www.kenney.nl/assets/rpg-audio ; coupé, niveau égalisé, réencodé
+ponctuels/brasse_1 à 4 : pas dans l'eau 372518 (brasses, remous de la barque), par dawidwmika (CC0) — https://freesound.org/s/372518/ ; coupé, niveau égalisé, réencodé
+ponctuels/page, livre, pieces, porte_ouvre, porte_ferme, tissu : RPG Audio, par Kenney (CC0) — https://www.kenney.nl/assets/rpg-audio ; coupé, niveau égalisé, réencodé
+ponctuels/forge_1 à 3 : impactMetal_heavy (Impact Sounds), par Kenney (CC0) — https://www.kenney.nl/assets/impact-sounds ; coupé, niveau égalisé, réencodé
+
+== INTERFACE
+interface/* : Interface Sounds, par Kenney (CC0) — https://www.kenney.nl/assets/interface-sounds ; coupé, niveau égalisé, réencodé
+
+Sources des fichiers : Kenney (kenney.nl, CC0) ; Freesound (freesound.org) par les paquets libres
+CC-Sounds (github.com/Fris0uman/CDDA-Soundpacks), Sound Pack for Minetest (github.com/AntumMT/mod-sounds),
+noixer (github.com/abetusk/noixer) et Ambience Redo (github.com/minetest-mirrors/ambience), qui donnent
+l'auteur et la licence de chaque son ; musiques de Tanner Helland (tannerhelland.com/music, CC BY 4.0).

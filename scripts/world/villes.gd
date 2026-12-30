@@ -24,6 +24,7 @@ var mat: ShaderMaterial
 var corps: StaticBody3D        # corps de collision du carreau en cours
 var corps_carreaux := {}
 var liste := []                # bâtiments chargés (pour les tests)
+var resume := []               # pour les sons : {id, cx, cz, r, marches} de chaque ville
 
 class Lot:
 	var v := PackedVector3Array()
@@ -64,6 +65,7 @@ func _choisir(x: float, z: float) -> void:
 	_lot = lots[k]
 	if not corps_carreaux.has(k):
 		var cb := StaticBody3D.new(); cb.name = "Murs_%d_%d" % [k.x, k.y]
+		cb.set_meta("sol", "pierre")          # perrons, quais, marches : des pas sur la pierre
 		add_child(cb)
 		corps_carreaux[k] = cb
 	corps = corps_carreaux[k]
@@ -265,6 +267,38 @@ func _ville(d: Dictionary, foret: Node) -> void:
 			"puits": _puits(b)
 	for q in d.quais: _quai(q)
 	if foret: _arbres(d.arbres, foret)
+	_resumer(d)
+
+## pour les sons : le centre et la taille de la ville, ses marchés (étals, places), ses fontaines et ses clochers
+func _resumer(d: Dictionary) -> void:
+	var cx := float(d.centre[0]); var cz := float(d.centre[1])
+	var r := 40.0
+	var marches := PackedVector2Array()
+	for b in d.batiments:
+		var bx := float(b.c[0]); var bz := float(b.c[1])
+		r = maxf(r, Vector2(bx - cx, bz - cz).length())
+		var t := String(b.type)
+		if t == "etal": marches.append(Vector2(bx, bz))
+		elif t == "fontaine" or t == "eglise" or t == "cathedrale":
+			var m := Marker3D.new()
+			m.name = "%s_%s" % [t, String(d.get("id", "v"))]
+			var g := WD.h0(bx, bz)
+			m.position = Vector3(bx, g + (0.8 if t == "fontaine" else (34.0 if t == "cathedrale" else 18.0)), bz)
+			m.add_to_group("fontaines" if t == "fontaine" else "clochers")
+			add_child(m)
+	for pl in d.get("places", []):
+		var c := Vector2.ZERO
+		for q in pl: c += Vector2(float(q[0]), float(q[1]))
+		if (pl as Array).size() > 0: marches.append(c / float((pl as Array).size()))
+	resume.append({"id": String(d.get("id", "")), "cx": cx, "cz": cz, "r": r + 25.0, "marches": marches})
+
+## la ville la plus proche de (x, z) (celle dont on est le plus près du bord)
+func ville_proche(x: float, z: float) -> Dictionary:
+	var best := {}; var bd := 1e18
+	for v in resume:
+		var d := Vector2(float(v.cx) - x, float(v.cz) - z).length() - float(v.r)
+		if d < bd: bd = d; best = v
+	return best if bd < 600.0 else {}
 
 func _axes(b: Dictionary) -> Array:
 	var a := float(b.angle)

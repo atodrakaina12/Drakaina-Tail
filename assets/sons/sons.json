@@ -1,0 +1,50 @@
+{
+ "pas": {
+  "herbe": 9,
+  "terre": 10,
+  "gravier": 10,
+  "pierre": 9,
+  "bois": 8,
+  "sable": 5,
+  "neige": 10,
+  "eau": 11,
+  "feuilles": 8,
+  "boue": 6
+ },
+ "sabots": {
+  "mou": 12,
+  "dur": 10,
+  "bois": 5
+ },
+ "ambiances": {
+  "jour": 137.0,
+  "nuit": 47.0,
+  "nuit_eau": 77.0,
+  "grillons": 17.0,
+  "vent": 31.5,
+  "vent_fort": 25.0,
+  "vent_hurle": 17.9,
+  "riviere": 61.0,
+  "fontaine": 27.0,
+  "mer": 86.0,
+  "lac": 46.0,
+  "feu": 38.0,
+  "torche": 9.3,
+  "grotte": 31.0,
+  "foule": 55.0,
+  "cigales": 23.0
+ },
+ "musiques": {
+  "titre": 211.2,
+  "campagne_1": 223.1,
+  "campagne_2": 125.4,
+  "campagne_3": 241.9,
+  "ville_1": 88.8,
+  "ville_2": 125.5,
+  "nuit_1": 61.9,
+  "donjon_1": 257.9,
+  "donjon_2": 98.6,
+  "mer_1": 80.4,
+  "mer_2": 92.9
+ }
+}

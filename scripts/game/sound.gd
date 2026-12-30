@@ -1,6 +1,6 @@
 class_name Sound extends Node
-## Musique (menu et jeu) et petits bruitages de l'interface et des quêtes.
-## Plus de bruits de pas, de vent ni de voix synthétiques.
+## Le sifflet de la monture et les réglages de volume des bus. Les sons du monde (pas, ambiances, bruits) et la
+## musique sont dans SonsMonde (scripts/game/sons_monde.gd) : de vraies prises de son libres, aucune voix synthétique.
 
 var music: AudioStreamPlayer
 var sfx: Array[AudioStreamPlayer] = []

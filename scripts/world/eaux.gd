@@ -14,6 +14,10 @@ const NV := 2048    # niveaux de l'eau des lacs et des rivières, par case de 16
 var niveaux := PackedFloat32Array()
 var chutes := 0      # nombre de chutes d'eau (pied d'écume)
 var stride := 6      # nombres par point de rivière : x, z, niveau, lit, demi-largeurs gauche et droite
+## pour les sons : les points des rivières (x, z, demi-largeur, pente) rangés par cases de 32 m, les pieds des chutes
+var riv_pts := PackedFloat32Array()
+var riv_cases := {}          # Vector2i (cases de 32 m) -> PackedInt32Array des points
+var chutes_pos := PackedVector3Array()
 
 func setup() -> void:
 	var nrm: Texture2D = load("res://assets/tex/water_nrm.png")
@@ -124,6 +128,12 @@ func _river_mesh(p: PackedFloat32Array, n: int) -> void:
 		if kb > ka: slope = (p[ka * S + 2] - p[kb * S + 2]) / maxf(1.0, Vector2(p[kb * S] - p[ka * S], p[kb * S + 1] - p[ka * S + 1]).length())
 		slope = maxf(slope, 0.0)
 		var spd := clampf(0.35 + slope * 60.0, 0.3, 3.5)
+		if k % 2 == 0:
+			var kc := Vector2i(floori(x / 32.0), floori(z / 32.0))
+			var lst: PackedInt32Array = riv_cases.get(kc, PackedInt32Array())
+			lst.append(riv_pts.size() / 4)
+			riv_cases[kc] = lst
+			riv_pts.append_array([x, z, w * 0.5 + 2.0, slope])
 		# largeur réelle de l'eau de chaque côté (là où le sol remonte), sinon le lit et 3 m
 		var hl := w * 0.5 + 3.0
 		var hr := hl
@@ -158,6 +168,7 @@ func _river_mesh(p: PackedFloat32Array, n: int) -> void:
 				var s := w * 0.5 + 3.0 + minf(drop, 20.0) * 0.15
 				var L := s * 1.6
 				var o := Vector3(x, y + 0.08, z)
+				chutes_pos.append(Vector3(x, y + 1.0, z))
 				var ax := Vector3(side.x, 0.0, side.y) * s
 				var az := Vector3(d.x, 0.0, d.y)
 				var q := fv.size()
@@ -195,3 +206,40 @@ func water_level(x: float, z: float) -> float:
 		if lvl > -999.0 and g < lvl - 0.15: return lvl
 	if g < WD.SEA: return WD.SEA
 	return -1000.0
+
+## la rivière la plus proche de (x, z) : distance au bord, demi-largeur, pente (1e9 s'il n'y en a pas)
+func riviere_proche(x: float, z: float, rmax := 140.0) -> Vector3:
+	var best := Vector3(1e9, 0.0, 0.0)
+	var n := int(ceilf(rmax / 32.0))
+	var c0 := Vector2i(floori(x / 32.0), floori(z / 32.0))
+	for dz in range(-n, n + 1):
+		for dx in range(-n, n + 1):
+			var kc := c0 + Vector2i(dx, dz)
+			if not riv_cases.has(kc): continue
+			for i in (riv_cases[kc] as PackedInt32Array):
+				var px := riv_pts[i * 4]; var pz := riv_pts[i * 4 + 1]
+				var d := maxf(Vector2(px - x, pz - z).length() - riv_pts[i * 4 + 2], 0.0)
+				if d < best.x: best = Vector3(d, riv_pts[i * 4 + 2], riv_pts[i * 4 + 3])
+	return best
+
+## distance au lac le plus proche (cases de 16 m), jusqu'à rmax
+func lac_proche(x: float, z: float, rmax := 128.0) -> float:
+	var gx := floori((x + WD.HALF) / 16.0); var gz := floori((z + WD.HALF) / 16.0)
+	var n := int(rmax / 16.0)
+	var best := 1e9
+	for dz in range(-n, n + 1, 2):
+		for dx in range(-n, n + 1, 2):
+			if lake_cells.has(Vector2i(gx + dx, gz + dz)):
+				best = minf(best, Vector2(dx, dz).length() * 16.0)
+	return best
+
+## les pieds de chutes d'eau les plus proches
+func chutes_proches(p: Vector3, rmax: float, n: int) -> Array:
+	var res := []
+	for q in chutes_pos:
+		var d := q.distance_to(p)
+		if d < rmax: res.append([d, q])
+	res.sort_custom(func(a, b): return a[0] < b[0])
+	var out := []
+	for k in mini(n, res.size()): out.append(res[k][1])
+	return out

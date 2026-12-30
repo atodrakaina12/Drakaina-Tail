@@ -162,6 +162,7 @@ func _ponton(de: Vector3, a: Vector3, nom: String) -> void:
 	k.commit_to(n, {"wood": _mat_bois()}, "Planches")
 	# on marche dessus : une boîte inclinée le long du ponton
 	var sb := StaticBody3D.new(); sb.name = "Sol"; n.add_child(sb)
+	sb.set_meta("sol", "bois")
 	var cs := CollisionShape3D.new(); var bs := BoxShape3D.new()
 	bs.size = Vector3(1.8, 0.2, L + 0.4)
 	cs.shape = bs
