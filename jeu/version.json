@@ -3,6 +3,12 @@
   "image": "apercu.jpg",
   "history": [
     {
+      "version": "0.8.1",
+      "name": "Toits pointus et portes",
+      "date": "2026-12-30",
+      "notes": "- Les flèches des clochers, des tours et des beffrois étaient de travers sur leur tour : elles sont maintenant posées bien droites (cathédrales, hôtels de ville, églises, chapelles, guildes, palais)\n- Le pavillon d'entrée du palais de Crocéa a un vrai toit à quatre pans au lieu d'une grande pyramide\n- Les tours des cathédrales avancent devant la façade\n- Les portes étaient trop hautes sur les pentes (la maison était posée sur son coin le plus haut) : la porte est maintenant au niveau de la rue, la maison s'enfonce dans la pente derrière, et quand il le faut quelques marches de pierre mènent à la porte\n- Les portails des églises, des cathédrales, des hôtels de ville, des guildes et du palais sont au niveau de la place, avec un perron quand le sol descend\n\nProchaine étape : les donjons et les lieux remarquables."
+    },
+    {
       "version": "0.8.0",
       "name": "Les villes et villages",
       "date": "2026-12-30",
