@@ -1,7 +1,13 @@
 {
-  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, lacs, désert, canyon et îles ; sol réaliste, herbe, fleurs, plus de 4 millions d'arbres, eau réaliste, vrai ciel, routes, chemins et ponts, toutes les villes et tous les villages, les lieux remarquables et neuf donjons, avec leurs sons et leur musique. Crée ton personnage, siffle ta monture (X), prends une barque, parle aux habitants (E), bats les monstres avec ta magie (clic gauche pour frapper, 1 à 4 pour les sorts, clic droit pour esquiver) et suis l'histoire de ta guilde : les « ! » dorés proposent des quêtes, J ouvre le journal. Vole avec F et téléporte-toi en cliquant sur la carte (M).",
+  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, lacs, désert, canyon et îles ; sol réaliste, herbe, fleurs, plus de 4 millions d'arbres, eau réaliste, vrai ciel, routes, chemins et ponts, toutes les villes et tous les villages, les lieux remarquables et neuf donjons, avec leurs sons et leur musique. Crée ton personnage, siffle ta monture (X), prends une barque, parle aux habitants (E), bats les monstres avec ta magie (clic gauche pour frapper, 1 à 4 pour les sorts, clic droit pour esquiver) et suis l'histoire de ta guilde : les « ! » dorés proposent des quêtes, J ouvre le journal, I le sac et l'équipement ; épiciers, armuriers, auberges et coches t'attendent en ville. Vole avec F et téléporte-toi en cliquant sur la carte (M).",
   "image": "apercu.jpg",
   "history": [
+    {
+      "version": "0.15.0",
+      "name": "Inventaire, équipement et boutiques",
+      "date": "2026-12-30",
+      "notes": "- I : le menu du mage. Le sac (potions, éthers, plumes, pain, eau : un clic pour les utiliser), l'équipement (bâton, tenue, bijou) et la fiche du personnage (niveau, PV, PM, attaque, magie, défense, joyaux, monstres vaincus, quêtes, équipe)\n- L'équipement de la version 1.5 : six rangs de bâtons (attaque et magie) et de tenues (défense et PV), du bâton de chêne à la lance d'Edoria ; des bijoux (anneau de force, amulette de lune, charme de vie, talisman de pierre, anneau de vivacité, couronne d'étoiles)\n- Dans 20 villes : des épiciers (potions, éthers, plumes, vivres), des armuriers (l'équipement du rang de la ville, plus fort dans les grandes villes), des auberges (une nuit : PV et PM au plus haut, la partie s'enregistre) et des cochers (voyage d'une ville à l'autre contre quelques joyaux). On peut aussi revendre\n- Les coffres des donjons s'ouvrent (E) : joyaux, objets et parfois un bijou ; les gardiens peuvent aussi en laisser un. Ce qui est ouvert le reste\n\nProchaine étape : les amis, les groupes, les guildes, la discussion et la sauvegarde en ligne."
+    },
     {
       "version": "0.14.0",
       "name": "Les quêtes",
