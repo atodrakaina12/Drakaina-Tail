@@ -3,6 +3,12 @@
   "image": "apercu.jpg",
   "history": [
     {
+      "version": "0.12.1",
+      "name": "Le jeu ne se ferme plus tout seul, et un nouveau menu",
+      "date": "2026-12-30",
+      "notes": "- Correction : Échap ouvrait puis… fermait le jeu au deuxième appui, sans prévenir. Échap ouvre maintenant un menu de pause : Reprendre, Réglages, Sauvegarder et revenir au titre, Quitter le jeu\n- Création du personnage plus solide : le personnage n'est plus rechargé plusieurs fois par seconde quand on clique vite (coiffures, « Au hasard »), les curseurs ne recréent plus des milliers de matériaux, la mémoire reste stable même après des centaines de changements\n- Si le jeu se ferme quand même tout seul, l'écran titre le dit au lancement suivant (et pendant quoi), avec un bouton pour ouvrir le journal à m'envoyer\n- Nouvel écran titre : l'emblème de Drakaina Tail, des étincelles dorées, des boutons avec icônes qui glissent au survol\n- « Réglages » remplace « Son » : le son (musique, ambiances, bruitages), l'affichage (plein écran, qualité graphique, synchronisation verticale, images par seconde) et les commandes (sensibilité et sens de la souris, touches) ; aussi depuis le menu de pause\n\nProchaine étape : le combat et la magie."
+    },
+    {
       "version": "0.12.0",
       "name": "Les sons et la musique",
       "date": "2026-12-30",
