@@ -1,7 +1,13 @@
 {
-  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, lacs, désert, canyon et îles ; sol réaliste, herbe, fleurs, plus de 4 millions d'arbres, eau réaliste, vrai ciel, routes, chemins et ponts, toutes les villes et tous les villages, les lieux remarquables et neuf donjons. Crée ton personnage, siffle ta monture (X), prends une barque, et parle aux habitants (E). Vole avec F et téléporte-toi en cliquant sur la carte (M).",
+  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, lacs, désert, canyon et îles ; sol réaliste, herbe, fleurs, plus de 4 millions d'arbres, eau réaliste, vrai ciel, routes, chemins et ponts, toutes les villes et tous les villages, les lieux remarquables et neuf donjons, avec leurs sons et leur musique. Crée ton personnage, siffle ta monture (X), prends une barque, et parle aux habitants (E). Vole avec F et téléporte-toi en cliquant sur la carte (M).",
   "image": "apercu.jpg",
   "history": [
+    {
+      "version": "0.12.0",
+      "name": "Les sons et la musique",
+      "date": "2026-12-30",
+      "notes": "- Tes pas changent selon le sol : herbe, terre, feuilles mortes des forêts, pavés des villes, roche, sable, neige, gravier, boue, bois des ponts et des pontons, et l'eau quand tu patauges ; ils suivent tes pieds, et tu entends aussi les passants autour de toi\n- Ton cheval : les sabots au rythme du galop, plus secs sur les pavés et les ponts ; il hennit en arrivant quand tu le siffles et s'ébroue de temps en temps\n- La barque clapote, l'eau remue et le bois grince ; on entend la nage et le plouf quand on saute à l'eau\n- Les ambiances changent avec le lieu et l'heure : oiseaux le jour (plus nombreux à l'aube), insectes et grenouilles la nuit, vent plus fort en montagne, rivières, chutes d'eau, vagues et mouettes au bord de la mer, cigales dans le sud\n- Les villes vivent : rumeur des marchés, fontaines, pigeons, chiens, cloches des églises à l'heure pleine, coq à l'aube, bêtes dans les champs autour des villages, marteaux du village des Forgerons\n- Les donjons résonnent : écho des salles, gouttes d'eau, torches et braseros qui crépitent, chauves-souris dans la grotte\n- La musique : un thème pour l'écran titre, la campagne, les villes, la nuit, les donjons et la mer, avec des silences entre les morceaux\n- Écran titre : « Son » pour régler la musique, les ambiances et les bruitages ; « Crédits » pour les auteurs des sons et des musiques\n- Tout est libre de droits : sons du domaine public (CC0) ou sous licence CC BY (Kenney, Freesound), musiques de Tanner Helland (CC BY 4.0)\n\nProchaine étape : le combat et la magie."
+    },
     {
       "version": "0.11.0",
       "name": "Les habitants et les dialogues",
