@@ -3,6 +3,12 @@
   "image": "apercu.jpg",
   "history": [
     {
+      "version": "0.7.1",
+      "name": "Magnélia, la vraie ville",
+      "date": "2026-12-30",
+      "notes": "- Magnélia n'est plus un quadrillage : de grandes rues qui serpentent, des rues, des ruelles étroites, des impasses et de petites places, des pâtés de maisons de toutes les formes\n- Plus de 1 800 maisons, serrées le long des rues comme dans une vraie vieille ville\n- Les portes sont toujours sur la façade qui donne sur la rue, au rez-de-chaussée, et plus jamais coupées par un coin de mur\n- Les toits sont corrigés : plus de pans noirs, plus de toits qui se chevauchent, l'avancée du toit ne dépasse plus que de l'égout\n- La cathédrale : pignons en pierre, plus de triangle blanc ni de triangles noirs, et un vrai portail en arc avec ses pentures de fer\n- L'hôtel de ville : son beffroi et ses pignons en pierre, la porte au milieu de la façade\n- Deux ponts de pierre en ville, en plus des ponts de la route\n\nProchaine étape : les autres villes et villages."
+    },
+    {
       "version": "0.7.0",
       "name": "Magnélia",
       "date": "2026-12-30",
