@@ -1,7 +1,13 @@
 {
-  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, lacs, désert, canyon et îles ; sol réaliste, herbe, fleurs, plus de 4 millions d'arbres, eau réaliste, vrai ciel, routes, chemins et ponts, et maintenant la première ville : Magnélia. Vole avec F et téléporte-toi en cliquant sur la carte (M).",
+  "desc": "La refonte de Drakaina Tail, étape par étape, à côté du jeu normal. Le nouveau royaume de Fiora : 32 km de côté, montagnes enneigées, vallées, lacs, désert, canyon et îles ; sol réaliste, herbe, fleurs, plus de 4 millions d'arbres, eau réaliste, vrai ciel, routes, chemins et ponts, et maintenant toutes les villes et tous les villages du royaume : plus de 23 000 maisons. Vole avec F et téléporte-toi en cliquant sur la carte (M).",
   "image": "apercu.jpg",
   "history": [
+    {
+      "version": "0.8.0",
+      "name": "Les villes et villages",
+      "date": "2026-12-30",
+      "notes": "- Toutes les villes du royaume sont construites : 63 lieux (la capitale, 18 villes, 4 ports, 31 villages et les 9 guildes), plus de 23 000 maisons\n- Chaque ville a son plan : grandes rues, rues, ruelles, impasses et petites places, comme Magnélia\n- Chaque région a son style : colombages et tuiles au centre ; pierre, ardoise et toits enneigés dans le nord ; chalets de bois en montagne, bâtis en terrasses sur les pentes ; maisons blanches au sud ; maisons de terre à toits plats et moucharabiehs dans le désert ; cases de bois au toit de chaume dans la jungle ; Edoria toute blanche aux toits bleus\n- Crocéa, la capitale : la cathédrale, l'hôtel de ville et le palais royal avec ses tours et son esplanade\n- Les villes ont leur hôtel de ville et leur église ; les villages leur chapelle et leur puits\n- Chaque guilde a sa maison avec sa tour et ses bannières à ses couleurs : Pégase d'Azur, Écaille de Lamya, Croc de Sabre, Quatuor Cerbère, Nageoire de Sirène, Refuge de Kaït, Collines-aux-Fées, Ogre du Crépuscule, Bois-de-Fer\n- Les clochers et les beffrois ont maintenant leurs baies de cloches (Magnélia aussi)\n- Les rues des villes sont pavées et dessinées sur la carte ; les maisons sont solides\n\nProchaine étape : les donjons et les lieux remarquables."
+    },
     {
       "version": "0.7.1",
       "name": "Magnélia, la vraie ville",
