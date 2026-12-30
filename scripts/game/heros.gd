@@ -14,24 +14,47 @@ var pm := 24.0
 var joyaux := 150
 var objets := {"potion": 5, "ether": 2, "plume": 1, "pain": 3, "eau": 3}
 var vaincus := {}            # monstre -> nombre (pour les quêtes)
+var equipe := {"arme": "", "tenue": "", "bijou": ""}   # l'équipement porté (étape 16)
+var sac := {}                # l'équipement possédé : id -> nombre
 var t_calme := 99.0          # temps depuis le dernier coup reçu ou donné
 
 static func xp_requise(n: int) -> int:
 	return 60 + n * n * 30
 
-func pv_max() -> float: return 60.0 + float(niveau - 1) * 18.0 + (10.0 if element == "glace" else 0.0)
-func pm_max() -> float: return 24.0 + float(niveau - 1) * 6.0 + (8.0 if element in ["celeste", "tenebres"] else 0.0)
-func attaque() -> float: return 8.0 + float(niveau - 1) * 2.4 + (2.0 if element == "feu" else 0.0)
-func magie() -> float: return 10.0 + float(niveau - 1) * 2.8 + (2.0 if element in ["celeste", "tenebres"] else 0.0)
-func defense() -> float: return 3.0 + float(niveau - 1) * 1.3 + (1.5 if element == "glace" else 0.0)
-## la foudre est vive : ses sorts reviennent plus vite
-func recharge_k() -> float: return 0.88 if element == "foudre" else 1.0
+func pv_max() -> float: return 60.0 + float(niveau - 1) * 18.0 + (10.0 if element == "glace" else 0.0) + bonus("pv")
+func pm_max() -> float: return 24.0 + float(niveau - 1) * 6.0 + (8.0 if element in ["celeste", "tenebres"] else 0.0) + bonus("pm")
+func attaque() -> float: return 8.0 + float(niveau - 1) * 2.4 + (2.0 if element == "feu" else 0.0) + bonus("a")
+func magie() -> float: return 10.0 + float(niveau - 1) * 2.8 + (2.0 if element in ["celeste", "tenebres"] else 0.0) + bonus("a")
+func defense() -> float: return 3.0 + float(niveau - 1) * 1.3 + (1.5 if element == "glace" else 0.0) + bonus("d")
+## la foudre est vive : ses sorts reviennent plus vite (l'anneau de vivacité aussi)
+func recharge_k() -> float: return (0.88 if element == "foudre" else 1.0) * (1.0 - bonus("rech"))
+
+## ce que l'équipement porté ajoute
+func bonus(k: String) -> float:
+	var t := 0.0
+	for slot in equipe:
+		var id := String(equipe[slot])
+		if id != "" and Objets.EQUIPEMENTS.has(id): t += float(Objets.EQUIPEMENTS[id].get(k, 0.0))
+	return t
+
+func equiper(id: String) -> bool:
+	if not Objets.EQUIPEMENTS.has(id) or int(sac.get(id, 0)) <= 0: return false
+	equipe[String(Objets.EQUIPEMENTS[id].type)] = id
+	pv = minf(pv, pv_max()); pm = minf(pm, pm_max())
+	change.emit()
+	return true
+
+func oter(slot: String) -> void:
+	equipe[slot] = ""
+	pv = minf(pv, pv_max()); pm = minf(pm, pm_max())
+	change.emit()
 
 func nouveau(el: String) -> void:
 	element = el if el in Sorts.ELEMENTS else "feu"
 	niveau = 1; xp = 0; joyaux = 150
 	objets = {"potion": 5, "ether": 2, "plume": 1, "pain": 3, "eau": 3}
 	vaincus = {}
+	equipe = {"arme": "", "tenue": "", "bijou": ""}; sac = {}
 	pv = pv_max(); pm = pm_max()
 
 func gagner_xp(n: int) -> void:
@@ -74,7 +97,8 @@ func recuperer(dt: float) -> void:
 	if Vector2(pv, pm) != avant: change.emit()
 
 func vers_dict() -> Dictionary:
-	return {"element": element, "niveau": niveau, "xp": xp, "pv": pv, "pm": pm, "joyaux": joyaux, "objets": objets.duplicate(), "vaincus": vaincus.duplicate()}
+	return {"element": element, "niveau": niveau, "xp": xp, "pv": pv, "pm": pm, "joyaux": joyaux, "objets": objets.duplicate(), "vaincus": vaincus.duplicate(),
+		"equipe": equipe.duplicate(), "sac": sac.duplicate()}
 
 func depuis_dict(d: Dictionary, el: String) -> void:
 	nouveau(el)
@@ -87,4 +111,13 @@ func depuis_dict(d: Dictionary, el: String) -> void:
 	var v = d.get("vaincus", null)
 	if v is Dictionary:
 		for k in v: vaincus[String(k)] = int(v[k])
+	var s = d.get("sac", null)
+	if s is Dictionary:
+		for k in s:
+			if Objets.EQUIPEMENTS.has(String(k)): sac[String(k)] = int(s[k])
+	var q = d.get("equipe", null)
+	if q is Dictionary:
+		for slot in ["arme", "tenue", "bijou"]:
+			var id := String(q.get(slot, ""))
+			if id != "" and int(sac.get(id, 0)) > 0: equipe[slot] = id
 	pv = clampf(float(d.get("pv", pv_max())), 1.0, pv_max()); pm = clampf(float(d.get("pm", pm_max())), 0.0, pm_max())

@@ -98,7 +98,7 @@ func _actor() -> Actor:
 func _peut_agir() -> bool:
 	if not actif or ko or jeu.etat != "jeu" or jeu.flying or jeu.pause_menu != null: return false
 	if jeu.map_ui.visible or jeu.dialogue.ouvert() or jeu.player.boat != null or jeu.player.swimming: return false
-	if jeu.get("journal") != null: return false
+	if jeu.get("journal") != null or jeu.get("boutique") != null or jeu.get("menu_mage") != null: return false
 	return true
 
 # ---------------------------------------------------------------- commandes
@@ -557,6 +557,15 @@ func _monstre_mort(m: Monstre) -> void:
 		heros.objets["ether"] = int(heros.objets.get("ether", 0)) + 2
 		trouve = "une grande potion et deux éthers"
 		if randf() < 0.35: heros.objets["plume"] = int(heros.objets.get("plume", 0)) + 1; trouve += " et une plume du phénix"
+		# un bijou, parfois
+		if randf() < 0.5:
+			var bijoux := []
+			for id in Objets.EQUIPEMENTS:
+				if String(Objets.EQUIPEMENTS[id].type) == "bijou" and int(Objets.EQUIPEMENTS[id].rang) <= 2 + m.niveau / 8: bijoux.append(id)
+			if not bijoux.is_empty():
+				var b := String(bijoux[randi() % bijoux.size()])
+				heros.sac[b] = int(heros.sac.get(b, 0)) + 1
+				trouve += ", et un bijou : " + String(Objets.EQUIPEMENTS[b].n)
 		jeu._toast("%s est vaincu ! Tu gagnes %d joyaux et %d points d'expérience, et tu trouves %s." % [nom, m.jw, m.xp, trouve])
 	elif r < 0.16:
 		heros.objets["potion"] = int(heros.objets.get("potion", 0)) + 1; trouve = "Potion trouvée"

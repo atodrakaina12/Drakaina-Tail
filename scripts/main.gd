@@ -13,7 +13,7 @@ var eaux: Eaux
 var ponts: Ponts
 var villes: Villes
 var sites: Sites
-const VERSION_JEU := "Refonte 0.14.0 (test)"
+const VERSION_JEU := "Refonte 0.15.0 (test)"
 var etat := "jeu"                   # « titre », « creation » ou « jeu »
 var titre: EcranTitre
 var creation: Creation
@@ -29,6 +29,10 @@ var sons: SonsMonde                # pas, ambiances, bruits du monde et musique
 var combat: Combat                 # le combat, la magie, les monstres (étape 14)
 var quetes: Quetes                 # les quêtes (étape 15)
 var journal: Journal               # J : le journal des quêtes
+var commerces: Commerces           # épiciers, armuriers, auberges, coches (étape 16)
+var coffres: Coffres               # les coffres des donjons
+var boutique: Boutique             # la boutique ouverte
+var menu_mage: MenuMage            # I : sac, équipement, personnage
 var pause_menu: MenuPause          # Échap en jeu
 var crash_precedent := ""          # le jeu s'est fermé tout seul la dernière fois : pendant quoi
 var _parle_a: Habitants.Habitant = null
@@ -256,6 +260,10 @@ func _ready():
 	combat.setup(self)
 	quetes = Quetes.new(); quetes.name = "Quetes"; add_child(quetes)
 	quetes.setup(self)
+	commerces = Commerces.new(); commerces.name = "Commerces"; add_child(commerces)
+	commerces.setup(self)
+	coffres = Coffres.new(); coffres.name = "Coffres"; add_child(coffres)
+	coffres.setup(self)
 	if vue == "" and test == "": Reglages.appliquer(self)
 	if heure >= 0.0: sky.hour = heure
 	if nuages_test >= 0.0: sky.couverture = nuages_test
@@ -350,6 +358,7 @@ func _creation_terminee(p: Dictionary) -> void:
 	_entrer_en_jeu()
 	combat.activer(p, {})
 	quetes.depuis_dict({})
+	coffres.depuis_dict({})
 	var d := _depart_guilde()
 	teleport(d[0].x, d[0].z)
 	rig.yaw = atan2(-(d[1] as Vector3).x, -(d[1] as Vector3).z)
@@ -368,6 +377,7 @@ func _continuer() -> void:
 	_entrer_en_jeu()
 	combat.activer(perso_actuel, sv.get("heros", {}) if sv.get("heros", {}) is Dictionary else {})
 	quetes.depuis_dict(sv.get("quetes", {}) if sv.get("quetes", {}) is Dictionary else {})
+	coffres.depuis_dict(sv.get("coffres", {}) if sv.get("coffres", {}) is Dictionary else {})
 	var pos = sv.get("position", null)
 	if pos is Array and (pos as Array).size() >= 3: teleport(float(pos[0]), float(pos[2]))
 	else:
@@ -418,6 +428,7 @@ func _sauver() -> void:
 		"lieu": String(l.n) if not l.is_empty() else "royaume de Fiora"}
 	if combat and combat.actif: d["heros"] = combat.heros.vers_dict()
 	if quetes: d["quetes"] = quetes.vers_dict()
+	if coffres: d["coffres"] = coffres.vers_dict()
 	Sauvegarde.enregistrer(d)
 
 func _notification(what: int) -> void:
@@ -499,12 +510,15 @@ func _retour_titre() -> void:
 	if flying: set_flying(false)
 	if map_ui and map_ui.visible: _toggle_map()
 	if journal: _fermer_journal()
+	if boutique: fermer_boutique()
+	if menu_mage: _fermer_menu_mage()
 	if combat: combat.desactiver()
 	_ouvrir_titre()
 
 # ---------------------------------------------------------------- habitants et dialogues
 func _parler(h: Habitants.Habitant) -> void:
 	if quetes and quetes.parler(h): return
+	if commerces and commerces.parler(h): return
 	_parle_a = h
 	h.parle = true
 	player.frozen = true
@@ -556,12 +570,14 @@ func _entrer_donjon(def: Dictionary, dehors: Vector3, regard: Vector3) -> void:
 	player.sous_terre = true
 	_placer.call_deferred(donjon.depart, donjon.regard)
 	if combat: combat.entrer_donjon.call_deferred(donjon, dehors)
+	if coffres: coffres.entrer.call_deferred()
 	_fondu()
 	_toast("%s" % String(def.get("nom", "Donjon")))
 
 func _sortir_donjon(replacer := true) -> void:
 	if donjon == null: return
 	if combat: combat.sortir_donjon()
+	if coffres: coffres.sortir()
 	donjon.queue_free(); donjon = null
 	_monde_visible(true)
 	sky.sous_terre = false
@@ -646,6 +662,10 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).physical_keycode == KEY_J and not dialogue.ouvert():
 		_ouvrir_journal(); return
+	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).physical_keycode == KEY_I and not dialogue.ouvert():
+		_ouvrir_menu_mage(); return
+	if e.is_action_pressed("interagir") and donjon and coffres and coffres.proche() >= 0:
+		coffres.ouvrir(coffres.proche()); return
 	if e.is_action_pressed("carte"): _toggle_map()
 	elif e.is_action_pressed("voler"): set_flying(not flying)
 	elif e.is_action_pressed("interagir") and not flying and donjon == null:
@@ -724,7 +744,7 @@ func _build_ui() -> void:
 	hud.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75)); hud.add_theme_constant_override("outline_size", 6)
 	cl.add_child(hud)
 	help = Label.new()
-	help.text = "ZQSD : marcher · Maj : courir · Espace : sauter · clic gauche : frapper · 1-4 : sorts · 5 : potion · 6 : éther · clic droit : esquiver · Tab : cible · E : parler · J : quêtes · X : monture · M : carte · F : voler · Échap : menu"
+	help.text = "ZQSD : marcher · Maj : courir · Espace : sauter · clic gauche : frapper · 1-4 : sorts · 5 : potion · 6 : éther · clic droit : esquiver · Tab : cible · E : parler · J : quêtes · I : sac · X : monture · M : carte · F : voler · Échap : menu"
 	help.anchor_top = 1.0; help.anchor_bottom = 1.0; help.offset_top = -34; help.offset_left = 18
 	help.add_theme_font_override("font", font); help.add_theme_font_size_override("font_size", 16)
 	help.add_theme_color_override("font_color", Color(1, 1, 1, 0.92))
@@ -773,6 +793,45 @@ func _ouvrir_journal() -> void:
 func _fermer_journal() -> void:
 	if journal == null: return
 	journal.queue_free(); journal = null
+	rig.menu_open = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	SonsMonde.ui("fermer")
+
+## la boutique d'un épicier, d'un armurier ou d'un cocher
+func ouvrir_boutique(sorte: String, c: Dictionary) -> void:
+	if boutique: return
+	if dialogue.ouvert(): dialogue.fermer()
+	boutique = Boutique.new(); boutique.name = "Boutique"
+	interface.add_child(boutique)
+	boutique.construire(self, c, sorte)
+	boutique.ferme.connect(fermer_boutique)
+	rig.menu_open = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	SonsMonde.ui("ouvrir")
+
+func fermer_boutique() -> void:
+	if boutique == null: return
+	boutique.queue_free(); boutique = null
+	if _parle_a and is_instance_valid(_parle_a): _parle_a.parle = false
+	_parle_a = null
+	player.frozen = false
+	rig.menu_open = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	SonsMonde.ui("fermer")
+
+func _ouvrir_menu_mage() -> void:
+	if menu_mage or not combat.actif: return
+	menu_mage = MenuMage.new(); menu_mage.name = "MenuMage"
+	interface.add_child(menu_mage)
+	menu_mage.construire(self)
+	menu_mage.ferme.connect(_fermer_menu_mage)
+	rig.menu_open = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	SonsMonde.ui("ouvrir")
+
+func _fermer_menu_mage() -> void:
+	if menu_mage == null: return
+	menu_mage.queue_free(); menu_mage = null
 	rig.menu_open = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	SonsMonde.ui("fermer")
@@ -856,6 +915,9 @@ func _one_vue(nm: String, path: String) -> void:
 		return
 	if nm.begins_with("quetes"):
 		await _vue_quetes(nm, path)
+		return
+	if nm.begins_with("boutique"):
+		await _vue_boutique(nm, path)
 		return
 	if nm.begins_with("habitants:"):
 		await _vue_habitants(nm, path)
@@ -1167,6 +1229,43 @@ func _vue_quetes(nm: String, path: String) -> void:
 	get_viewport().get_texture().get_image().save_png(path)
 	print("vue enregistrée : ", path)
 
+## capture des commerces : « boutique:armurier » (la boutique de l'armurier de Magnélia), « boutique:menu » (le menu I,
+## onglet équipement). À lancer avec --fixed-fps 30.
+func _vue_boutique(nm: String, path: String) -> void:
+	var sorte := nm.split(":")[1] if nm.contains(":") else "armurier"
+	RenderingServer.render_loop_enabled = false
+	habitants.MAX = 8
+	etat = "jeu"
+	perso_actuel = (EXEMPLES_PERSO[0] as Dictionary).duplicate(true)
+	_appliquer_perso(perso_actuel)
+	hud.visible = false; help.visible = true
+	combat.activer(perso_actuel, {"niveau": 6, "xp": 300, "joyaux": 1260, "objets": {"potion": 4, "ether": 2, "hipot": 1, "plume": 1, "pain": 3, "eau": 2},
+		"sac": {"baton_1": 1, "tenue_1": 1, "charme_vie": 1}, "equipe": {"arme": "baton_1", "tenue": "tenue_1", "bijou": ""}})
+	combat.monstres.max_dehors = 0
+	quetes.depuis_dict({"faites": ["m1"], "etat": {"m2": {"e": 0, "n": 0}}, "suivie": "m2"})
+	var c: Dictionary = commerces.lieux.gearM
+	var cp: Vector3 = c.pos
+	teleport(cp.x + 2.0, cp.z + 2.0)
+	player.facing = atan2(cp.x - player.global_position.x, cp.z - player.global_position.z)
+	rig.yaw = player.facing + PI; rig.pitch = -0.1; rig.want_dist = 4.2; rig.dist = 4.2
+	sky.hour = 11.0; sky.frozen = true
+	flying = false; fly_cam.current = false; rig.cam.current = true; rig.enabled = true
+	_monde_visible(false)
+	for i in 50:
+		terrain.update_view(rig.cam.global_position); couvert.update_view(rig.cam.global_position); foret.update_view(rig.cam.global_position)
+		await get_tree().process_frame
+	if sorte == "menu":
+		_ouvrir_menu_mage()
+		menu_mage.onglet = "equipement"; menu_mage.remplir()
+	else:
+		ouvrir_boutique("equipement", c)
+	for i in 10: await get_tree().process_frame
+	RenderingServer.render_loop_enabled = true
+	_monde_visible(true)
+	for i in frames: await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png(path)
+	print("vue enregistrée : ", path)
+
 ## capture dans un donjon : « donjon:<id>:<salle> »
 func _vue_donjon(nm: String, path: String) -> void:
 	var parts := nm.split(":")
@@ -1248,6 +1347,10 @@ func _run_test() -> void:
 		return
 	if test == "quetes":
 		await _test_quetes()
+		get_tree().quit()
+		return
+	if test == "commerces":
+		await _test_commerces()
 		get_tree().quit()
 		return
 	if test == "creation_stress":
@@ -2110,6 +2213,143 @@ func _test_quetes() -> void:
 	print("enregistrement : %d terminées, %d en cours, %d éclats, suivie « %s »" % [quetes.faites.size(), quetes.etat.size(), quetes.eclats_pris.size(), quetes.suivie])
 	if quetes.faites.size() != n_faites or quetes.etat.size() != n_etat or quetes.eclats_pris.size() != n_ecl: print("ÉCHEC : enregistrement des quêtes"); ok = false
 	print("TEST quetes : OK" if ok else "TEST quetes : ÉCHEC")
+
+## --test=commerces : épiciers, armuriers, auberges et coches en place ; acheter une potion, un bâton (porté : l'attaque
+## augmente), revendre, dormir à l'auberge, voyager en coche ; ouvrir un coffre de donjon ; l'enregistrement
+func _habitant_hab(hid: String) -> Habitants.Habitant:
+	for i in 120:
+		if habitants.vivants.has(hid): return habitants.vivants[hid]
+		await get_tree().create_timer(0.05).timeout
+	return null
+
+func _bouton(n: Node, debut: String) -> Button:
+	for c in n.get_children():
+		if c is Button and (c as Button).text.begins_with(debut) and not (c as Button).disabled: return c
+		var b := _bouton(c, debut)
+		if b: return b
+	return null
+
+func _test_commerces() -> void:
+	var ok := true
+	var pj := {"nom": "Essai", "element": "foudre", "look": {}}
+	perso_actuel = pj
+	_appliquer_perso(pj)
+	_entrer_en_jeu()
+	combat.activer(pj, {})
+	quetes.depuis_dict({}); coffres.depuis_dict({})
+	var H := combat.heros
+	var n := {"objets": 0, "equipement": 0, "auberge": 0, "voyage": 0}
+	for id in commerces.lieux: n[String(commerces.lieux[id].type)] = int(n[String(commerces.lieux[id].type)]) + 1
+	print("commerces : %s" % str(n))
+	if int(n.objets) < 15 or int(n.equipement) < 8 or int(n.auberge) < 15 or int(n.voyage) < 12: print("ÉCHEC : commerces manquants"); ok = false
+	H.joyaux = 2000
+	# l'épicier de Magnélia
+	var c: Dictionary = commerces.lieux.shopM
+	teleport((c.pos as Vector3).x + 1.5, (c.pos as Vector3).z + 1.5)
+	var h := await _habitant_hab(String(c.hab))
+	if h: _parler(h)
+	await get_tree().process_frame
+	var p0 := int(H.objets.potion); var j0 := H.joyaux
+	var b := _bouton(boutique.liste, "Acheter") if boutique else null
+	if b: b.pressed.emit()
+	await get_tree().process_frame
+	print("épicier : %s, boutique %s ; potions %d -> %d ; joyaux %d -> %d" % ["là" if h else "absent", str(boutique != null), p0, int(H.objets.potion), j0, H.joyaux])
+	if boutique == null or int(H.objets.potion) != p0 + 1 or H.joyaux != j0 - 50: print("ÉCHEC : l'épicier"); ok = false
+	# revendre
+	if boutique:
+		boutique.onglet = "vendre"; boutique.remplir()
+		await get_tree().process_frame
+		j0 = H.joyaux
+		var bv := _bouton(boutique.liste, "Vendre")
+		if bv: bv.pressed.emit()
+		await get_tree().process_frame
+		print("revente : joyaux %d -> %d" % [j0, H.joyaux])
+		if H.joyaux <= j0: print("ÉCHEC : la revente"); ok = false
+	fermer_boutique()
+	# l'armurier : acheter et porter un bâton
+	c = commerces.lieux.gearM
+	teleport((c.pos as Vector3).x + 1.5, (c.pos as Vector3).z + 1.5)
+	h = await _habitant_hab(String(c.hab))
+	if h: _parler(h)
+	await get_tree().process_frame
+	var a0 := H.attaque()
+	b = _bouton(boutique, "Acheter et porter") if boutique else null
+	if b: b.pressed.emit()
+	await get_tree().process_frame
+	print("armurier : bâton porté « %s », attaque %d -> %d, sac %s" % [String(H.equipe.arme), roundi(a0), roundi(H.attaque()), str(H.sac)])
+	if String(H.equipe.arme) == "" or H.attaque() <= a0: print("ÉCHEC : l'armurier"); ok = false
+	fermer_boutique()
+	# l'auberge
+	c = commerces.lieux.barman
+	teleport((c.pos as Vector3).x + 1.5, (c.pos as Vector3).z + 1.5)
+	h = await _habitant_hab(String(c.hab))
+	H.pv = 10.0
+	j0 = H.joyaux
+	if h: _parler(h)
+	await _lire_dialogue()
+	print("auberge : PV %d / %d, joyaux %d -> %d" % [roundi(H.pv), roundi(H.pv_max()), j0, H.joyaux])
+	if H.pv < H.pv_max() - 0.5 or H.joyaux >= j0: print("ÉCHEC : l'auberge"); ok = false
+	# le coche
+	c = commerces.lieux.coachM
+	teleport((c.pos as Vector3).x + 1.5, (c.pos as Vector3).z + 1.5)
+	h = await _habitant_hab(String(c.hab))
+	var avant := player.global_position
+	if h: _parler(h)
+	await get_tree().process_frame
+	b = _bouton(boutique, "Partir") if boutique else null
+	if b: b.pressed.emit()
+	await _attendre(0.5)
+	var trajet := Vector2(player.global_position.x - avant.x, player.global_position.z - avant.z).length()
+	print("coche : %.0f m parcourus" % trajet)
+	if trajet < 800.0: print("ÉCHEC : le coche"); ok = false
+	if boutique: fermer_boutique()
+	# le menu du mage (I) : boire une potion depuis le sac, ôter puis remettre le bâton
+	H.pv = 20.0
+	_ouvrir_menu_mage()
+	var bu := _bouton(menu_mage.liste, "Utiliser") if menu_mage else null
+	if bu: bu.pressed.emit()
+	await get_tree().process_frame
+	var pv_sac := H.pv
+	menu_mage.onglet = "equipement"; menu_mage.remplir()
+	await get_tree().process_frame
+	var bo := _bouton(menu_mage.liste, "Ôter")
+	if bo: bo.pressed.emit()
+	await get_tree().process_frame
+	var ote := String(H.equipe.arme) == ""
+	var bp2 := _bouton(menu_mage.liste, "Porter")
+	if bp2: bp2.pressed.emit()
+	await get_tree().process_frame
+	menu_mage.onglet = "fiche"; menu_mage.remplir()
+	await get_tree().process_frame
+	print("menu du mage : potion bue (PV 20 -> %d), bâton ôté %s puis remis « %s », fiche %d lignes" % [roundi(pv_sac), str(ote), String(H.equipe.arme), menu_mage.liste.get_child_count()])
+	if pv_sac <= 20.0 or not ote or String(H.equipe.arme) == "": print("ÉCHEC : le menu du mage"); ok = false
+	_fermer_menu_mage()
+	# un coffre de donjon
+	var ouvert := false
+	for e in sites.entrees:
+		_entrer_donjon(e.def, e.sortie, e.dehors)
+		await _attendre(0.8)
+		if donjon and donjon.coffres.size() > 0:
+			var cp: Vector3 = donjon.coffres[0]
+			player.global_position = cp + Vector3(1.2, 0.3, 0.0)
+			await _attendre(0.2)
+			var k := coffres.proche()
+			j0 = H.joyaux
+			coffres.ouvrir(k)
+			print("coffre du donjon « %s » : indice %d, joyaux %d -> %d" % [String(e.def.nom), k, j0, H.joyaux])
+			ouvert = k == 0 and H.joyaux > j0 and coffres.proche() == -1
+			_sortir_donjon(false)
+			break
+		_sortir_donjon(false)
+		await _attendre(0.2)
+	if not ouvert: print("ÉCHEC : le coffre"); ok = false
+	# enregistrement
+	var H2 := Heros.new(); H2.depuis_dict(JSON.parse_string(JSON.stringify(H.vers_dict())), "foudre")
+	var cd: Dictionary = coffres.vers_dict()
+	coffres.depuis_dict(JSON.parse_string(JSON.stringify(cd)))
+	print("enregistrement : bâton %s, sac %s, coffres ouverts %s" % [String(H2.equipe.arme), str(H2.sac), str(coffres.vers_dict())])
+	if String(H2.equipe.arme) != String(H.equipe.arme) or str(coffres.vers_dict()) != str(cd): print("ÉCHEC : enregistrement"); ok = false
+	print("TEST commerces : OK" if ok else "TEST commerces : ÉCHEC")
 
 func _test_donjons() -> void:
 	var ok := true

@@ -356,7 +356,7 @@ func _decor(k: int, c: Vector3, a: float, b: float, h: float) -> void:
 		_style(METAL, 0, 0, 0, 1.3, 0.2)
 		_boite(p, Vector3(0.67, 0, 0), Vector3(0, 0, 0.44), y + 0.5, y + 0.6, y + 0.5)
 		_collision_boite(p, Vector3(0.65, 0, 0), Vector3(0, 0, 0.42), y, y + 0.75)
-		coffres.append(p + Vector3(0, y, 0))
+		coffres.append(Vector3(p.x, y, p.z))
 	# la salle du gardien : une estrade et des braseros
 	if der:
 		_st_sol()
