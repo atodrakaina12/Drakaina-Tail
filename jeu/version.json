@@ -3,6 +3,12 @@
   "image": "apercu.jpg",
   "history": [
     {
+      "version": "0.10.1",
+      "name": "Coiffures et traits du visage",
+      "date": "2026-12-30",
+      "notes": "- Création du personnage : Ato et Violette sont retirés, il reste la Fille et le Garçon\n- Nouvelle catégorie Cheveux : cinq coiffures (Longs à oreillettes, Longs, Mi-longs, Carré court, Courts en bataille), pour la Fille comme pour le Garçon, avec les mèches qui bougent quand tu cours, et toutes les couleurs\n- Visage : les traits du visage se règlent (largeur, mâchoire, menton, joues, nez, écart et hauteur des yeux), en plus des yeux, des sourcils, de la bouche et des crocs\n- « Au hasard » tire aussi une coiffure et des traits\n- Correction : le jeu pouvait se figer au chargement d'un personnage sur les ordinateurs à peu de cœurs\n\nProchaine étape : les habitants et les dialogues."
+    },
+    {
       "version": "0.10.0",
       "name": "Ton personnage, ta monture et les barques",
       "date": "2026-12-30",
