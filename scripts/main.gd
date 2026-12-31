@@ -1204,7 +1204,9 @@ func _vue_creation(nm: String, path: String) -> void:
 		titre.queue_free(); titre = null
 		return
 	perso_actuel = (EXEMPLES_PERSO[int(parts[2]) if parts.size() > 2 else 0] as Dictionary).duplicate(true)
-	if parts.size() > 3: perso_actuel.look.marque = parts[3]
+	if parts.size() > 3 and parts[3] != "": perso_actuel.look.marque = parts[3]
+	# --vue=creation:<catégorie>:<exemple>:<marque>:<coiffure> (la coiffure « fille » ou « homme » : celle d'origine du modèle)
+	if parts.size() > 4: perso_actuel.look.coiffure = "" if parts[4] == String(perso_actuel.look.get("model", "fille")) else parts[4]
 	_nouvelle_partie()
 	creation._categorie(parts[1] if parts.size() > 1 else "base")
 	for i in frames + 20:
