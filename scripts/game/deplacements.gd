@@ -188,6 +188,8 @@ func interagir() -> void:
 		jeu._toast("Tu accostes.")
 		return
 	if pl.ride_t > 0.0 or pl.sous_terre: return
+	if not pl.mount and not pl.swimming and cheval_a_cote():
+		monter(); return
 	var b := barque_proche(pl.global_position)
 	if b == null: return
 	if pl.mount: pl.dismount()
@@ -199,7 +201,7 @@ func _garee(h: Monture) -> void:
 	if cheval and cheval != h: cheval.queue_free()
 	cheval = h
 
-## X : descendre si l'on est en selle ; monter si la monture attend tout près ; sinon la siffler
+## X : descendre si l'on est en selle ; monter si la monture est à côté (arrêtée, ou qui arrive tout près) ; sinon la siffler
 func touche_monture() -> void:
 	var pl = jeu.player
 	if pl.ride_t > 0.0: return
@@ -210,13 +212,25 @@ func touche_monture() -> void:
 		jeu._toast("Ta monture t'attend dehors : pas de cheval dans les donjons."); return
 	if pl.swimming:
 		jeu._toast("Impossible de monter à cheval dans l'eau."); return
-	if cheval and cheval.state == "attend" and cheval.global_position.distance_to(pl.global_position) < 4.0:
+	if cheval_a_cote():
 		monter(); return
 	siffler()
+
+## la monture est assez près pour qu'on y monte : arrêtée à moins de 5 m, ou qui arrive à moins de 6 m
+func cheval_a_cote() -> bool:
+	if cheval == null or cheval.state == "": return false
+	var pl = jeu.player
+	var d := Vector2(cheval.global_position.x - pl.global_position.x, cheval.global_position.z - pl.global_position.z).length()
+	if absf(cheval.global_position.y - pl.global_position.y) > 2.5: return false
+	return d < (5.0 if cheval.state == "attend" else 6.0)
 
 func monter() -> void:
 	if cheval == null: return
 	var h := cheval
+	if h.state == "arrive":
+		# elle arrivait : elle s'arrête net à côté de nous
+		h.state = "attend"; h.suivre = null; h.drive(0.0, 0.016)
+		h.rotation.y = jeu.player.facing
 	cheval = null
 	if not jeu.player.mount_from(h): cheval = h
 
@@ -275,14 +289,14 @@ func siffler() -> void:
 		cheval.global_position = depuis
 		var d := arret - depuis
 		cheval.rotation.y = atan2(d.x, d.z)
-	cheval.come_to(arret, f)
+	cheval.come_to(arret, f, pl)
 	var nom: String = NOMS.get(kind, "Ta monture")
 	if cheval.global_position.distance_to(pp) > 6.0: jeu._toast("Tu siffles : %s arrive au galop !" % nom.to_lower())
 	else: jeu._toast("%s est déjà là." % nom)
 
 ## point de départ de la monture : à 9-32 m, plutôt derrière nous, avec un chemin dégagé jusqu'à l'arrêt
 func _depart_cheval(pp: Vector3, f: float, arret: Vector3) -> Vector3:
-	for dist in [32.0, 24.0, 16.0, 9.0]:
+	for dist in [22.0, 16.0, 11.0, 7.0]:
 		for da in [PI, PI * 0.8, PI * 1.2, PI * 0.6, PI * 1.4, PI * 0.4, PI * 1.6, 0.0]:
 			var a: float = f + da
 			var p: Vector3 = pp + Vector3(sin(a), 0.0, cos(a)) * dist
@@ -311,7 +325,7 @@ func tick(delta: float) -> void:
 			elif pl.ride_t <= 0.0:
 				if pl.mount: t = "X : descendre de cheval"
 				elif barque_proche(pl.global_position) != null: t = "E : monter à bord de la barque"
-				elif cheval and cheval.state == "attend" and cheval.global_position.distance_to(pl.global_position) < 4.0: t = "X : monter à cheval"
+				elif cheval_a_cote(): t = "X ou E : monter à cheval"
 		invite.text = t; invite.visible = t != ""
 
 ## téléportation, entrée dans un donjon : on laisse la barque et l'on descend de cheval

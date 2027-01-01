@@ -392,6 +392,14 @@ if '--macro' in sys.argv:
     mac = np.where(sea[::2, ::2][:2048, :2048, None], np.float32([40, 90, 120]), mac)
     cv2.imwrite(os.path.join(out, 'macro.png'), np.clip(mac, 0, 255).astype(np.uint8)[:, :, ::-1])
     print('macro.png')
+if '--fond' in sys.argv:
+    # fond de la carte du jeu, sans noms (le jeu écrit les noms lui-même, nets à tous les zooms) :
+    #   python3 carte.py <dossier gen_monde> <sortie> --fond 4096
+    taille = int(sys.argv[sys.argv.index('--fond') + 1])
+    fond, _ = render(0, 0, 1, 1, taille)
+    cv2.imwrite(os.path.join(out, 'carte_fond_%d.png' % taille), fond[:, :, ::-1])
+    print('carte_fond_%d.png' % taille)
+    sys.exit(0)
 base, box = render(0, 0, 1, 1, 2048)
 cv2.imwrite(os.path.join(out, 'carte.png'), base[:, :, ::-1])
 cv2.imwrite(os.path.join(out, 'carte_noms.png'), annotate(base, box, True)[:, :, ::-1])

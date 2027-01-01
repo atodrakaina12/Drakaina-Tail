@@ -54,7 +54,7 @@ func _creer(id: String, g: Dictionary) -> void:
 	var look := Actor.look_complet(lk)
 	var a := Actor.new(); a.name = "J_" + id
 	add_child(a)
-	a.setup(String(look.get("model", "fille")), String(look.get("coiffure", "")))
+	a.setup(String(look.get("model", "fille")), String(look.get("coiffure", "")), String(look.get("tenue", "")))
 	a.apply_look(look)
 	a.global_position = Vector3(float(g.x), float(g.y), float(g.z))
 	var S: Social = jeu.social

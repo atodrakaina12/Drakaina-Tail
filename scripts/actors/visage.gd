@@ -5,6 +5,7 @@ class_name Visage
 ## les expressions (formes VRoid, cibles absolues) sont déplacées de la même façon.
 
 const TRAITS := ["visage_largeur", "machoire", "menton", "joues", "nez", "yeux_ecart", "yeux_hauteur"]
+static var _faits := {}          # traits -> visage déformé
 static var _reperes := {}        # maillage d'origine -> repères
 
 static func _centre(v: PackedVector3Array, filtre: Callable) -> Vector3:
@@ -101,6 +102,10 @@ static func deformer(orig: ArrayMesh, t: Dictionary) -> ArrayMesh:
 	for n in TRAITS:
 		if absf(float(t.get(n, 0.0))) > 0.001: vide = false
 	if vide: return null
+	# les mêmes traits reviennent souvent (un habitant qui réapparaît) : on garde les derniers visages calculés
+	var cle := str(orig.get_rid().get_id())
+	for n in TRAITS: cle += ",%.3f" % float(t.get(n, 0.0))
+	if _faits.has(cle): return _faits[cle]
 	var r := reperes(orig)
 	var m := ArrayMesh.new()
 	m.blend_shape_mode = orig.blend_shape_mode
@@ -126,4 +131,6 @@ static func deformer(orig: ArrayMesh, t: Dictionary) -> ArrayMesh:
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, formes)
 		m.surface_set_material(i, orig.surface_get_material(i))
 		m.surface_set_name(i, orig.surface_get_name(i))
+	if _faits.size() > 40: _faits.erase(_faits.keys()[0])
+	_faits[cle] = m
 	return m

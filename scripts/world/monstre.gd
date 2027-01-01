@@ -57,6 +57,12 @@ var _t_cri := 0.0
 static var _mat_flash: StandardMaterial3D
 static var _mat_froid: StandardMaterial3D
 
+## les modèles restent en mémoire : l'apparition d'un monstre ne relit plus son fichier
+static var _scenes := {}
+static func _scene(nom: String) -> PackedScene:
+	if not _scenes.has(nom): _scenes[nom] = load("res://assets/monstres/%s.glb" % nom)
+	return _scenes[nom]
+
 func setup(id_: String, niv: int, pos: Vector3, donjon_: bool, c) -> void:
 	id = id_; d = Bestiaire.M.get(id, Bestiaire.M.loup); niveau = maxi(1, niv); combat = c; dans_donjon = donjon_
 	var st := Bestiaire.stats(id, niveau)
@@ -67,7 +73,7 @@ func setup(id_: String, niv: int, pos: Vector3, donjon_: bool, c) -> void:
 	portee = float(d.get("portee", 1.6))
 	vitesse = 1.6 + float(d.vit) * 0.32
 	laisse = 24.0 if boss else 30.0
-	modele = load("res://assets/monstres/%s.glb" % String(d.modele)).instantiate()
+	modele = _scene(String(d.modele)).instantiate()
 	add_child(modele)
 	modele.scale = Vector3.ONE * Bestiaire.echelle(id)
 	var aps := modele.find_children("*", "AnimationPlayer", true, false)

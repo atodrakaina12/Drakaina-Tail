@@ -12,3 +12,12 @@ Coups, sorts, esquives, coups reçus, chute, potion, joie et salut : KayKit Char
 (https://www.kaylousberg.com), licence CC0 1.0, pris dans le paquet @nice2dev/assets-3d-games 1.1.0 ; réunis en un
 fichier (tools/anims/fusion_kaykit.py) et reciblés sur les personnages du jeu, bras rapprochés du corps.
 Marche, course et attente : animations Mixamo du modèle Xbot (exemples de three.js).
+
+== MONTURE (3.1.0)
+Le cheval sellé, avec ses animations à l'arrêt, au pas et au galop : « Saddled Horse » par Polyfork
+(https://polyfork.dev/asset/saddled-horse-da86d3), licence CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+pris tel quel dans le paquet npm pengcut-models-8 0.1.0 ; mis à l'échelle et teinté dans le jeu.
+
+== TENUES (3.1.0)
+« Robe légère » et coiffure « Carré court » : tirées du modèle « ヴィータ » (Vita) du VRoid Project
+(utilisation, modification et redistribution autorisées, crédit non obligatoire) ; greffées et teintées dans le jeu.

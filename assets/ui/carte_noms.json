@@ -1,0 +1,285 @@
+{
+ "regions": [
+  {
+   "n": "Plaines de Magnélia",
+   "u": 0.395,
+   "v": 0.512,
+   "lv": "1-3"
+  },
+  {
+   "n": "Forêt de l'Est",
+   "u": 0.438,
+   "v": 0.476,
+   "lv": "3-6"
+  },
+  {
+   "n": "Côte de Hargane",
+   "u": 0.322,
+   "v": 0.468,
+   "lv": "5-8"
+  },
+  {
+   "n": "Collines d'Onibra",
+   "u": 0.35,
+   "v": 0.424,
+   "lv": "7-10"
+  },
+  {
+   "n": "Plages d'Akaré",
+   "u": 0.306,
+   "v": 0.606,
+   "lv": "8-11"
+  },
+  {
+   "n": "Environs de Kunagi",
+   "u": 0.35,
+   "v": 0.372,
+   "lv": "8-11"
+  },
+  {
+   "n": "Mont Hakoré",
+   "u": 0.402,
+   "v": 0.398,
+   "lv": "10-14",
+   "mont": true
+  },
+  {
+   "n": "Plaines du sud",
+   "u": 0.405,
+   "v": 0.592,
+   "lv": "10-13"
+  },
+  {
+   "n": "Environs d'Oshibara",
+   "u": 0.392,
+   "v": 0.347,
+   "lv": "10-13"
+  },
+  {
+   "n": "Collines de l'est",
+   "u": 0.59,
+   "v": 0.54,
+   "lv": "10-14"
+  },
+  {
+   "n": "Forêt de Worthen",
+   "u": 0.388,
+   "v": 0.546,
+   "lv": "12-15"
+  },
+  {
+   "n": "Terres du nord",
+   "u": 0.425,
+   "v": 0.312,
+   "lv": "12-16"
+  },
+  {
+   "n": "Landes d'Oaklen",
+   "u": 0.338,
+   "v": 0.53,
+   "lv": "14-17"
+  },
+  {
+   "n": "Rivages de Margarel",
+   "u": 0.606,
+   "v": 0.596,
+   "lv": "14-18"
+  },
+  {
+   "n": "Prairies de Freesiane",
+   "u": 0.345,
+   "v": 0.672,
+   "lv": "15-19"
+  },
+  {
+   "n": "Bois de Shirotsuki",
+   "u": 0.452,
+   "v": 0.43,
+   "lv": "16-19"
+  },
+  {
+   "n": "Plaines lointaines",
+   "u": 0.4,
+   "v": 0.71,
+   "lv": "16-20"
+  },
+  {
+   "n": "Îles du Couchant",
+   "u": 0.15,
+   "v": 0.505,
+   "lv": "16-26",
+   "mer": true
+  },
+  {
+   "n": "Monts de Hosenkaï",
+   "u": 0.472,
+   "v": 0.336,
+   "lv": "18-22",
+   "mont": true
+  },
+  {
+   "n": "Vergers de Mildane",
+   "u": 0.445,
+   "v": 0.668,
+   "lv": "19-23"
+  },
+  {
+   "n": "Plateau d'Éras",
+   "u": 0.528,
+   "v": 0.426,
+   "lv": "20-24"
+  },
+  {
+   "n": "Plaines de Crocéa",
+   "u": 0.5,
+   "v": 0.52,
+   "lv": "21-25"
+  },
+  {
+   "n": "Terres du Grand Nord",
+   "u": 0.45,
+   "v": 0.252,
+   "lv": "22-30"
+  },
+  {
+   "n": "Île Galunéa",
+   "u": 0.262,
+   "v": 0.636,
+   "lv": "24-28"
+  },
+  {
+   "n": "Plaines de l'Est lointain",
+   "u": 0.7,
+   "v": 0.43,
+   "lv": "24-32"
+  },
+  {
+   "n": "Jungles du Sud",
+   "u": 0.47,
+   "v": 0.765,
+   "lv": "26-34"
+  },
+  {
+   "n": "Ruines du sud",
+   "u": 0.478,
+   "v": 0.612,
+   "lv": "27-31"
+  },
+  {
+   "n": "Île Tenrya",
+   "u": 0.226,
+   "v": 0.512,
+   "lv": "30-34"
+  },
+  {
+   "n": "Plaines de Givre",
+   "u": 0.3,
+   "v": 0.18,
+   "lv": "30-37"
+  },
+  {
+   "n": "Île de Corail",
+   "u": 0.072,
+   "v": 0.58,
+   "lv": "30-36"
+  },
+  {
+   "n": "Côte de la Banquise",
+   "u": 0.066,
+   "v": 0.19,
+   "lv": "31-36"
+  },
+  {
+   "n": "Côte des Sables",
+   "u": 0.08,
+   "v": 0.88,
+   "lv": "31-36"
+  },
+  {
+   "n": "Désert d'Ardéa",
+   "u": 0.29,
+   "v": 0.9,
+   "lv": "32-40"
+  },
+  {
+   "n": "Terres d'Edoria",
+   "u": 0.92,
+   "v": 0.5,
+   "lv": "33-38"
+  },
+  {
+   "n": "Lac Gelé",
+   "u": 0.2,
+   "v": 0.14,
+   "lv": "34-40"
+  },
+  {
+   "n": "Pics d'Éternité",
+   "u": 0.47,
+   "v": 0.11,
+   "lv": "38-46",
+   "mont": true
+  },
+  {
+   "n": "Canyon Écarlate",
+   "u": 0.7,
+   "v": 0.89,
+   "lv": "38-46"
+  },
+  {
+   "n": "Île Brasier",
+   "u": 0.072,
+   "v": 0.33,
+   "lv": "44-52"
+  }
+ ],
+ "eaux": [
+  {
+   "n": "Mer du Couchant",
+   "u": 0.2,
+   "v": 0.43,
+   "mer": true
+  },
+  {
+   "n": "Océan de l'Ouest",
+   "u": 0.02,
+   "v": 0.5,
+   "mer": true,
+   "vertical": true
+  },
+  {
+   "n": "Mer du Nord",
+   "u": 0.5,
+   "v": 0.016,
+   "mer": true
+  },
+  {
+   "n": "Mer d'Azur",
+   "u": 0.985,
+   "v": 0.3,
+   "mer": true,
+   "vertical": true
+  },
+  {
+   "n": "Golfe d'Ardéa",
+   "u": 0.57,
+   "v": 0.95,
+   "mer": true
+  },
+  {
+   "n": "Lac d'Acalyne",
+   "u": 0.566,
+   "v": 0.47
+  },
+  {
+   "n": "Lac de Margarel",
+   "u": 0.606,
+   "v": 0.606
+  },
+  {
+   "n": "Fierlac",
+   "u": 0.52,
+   "v": 0.246
+  }
+ ]
+}

@@ -725,16 +725,38 @@ func _musique(delta: float) -> void:
 		return
 	if musique.playing: return
 	_attente -= delta
+	if _a_charger != "":
+		# la musique se charge en arrière-plan : le jeu ne se fige plus au début d'un combat
+		if ResourceLoader.load_threaded_get_status(_a_charger) == ResourceLoader.THREAD_LOAD_IN_PROGRESS: return
+		_flux_pret(_a_charger); _a_charger = ""
 	if _attente <= 0.0: _jouer_morceau()
+
+var _a_charger := ""               # morceau en cours de chargement
+var _suivant := ""                 # celui qu'on jouera dès qu'il est prêt
+
+func _flux_pret(chemin: String) -> void:
+	var s := ResourceLoader.load_threaded_get(chemin) as AudioStream
+	if s == null: return
+	var nom := chemin.get_file().get_basename()
+	var boucle := nom == "titre" or nom.begins_with("combat") or nom.begins_with("boss")
+	if s is AudioStreamOggVorbis: (s as AudioStreamOggVorbis).loop = boucle
+	flux[chemin] = s
 
 func _jouer_morceau() -> void:
 	var liste: Array = MORCEAUX.get(zone, [])
 	if liste.is_empty(): return
 	var choix := String(liste[randi() % liste.size()])
+	if _suivant in liste: choix = _suivant; _dernier.erase(zone)
 	if liste.size() > 1:
 		while choix == String(_dernier.get(zone, "")): choix = String(liste[randi() % liste.size()])
+	var chemin := "res://assets/musique/%s.ogg" % choix
+	if not flux.has(chemin) and ResourceLoader.exists(chemin):
+		_a_charger = chemin; _suivant = choix
+		ResourceLoader.load_threaded_request(chemin)
+		return
+	_suivant = ""
 	_dernier[zone] = choix
-	var s := _flux("res://assets/musique/%s.ogg" % choix, zone in ["titre", "combat", "boss"])
+	var s := _flux(chemin, zone in ["titre", "combat", "boss"])
 	if s == null: return
 	morceau = choix
 	if _tw_musique: _tw_musique.kill()

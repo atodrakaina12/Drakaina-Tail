@@ -13,7 +13,7 @@ var eaux: Eaux
 var ponts: Ponts
 var villes: Villes
 var sites: Sites
-const VERSION_JEU := "Version 3.0.1"
+const VERSION_JEU := "Version 3.1.0"
 var etat := "jeu"                   # « titre », « creation » ou « jeu »
 var titre: EcranTitre
 var creation: Creation
@@ -54,9 +54,8 @@ var fly_pitch := -0.2
 var quality := 2
 var hud: Label
 var help: Label
-var map_ui: Control
-var map_tex: TextureRect
-var map_dot: Control
+var map_ui: Control                # la carte du royaume (M) : une CarteRoyaume
+var carte: CarteRoyaume
 var vue := ""
 var test := ""
 var out_path := ""
@@ -424,7 +423,9 @@ func _appliquer_perso(p: Dictionary) -> void:
 	var look: Dictionary = Actor.look_complet(p.get("look", {}))
 	var m := String(look.model)
 	var c := String(look.coiffure)
-	if player.actor.model_name != m or player.actor.coiffure_id != c: player.changer_modele(m, c)
+	var tn := String(look.tenue)
+	if player.actor.model_name != m or player.actor.coiffure_id != c or (player.actor.tenue_id if not Actor.tenue_native(player.actor.tenue_id) else "") != (tn if not Actor.tenue_native(tn) else ""):
+		player.changer_modele(m, c, tn)
 	player.actor.apply_look(look)
 
 ## devant la maison de la guilde Drakaina Tail, à Magnélia : [position, direction de la guilde]
@@ -442,7 +443,7 @@ func _depart_guilde() -> Array:
 	return [Vector3(float(m.x), 0, float(m.z)), Vector3.FORWARD]
 
 func _sauver() -> void:
-	if perso_actuel.is_empty() or vue != "" or (test != "" and test != "creation"): return
+	if perso_actuel.is_empty() or vue != "" or (test != "" and not test in ["creation", "retouches"]): return
 	var p := player.global_position
 	if donjon: p = _dehors
 	var l := WD.lieu_proche(p.x, p.z, 1500.0)
@@ -629,7 +630,41 @@ func _sol_reel(x: float, z: float, y_haut: float) -> float:
 func _wet(x: float, z: float) -> bool:
 	return WD.h0(x, z) < WD.SEA + 0.4 or (eaux != null and eaux.water_level(x, z) > -999.0)
 
+## les modèles qu'on croisera (monstres, personnages, cheval) se chargent en arrière-plan dès l'écran titre,
+## puis restent en mémoire : rien n'est plus relu sur le disque pendant qu'on joue
+var _precharge: Array[String] = []
+var _precharge_lance := false
+func _precharger() -> void:
+	if not _precharge_lance:
+		_precharge_lance = true
+		for nom in Actor.MODELS: if Actor.modele_dispo(nom): _precharge.append(String(Actor.MODELS[nom]))
+		_precharge.append(Monture.MODELE)
+		var vus := {}
+		for id in Bestiaire.M:
+			var md := String((Bestiaire.M[id] as Dictionary).get("modele", ""))
+			var ch := "res://assets/monstres/%s.glb" % md
+			if md != "" and not vus.has(md) and ResourceLoader.exists(ch): vus[md] = true; _precharge.append(ch)
+		for p in _precharge: ResourceLoader.load_threaded_request(p)
+		return
+	if _precharge.is_empty(): return
+	var p: String = _precharge[0]
+	if ResourceLoader.load_threaded_get_status(p) == ResourceLoader.THREAD_LOAD_IN_PROGRESS: return
+	_precharge.remove_at(0)
+	var ps := ResourceLoader.load_threaded_get(p) as PackedScene
+	if ps == null: return
+	if p == Monture.MODELE: Monture._scene = ps
+	elif p.begins_with("res://assets/monstres/"): Monstre._scenes[p.get_file().get_basename()] = ps
+	else:
+		for nom in Actor.MODELS:
+			if String(Actor.MODELS[nom]) != p: continue
+			Actor._scenes[nom] = ps
+			# ses animations sont préparées tout de suite (la première fois prend un moment)
+			if not Actor._libs.has(nom):
+				var a := Actor.new(); add_child(a); a.visible = false; a.setup(nom); a.queue_free()
+
 func _process(delta: float) -> void:
+	if vue == "": _precharger()
+	Fluidite.maj(self, delta)
 	if sons: sons.maj(delta)
 	var cp: Vector3 = fly_cam.global_position if flying else rig.cam.global_position
 	if etat == "creation": return
@@ -684,9 +719,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED if fs0 else DisplayServer.WINDOW_MODE_FULLSCREEN)
 		return
 	if map_ui.visible:
-		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-			_map_click(e.position)
-		elif e.is_action_pressed("carte") or e.is_action_pressed("menu"):
+		if e.is_action_pressed("carte") or e.is_action_pressed("menu"):
 			_toggle_map()
 		return
 	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).physical_keycode == KEY_J and not dialogue.ouvert():
@@ -783,20 +816,11 @@ func _build_ui() -> void:
 	help.add_theme_color_override("font_color", Color(1, 1, 1, 0.92))
 	help.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7)); help.add_theme_constant_override("outline_size", 5)
 	cl.add_child(help)
-	map_ui = Control.new(); map_ui.set_anchors_preset(Control.PRESET_FULL_RECT); map_ui.visible = false
-	var bg := ColorRect.new(); bg.color = Color(0.02, 0.03, 0.06, 0.88); bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	map_ui.add_child(bg)
-	map_tex = TextureRect.new(); map_tex.texture = load("res://assets/ui/carte.jpg")
-	map_tex.set_anchors_preset(Control.PRESET_FULL_RECT)
-	map_tex.offset_top = 40; map_tex.offset_bottom = -40; map_tex.offset_left = 40; map_tex.offset_right = -40
-	map_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; map_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	map_ui.add_child(map_tex)
-	map_dot = ColorRect.new(); map_dot.color = Color(1.0, 0.2, 0.15); map_dot.size = Vector2(12, 12)
-	map_ui.add_child(map_dot)
-	var mt := Label.new(); mt.text = "Carte du royaume de Fiora — clique pour t'y rendre · M ou Échap pour fermer"
-	mt.position = Vector2(46, 8); mt.add_theme_font_override("font", bold); mt.add_theme_font_size_override("font_size", 20)
-	map_ui.add_child(mt)
-	cl.add_child(map_ui)
+	carte = CarteRoyaume.new(); carte.name = "Carte"; carte.visible = false
+	cl.add_child(carte)
+	carte.setup(load("res://assets/ui/carte_fond.jpg"))
+	carte.aller.connect(_map_aller)
+	map_ui = carte
 	_toast_label = Label.new(); _toast_label.anchor_left = 0.5; _toast_label.anchor_right = 0.5; _toast_label.offset_top = 90
 	_toast_label.grow_horizontal = Control.GROW_DIRECTION_BOTH; _toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast_label.add_theme_font_override("font", bold); _toast_label.add_theme_font_size_override("font_size", 20)
@@ -926,50 +950,49 @@ func reprendre_en_ligne(partie: Dictionary) -> void:
 	_continuer()
 	_toast("Partie en ligne reprise.")
 
-var _marques_carte: Array[Label] = []
-func _map_rect() -> Rect2:
-	var r := map_tex.get_global_rect()
-	var s := minf(r.size.x, r.size.y)
-	return Rect2(r.position + (r.size - Vector2(s, s)) * 0.5, Vector2(s, s))
-
 func _toggle_map() -> void:
 	map_ui.visible = not map_ui.visible
 	rig.menu_open = map_ui.visible
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if map_ui.visible else Input.MOUSE_MODE_CAPTURED
-	_place_dot()
+	if map_ui.visible:
+		carte.ouvrir(_pos_carte(), player.facing, quetes.marqueurs_carte() if quetes and etat == "jeu" else [])
+		SonsMonde.ui("ouvrir")
+
+func _pos_carte() -> Vector3:
+	return fly_cam.global_position if flying else player.global_position
 
 func _place_dot() -> void:
-	var r := _map_rect()
-	var p: Vector3 = fly_cam.global_position if flying else player.global_position
-	var uv := Vector2((p.x + WD.HALF) / WD.WORLD, (p.z + WD.HALF) / WD.WORLD)
-	map_dot.position = r.position + uv * r.size - map_dot.size * 0.5
-	# les quêtes : la cible suivie (◆) et ceux qui ont une quête à proposer (!)
-	var ms: Array = quetes.marqueurs_carte() if quetes and etat == "jeu" else []
-	while _marques_carte.size() < ms.size():
-		var l := StyleUI.etiquette("!", 18, StyleUI.OR, "titre")
-		l.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.0)); l.add_theme_constant_override("outline_size", 5)
-		map_ui.add_child(l); _marques_carte.append(l)
-	for i in _marques_carte.size():
-		var l := _marques_carte[i]
-		l.visible = i < ms.size()
-		if not l.visible: continue
-		var q: Vector3 = ms[i][0]
-		l.text = String(ms[i][2]); l.add_theme_color_override("font_color", ms[i][1])
-		l.add_theme_font_size_override("font_size", 26 if i == 0 and String(ms[i][2]) == "◆" else 18)
-		var u2 := Vector2((q.x + WD.HALF) / WD.WORLD, (q.z + WD.HALF) / WD.WORLD)
-		l.position = r.position + u2 * r.size - Vector2(8, 16)
+	carte.maj(_pos_carte(), player.facing, quetes.marqueurs_carte() if quetes and etat == "jeu" else [])
 
-func _map_click(pos: Vector2) -> void:
-	var r := _map_rect()
-	if not r.has_point(pos): return
-	var uv := (pos - r.position) / r.size
+## un clic sur la carte : on s'y rend
+func _map_aller(x: float, z: float) -> void:
 	if flying: set_flying(false)
-	teleport(uv.x * WD.WORLD - WD.HALF, uv.y * WD.WORLD - WD.HALF)
+	teleport(x, z)
 	_toggle_map()
 	var l := WD.lieu_proche(player.global_position.x, player.global_position.z, 1500.0)
 	_toast("Téléporté%s" % ((" près de " + l.n) if not l.is_empty() else ""))
 
 # ---------------------------------------------------------------- vues de test (captures)
+## --vue=carte[:zoom[:x:z]] : la carte du royaume (M), zoomée sur un point (par défaut là où est le joueur)
+func _vue_carte(nm: String, path: String) -> void:
+	var parts := nm.split(":")
+	RenderingServer.render_loop_enabled = false
+	_monde_visible(false)
+	var x := float(parts[2]) if parts.size() > 3 else player.global_position.x
+	var z := float(parts[3]) if parts.size() > 3 else player.global_position.z
+	_toggle_map()
+	carte.joueur = Vector3(x, 0, z); carte.cap = 0.6
+	carte.zoom = float(parts[1]) if parts.size() > 1 else 1.0
+	carte.centre = CarteRoyaume.monde_vers_uv(x, z)
+	carte._borner(); carte._maj_zoom(); carte.vue.queue_redraw()
+	for i in 4: await get_tree().process_frame
+	RenderingServer.render_loop_enabled = true
+	for i in frames + 2: await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png(path)
+	print("vue enregistrée : ", path)
+	_toggle_map()
+	_monde_visible(true)
+
 func _run_vue() -> void:
 	hud.visible = false; help.visible = false
 	# captures : la lumière du ciel suit tout de suite les changements d'heure
@@ -988,6 +1011,9 @@ func _run_vue() -> void:
 	get_tree().quit()
 
 func _one_vue(nm: String, path: String) -> void:
+	if nm.begins_with("carte"):
+		await _vue_carte(nm, path)
+		return
 	if nm.begins_with("donjon:"):
 		await _vue_donjon(nm, path)
 		return
@@ -1140,13 +1166,23 @@ func _vue_pose(nm: String, path: String) -> void:
 			a.poses.t = 0.35
 			a.position.y = 1.25 - player._hips_repos() - (0.12 if sorte == "crawl" else 0.42)
 			vise = lv - player.global_position.y + 0.05; haut = vise + 1.15; dist = 3.3; angle = 1.25
-		"cheval":
+		"cheval", "cheval_galop":
 			p.y = WD.h(p.x, p.z)
 			player.global_position = p
 			player.facing = face
 			player.mount_up("cheval")
+			if sorte == "cheval_galop": player.mount.force_anim = "Run"
 			a.position = player._seat()
 			dist = 6.0; haut = 1.9; vise = 1.6; angle = 1.0
+		"cheval_attend":
+			p.y = WD.h(p.x, p.z)
+			player.global_position = p
+			var ch := Monture.new(); ch.name = "MontureVue"; add_child(ch)
+			ch.setup("cheval")
+			var droite := Vector3(-cos(face), 0.0, sin(face))
+			ch.global_position = p + droite * 1.9; ch.global_position.y = WD.h(ch.global_position.x, ch.global_position.z)
+			ch.rotation.y = face; ch.state = "attend"
+			dist = 6.5; haut = 1.6; vise = 1.1; angle = 1.9
 		"barque":
 			if bq:
 				player.global_position = bq.global_position
@@ -1452,6 +1488,10 @@ func _run_test() -> void:
 		return
 	if test == "creation_stress":
 		await _test_creation_stress()
+		get_tree().quit()
+		return
+	if test == "retouches":
+		await _test_retouches()
 		get_tree().quit()
 		return
 	if test == "ressources":
@@ -1941,6 +1981,78 @@ func _test_creation_stress() -> void:
 	Sauvegarde.fichier = vrai
 	print("TEST CRÉATION STRESS : ", "OK" if ok else "ÉCHEC")
 
+## --test=retouches (3.1.0) : zoom de la carte, tenues (et leur sauvegarde), cheval appelé puis monté, habitants rapides
+func _test_retouches() -> void:
+	var ok := true
+	Sauvegarde.fichier = "user://essai_retouches.json"; Sauvegarde.effacer()
+	# la carte : le point sous la souris ne bouge pas quand on zoome, le zoom est borné
+	_nouvelle_partie()
+	for i in 4: await get_tree().process_frame
+	for m in Actor.MODELS:
+		for tn: String in Actor.tenues_de(m):
+			creation.look.model = m; creation.look.coiffure = ""; creation.look.tenue = "" if Actor.tenue_native(tn) else tn
+			creation._changer_modele(m); creation._categorie("tenue")
+			await get_tree().create_timer(0.4).timeout
+			var a: Actor = creation.acteur
+			var pieces := a.model.find_children("Tenue_*", "MeshInstance3D", true, false).size()
+			if Actor.tenue_native(tn) != (pieces == 0): print("ÉCHEC : tenue %s/%s : %d pièces" % [m, tn, pieces]); ok = false
+			var p: Dictionary = creation.perso().duplicate(true)
+			_appliquer_perso(p)
+			if player.actor.tenue_id != String(p.look.tenue): print("ÉCHEC : tenue en jeu ", tn); ok = false
+			print("tenue %s/%s : %d pièces" % [m, tn, pieces])
+	creation.look.model = "homme"; creation.look.tenue = "manteau"; creation._changer_modele("homme")
+	await get_tree().create_timer(0.4).timeout
+	creation.termine.emit(creation.perso())
+	for i in 90: await get_tree().physics_frame
+	_sauver()
+	player.changer_modele("fille"); perso_actuel = {}; etat = "titre"; _ouvrir_titre()
+	for i in 3: await get_tree().process_frame
+	_continuer()
+	for i in 60: await get_tree().physics_frame
+	if player.actor.model_name != "homme" or player.actor.tenue_id != "manteau": print("ÉCHEC : « Continuer » perd la tenue"); ok = false
+	_toggle_map()
+	for i in 3: await get_tree().process_frame
+	carte.tout_voir()
+	var souris := carte.vue.size * Vector2(0.52, 0.47)
+	var avant := carte.vue_vers_uv(souris)
+	var mol := InputEventMouseButton.new(); mol.button_index = MOUSE_BUTTON_WHEEL_UP; mol.pressed = true; mol.position = souris
+	for i in 6: carte._entree(mol)
+	if carte.zoom < 3.0 or carte.vue_vers_uv(souris).distance_to(avant) > 0.02: print("ÉCHEC : zoom avant ", carte.zoom, " ", carte.vue_vers_uv(souris), avant); ok = false
+	print("carte : zoom ×%.1f à la molette" % carte.zoom)
+	mol.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	for i in 12: carte._entree(mol)
+	if carte.zoom != 1.0: print("ÉCHEC : dézoom ", carte.zoom); ok = false
+	_toggle_map()
+	# le cheval : on l'appelle, on se déplace pendant qu'il arrive, il nous rejoint, on monte avec E
+	for essai in 3:
+		deplacements.touche_monture()
+		var t := 0.0
+		while t < 10.0:
+			await get_tree().physics_frame; t += 1.0 / 60.0
+			if t < 1.0: player.global_position += Vector3(0.05, 0, 0.03)
+			if deplacements.cheval and deplacements.cheval.state == "attend": break
+		if deplacements.cheval == null or not deplacements.cheval_a_cote(): print("ÉCHEC : le cheval n'est pas venu (%d)" % essai); ok = false; continue
+		if deplacements.cheval.anim != "Idle": print("ÉCHEC : cheval arrêté en « %s »" % deplacements.cheval.anim); ok = false
+		deplacements.interagir()
+		for i in 70: await get_tree().physics_frame
+		if player.mount == null: print("ÉCHEC : pas en selle (%d)" % essai); ok = false; continue
+		if absf(wrapf(player.mount.rotation.y - player.actor.rotation.y, -PI, PI)) > 0.05: print("ÉCHEC : cavalier de travers"); ok = false
+		print("cheval : en selle après %.1f s" % t)
+		player.dismount_anim()
+		for i in 70: await get_tree().physics_frame
+		teleport(player.global_position.x + 20.0, player.global_position.z + 12.0)
+		for i in 20: await get_tree().physics_frame
+	# un habitant de plus ne fige pas le jeu
+	var pire := 0.0
+	for id in habitants.vivants.keys():
+		var h := Habitants.Habitant.new(); add_child(h)
+		var t0 := Time.get_ticks_usec(); h.setup(habitants.vivants[id].def, Vector3.ZERO)
+		pire = maxf(pire, (Time.get_ticks_usec() - t0) / 1000.0); h.queue_free()
+	print("habitant le plus long à créer : %.1f ms" % pire)
+	if pire > 60.0: print("ÉCHEC : création trop lente"); ok = false
+	Sauvegarde.effacer()
+	print("TEST RETOUCHES : ", "OK" if ok else "ÉCHEC")
+
 ## --test=ressources : tout ce que le jeu charge par son nom existe et se charge (à lancer sur le paquet publié,
 ## hors du dossier du projet : un fichier oublié par l'export fermait le jeu, sans qu'un essai le voie)
 func _test_ressources() -> void:
@@ -1957,6 +2069,13 @@ func _test_ressources() -> void:
 		var d: Dictionary = Actor.COIFFURES[id]
 		if d.has("kit") and not (ResourceLoader.exists(String(d.kit)) and load(String(d.kit)) != null): print("ÉCHEC : coiffure « %s » (%s)" % [id, d.kit]); ok = false
 		if d.has("source") and not Actor.modele_dispo(String(d.source)): print("ÉCHEC : coiffure « %s » : modèle %s absent" % [id, d.source]); ok = false
+	for id in Actor.TENUES:
+		n += 1
+		if not (id in Actor.tenues_de(String(Actor.TENUES[id].pour))): print("ÉCHEC : tenue « %s »" % id); ok = false
+	for p in [Monture.MODELE, "res://assets/ui/carte_fond.jpg"]:
+		n += 1
+		if not ResourceLoader.exists(p) or load(p) == null: print("ÉCHEC : ", p); ok = false
+	if not FileAccess.file_exists("res://assets/ui/carte_noms.json"): print("ÉCHEC : noms de la carte"); ok = false
 	var vus := {}
 	for id in Bestiaire.M:
 		var md := String((Bestiaire.M[id] as Dictionary).get("modele", ""))

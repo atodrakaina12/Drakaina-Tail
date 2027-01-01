@@ -16,6 +16,19 @@ const COIFFURES := {
 	"vita": {"nom": "Carré court", "kit": "res://assets/coiffures/vita.res"},
 }
 static var _kits := {}           # coiffure -> Coiffure prête à greffer
+## les tenues : celle d'origine de chaque modèle, et d'autres vêtements greffés (d'un autre modèle, ou d'un kit extrait)
+const TENUES := {
+	"robe": {"nom": "Robe de Magnélia", "pour": "fille"},
+	"aventuriere": {"nom": "Tenue d'aventurière", "pour": "fille", "source": "homme", "principal": "TOPS_01_CLOTH_04"},
+	"veste_f": {"nom": "Veste courte", "pour": "fille", "source": "homme", "principal": "TOPS_01_CLOTH_04", "taille": [0.93, 0.0]},
+	"legere": {"nom": "Robe légère", "pour": "fille", "kit": "res://assets/tenues/vita.res", "principal": "ONEPICE"},
+	"veste": {"nom": "Veste de guilde", "pour": "homme"},
+	"courte": {"nom": "Veste courte", "pour": "homme", "source": "homme", "principal": "TOPS_01_CLOTH_04", "taille": [0.93, 0.0]},
+	"manteau": {"nom": "Manteau long", "pour": "homme", "source": "homme", "principal": "TOPS_01_CLOTH_04", "taille": [0.95, 1.75]},
+}
+static var _kits_tenues := {}    # tenue -> Tenue prête à greffer
+var tenue_id := ""               # "" : la tenue d'origine du modèle
+var _principal_tenue := ""       # la pièce teinte avec « Haut » pour cette tenue
 static var _invisible: ShaderMaterial
 var coiffure_id := ""            # "" : les cheveux du modèle
 var _cle_visage := ""
@@ -66,11 +79,14 @@ static func _source_kaykit():
 static func modele_dispo(nom: String) -> bool:
 	return MODELS.has(nom) and ResourceLoader.exists(String(MODELS[nom]))
 
+static var _scenes := {}         # modèle -> PackedScene, gardée en mémoire (relire le fichier figeait le jeu 200 ms par habitant)
 static func _scene_modele(nom: String) -> PackedScene:
+	if _scenes.has(nom): return _scenes[nom]
 	if not modele_dispo(nom): return null
-	return load(String(MODELS[nom])) as PackedScene
+	_scenes[nom] = load(String(MODELS[nom])) as PackedScene
+	return _scenes[nom]
 
-func setup(name_: String, coiffure := "") -> void:
+func setup(name_: String, coiffure := "", tenue := "") -> void:
 	if not MODELS.has(name_): name_ = "fille"
 	var ps := _scene_modele(name_)
 	if ps == null and name_ != "fille":
@@ -84,6 +100,7 @@ func setup(name_: String, coiffure := "") -> void:
 	skel = model.find_children("*", "Skeleton3D", true, false)[0]
 	ap = model.find_children("*", "AnimationPlayer", true, false)[0]
 	secondary = model.find_child("secondary", true, false)
+	_poser_tenue(tenue)
 	_poser_coiffure(coiffure)
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -173,9 +190,7 @@ func _cacher_cheveux() -> void:
 			else: tous = false
 		if caches.is_empty(): continue
 		if tous: m.visible = false; m.set_meta("cache", true)
-		else:
-			m.set_meta("surfaces_cachees", caches)
-			for i in caches: m.set_surface_override_material(i, _invisible)
+		else: _cacher_surfaces(m, caches)
 	if secondary:
 		var garder := []
 		for sb in secondary.spring_bones:
@@ -187,6 +202,113 @@ func _cacher_cheveux() -> void:
 		secondary.spring_bones = arr
 
 ## greffe une coiffure sur la tête : os des mèches, maillages liés au squelette, ressorts ; à l'échelle du crâne
+## cache ces surfaces (on garde la liste de celles déjà cachées : cheveux et vêtements)
+func _cacher_surfaces(m: MeshInstance3D, idx: Array) -> void:
+	if _invisible == null:
+		_invisible = ShaderMaterial.new(); _invisible.shader = Shader.new()
+		_invisible.shader.code = "shader_type spatial;\nrender_mode unshaded, cull_disabled;\nvoid fragment() { discard; }\n"
+	var deja: Array = m.get_meta("surfaces_cachees", [])
+	for i in idx:
+		if not (i in deja): deja.append(i)
+		m.set_surface_override_material(i, _invisible)
+	m.set_meta("surfaces_cachees", deja)
+	var tout := true
+	for i in m.mesh.get_surface_count():
+		if not (i in deja): tout = false
+	if tout: m.visible = false; m.set_meta("cache", true)
+
+# ---------------------------------------------------------------- tenues
+## les tenues que ce modèle peut porter (la première : celle d'origine)
+static func tenues_de(model: String) -> Array:
+	var l := []
+	for id in TENUES:
+		var d: Dictionary = TENUES[id]
+		if String(d.get("pour", "")) != model: continue
+		if d.has("kit") and not ResourceLoader.exists(String(d.kit)): continue
+		if d.has("source") and not modele_dispo(String(d.source)): continue
+		l.append(id)
+	return l
+
+static func tenue_native(id: String) -> bool:
+	if id == "" or not TENUES.has(id): return true
+	var d: Dictionary = TENUES[id]
+	return not d.has("source") and not d.has("kit") and not d.has("cacher")
+
+## la tenue prête à greffer (extraite une fois de son modèle, ou chargée de son kit)
+static func _kit_tenue(id: String) -> Tenue:
+	if _kits_tenues.has(id): return _kits_tenues[id]
+	var d: Dictionary = TENUES[id]
+	var t: Tenue = null
+	if d.has("kit"):
+		if ResourceLoader.exists(String(d.kit)):
+			t = load(String(d.kit)) as Tenue
+			if t: t.charger_textures()
+	elif d.has("source"):
+		var ps := _scene_modele(String(d.source))
+		if ps == null: return null
+		var inst: Node = ps.instantiate()
+		t = Tenue.extraire(inst, String(d.nom), "t_%s_" % id)
+		inst.free()
+		if d.has("taille"): t = t.taillee(float(d.taille[0]), float(d.taille[1]))
+	_kits_tenues[id] = t
+	return t
+
+func _poser_tenue(id: String) -> void:
+	tenue_id = ""; _principal_tenue = ""
+	if id == "" or not TENUES.has(id): return
+	var d: Dictionary = TENUES[id]
+	if String(d.get("pour", "")) != model_name: return
+	if tenue_native(id): tenue_id = id; return
+	if d.has("cacher"):
+		# la même tenue, sans certaines pièces (la veste…)
+		_cacher_vetements(PackedStringArray(d.cacher))
+		tenue_id = id; _principal_tenue = String(d.get("principal", ""))
+		return
+	var t := _kit_tenue(id)
+	if t == null or t.maillages.is_empty(): return      # tenue indisponible : on garde celle d'origine
+	_cacher_vetements(PackedStringArray())
+	_greffer_tenue(t)
+	tenue_id = id; _principal_tenue = String(d.get("principal", ""))
+
+## cache les vêtements du modèle (tous, ou seulement ces pièces), et les ressorts de leurs jupes et de leurs pans
+func _cacher_vetements(pieces: PackedStringArray) -> void:
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		var m: MeshInstance3D = mi
+		if m.mesh == null or m.name.begins_with("Tenue_") or m.name.begins_with("Coiffure_"): continue
+		var caches := []
+		for i in m.mesh.get_surface_count():
+			var mat := m.mesh.surface_get_material(i)
+			if mat == null or not Tenue.est_vetement(mat.resource_name): continue
+			var garder := not pieces.is_empty()
+			for pc in pieces:
+				if mat.resource_name.to_upper().contains(String(pc).to_upper()): garder = false
+			if not garder: caches.append(i)
+		if not caches.is_empty(): _cacher_surfaces(m, caches)
+
+func _greffer_tenue(t: Tenue) -> void:
+	for i in t.os_noms.size():
+		var idx := skel.find_bone(t.os_noms[i])
+		if idx < 0: idx = skel.add_bone(t.os_noms[i])
+		var pi := skel.find_bone(t.os_parents[i])
+		if pi >= 0 and pi != idx: skel.set_bone_parent(idx, pi)
+		skel.set_bone_rest(idx, t.os_repos[i])
+		skel.reset_bone_pose(idx)
+	for m in t.maillages.size():
+		var mi := MeshInstance3D.new(); mi.name = "Tenue_%d" % m
+		mi.mesh = t.maillages[m]
+		var sk := Skin.new()
+		var ps: Array = t.poses[m]
+		for b in t.liaisons[m].size():
+			var nm: String = t.liaisons[m][b]
+			if skel.find_bone(nm) < 0: nm = "Hips"
+			sk.add_named_bind(nm, ps[b])
+		mi.skin = sk
+		skel.add_child(mi)
+		mi.skeleton = NodePath("..")
+		mi.custom_aabb = AABB(Vector3(-1.5, -0.5, -1.5), Vector3(3.0, 3.0, 3.0))
+	if secondary:
+		for r in t.ressorts: secondary.spring_bones.append(r)
+
 func _greffer(c: Coiffure) -> void:
 	var hb := skel.find_bone("Head")
 	if hb < 0: return
@@ -457,8 +579,8 @@ func _role(nm: String, look: Dictionary) -> Array:
 	if nm.contains("FACEBROW"): return [look.cheveux * 0.8 if look.cheveux != Color.WHITE else Color.WHITE, true]
 	if nm.contains("_SKIN") or nm.begins_with("BODY_"): return [look.peau, false, "rapport"]
 	if nm.contains("EYEIRIS"): return [look.yeux, true]
-	if nm.contains("TOPS") or nm.contains("ONEPIECE"):
-		var principal: String = HAUT_PRINCIPAL.get(model_name, "CLOTH_01")
+	if nm.contains("TOPS") or nm.contains("ONEPIECE") or nm.contains("ONEPICE"):
+		var principal: String = _principal_tenue if _principal_tenue != "" else HAUT_PRINCIPAL.get(model_name, "CLOTH_01")
 		return [look.haut if nm.contains(principal) or nm.ends_with("CLOTH (INSTANCE)") else look.details, true]
 	if nm.begins_with("CLOTHING"): return [look.haut, true]
 	if nm.contains("BOTTOMS"): return [look.bas, true]
@@ -483,7 +605,7 @@ static func look_complet(look: Dictionary) -> Dictionary:
 		"haut": Sauvegarde.couleur(look.get("haut", tenue), tenue), "details": _coul(look, "details"),
 		"bas": Sauvegarde.couleur(look.get("bas", acc), acc), "chaussures": Sauvegarde.couleur(look.get("chaussures", acc), acc),
 		"marque": String(look.get("marque", "main_droite")), "marque_couleur": Sauvegarde.couleur(look.get("marque_couleur", MARQUES[0]), MARQUES[0]),
-		"coiffure": String(look.get("coiffure", "")),
+		"coiffure": String(look.get("coiffure", "")), "tenue": String(look.get("tenue", "")),
 		"visage_largeur": float(look.get("visage_largeur", 0.0)), "machoire": float(look.get("machoire", 0.0)),
 		"menton": float(look.get("menton", 0.0)), "joues": float(look.get("joues", 0.0)), "nez": float(look.get("nez", 0.0)),
 		"yeux_ecart": float(look.get("yeux_ecart", 0.0)), "yeux_hauteur": float(look.get("yeux_hauteur", 0.0)),

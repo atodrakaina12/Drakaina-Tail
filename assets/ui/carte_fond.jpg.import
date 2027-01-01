@@ -2,29 +2,29 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbowj16lm0ksl"
-path="res://.godot/imported/carte.jpg-62372f655c8d5d918a0367e0b2876568.ctex"
+uid="uid://cif0mafjyks2c"
+path="res://.godot/imported/carte_fond.jpg-beca081a9920fd00e72e358b4d150728.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/carte.jpg"
-dest_files=["res://.godot/imported/carte.jpg-62372f655c8d5d918a0367e0b2876568.ctex"]
+source_file="res://assets/ui/carte_fond.jpg"
+dest_files=["res://.godot/imported/carte_fond.jpg-beca081a9920fd00e72e358b4d150728.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.88
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5
@@ -40,4 +40,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

@@ -56,11 +56,11 @@ func setup(model: String, cam_rig: CameraRig):
 	cam.target = self
 
 ## changer de modèle (création du personnage, chargement d'une partie)
-func changer_modele(m: String, coiffure := "") -> void:
+func changer_modele(m: String, coiffure := "", tenue := "") -> void:
 	if mount: dismount()
 	var a := actor
 	actor = Actor.new(); actor.name = "Corps"; add_child(actor)
-	actor.setup(m, coiffure)
+	actor.setup(m, coiffure, tenue)
 	_hh = -1.0
 	if a:
 		actor.rotation = a.rotation
@@ -81,11 +81,15 @@ func _hips() -> float:
 	if hb < 0: return 0.87
 	return (actor.skel.global_transform * actor.skel.get_bone_global_rest(hb)).origin.y - actor.global_position.y
 
-## place du cavalier sur la selle : elle suit le dos pendant le galop
+## la place du cavalier : sur la selle, qui monte et descend avec le dos du cheval
 func _seat() -> Vector3:
 	var y := 1.54
-	if mount: y = mount.back_y0 + (mount.back_height() - mount.back_y0) * 0.85
-	return Basis(Vector3.UP, facing) * Vector3(0.0, y + 0.03 - hip_h, Monture.SEAT_Z)
+	var z := 0.0
+	if mount:
+		var q := mount.siege()
+		y = mount.back_y0 + (q.y - mount.back_y0) * 0.85
+		z = q.z
+	return Basis(Vector3.UP, facing) * Vector3(0.0, y + 0.03 - hip_h, z)
 
 func _ride_on(kind: String) -> void:
 	mount_kind = kind
@@ -101,9 +105,11 @@ func _ride_on(kind: String) -> void:
 func mount_up(kind: String) -> bool:
 	if mount or boat or swimming: return false
 	actor.position = Vector3.ZERO
+	actor.rotation.y = facing
 	hip_h = _hips()
 	mount = Monture.new(); mount.name = "Monture"; add_child(mount)
 	mount.setup(kind)
+	mount.rotation.y = facing
 	_ride_on(kind)
 	return true
 

@@ -128,7 +128,7 @@ class Habitant extends Node3D:
 		def = d
 		acteur = Actor.new(); acteur.name = "Corps"; add_child(acteur)
 		var look: Dictionary = d.get("look", {})
-		acteur.setup(String(look.get("model", "fille")), String(look.get("coiffure", "")))
+		acteur.setup(String(look.get("model", "fille")), String(look.get("coiffure", "")), String(look.get("tenue", "")))
 		acteur.apply_look(look)
 		var p0 := Vector2(float(d.x), float(d.z))
 		if d.has("chemin"):

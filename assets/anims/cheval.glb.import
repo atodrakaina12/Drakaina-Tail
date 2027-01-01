@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://7wwtnm1jm7ul"
-path="res://.godot/imported/Horse.glb-07a3fc43ea48f1ad742aed32dc8b8158.scn"
+uid="uid://cxnliu7pralre"
+path="res://.godot/imported/cheval.glb-1cf90e341ea4d051f435c31cd2e0fb1b.scn"
 
 [deps]
 
-source_file="res://assets/anims/Horse.glb"
-dest_files=["res://.godot/imported/Horse.glb-07a3fc43ea48f1ad742aed32dc8b8158.scn"]
+source_file="res://assets/anims/cheval.glb"
+dest_files=["res://.godot/imported/cheval.glb-1cf90e341ea4d051f435c31cd2e0fb1b.scn"]
 
 [params]
 

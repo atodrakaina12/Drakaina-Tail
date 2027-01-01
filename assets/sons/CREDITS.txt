@@ -95,25 +95,23 @@ ponctuels/forge_1 à 3 : impactMetal_heavy (Impact Sounds), par Kenney (CC0) —
 == INTERFACE
 interface/* : Interface Sounds, par Kenney (CC0) — https://www.kenney.nl/assets/interface-sounds ; coupé, niveau égalisé, réencodé
 
-== COMBAT (étape 14)
-combat/souffle_1 à 4 : woosh (freesound 346373, 515625, 464697, 392591), par denao270, mrickey13, BranndyBottle, JuanD20 (CC0) — https://github.com/AntumMT/mod-sounds ; coupé, niveau égalisé, réencodé
-combat/esquive_1 : woosh (freesound 515625), par mrickey13 (CC0) — https://freesound.org/s/515625/ ; coupé, niveau égalisé, réencodé
-combat/impact_*, aie_* : Impact Sounds (impactPunch), par Kenney (CC0) — https://www.kenney.nl/assets/impact-sounds ; coupé, niveau égalisé, réencodé
+== COMBAT (étape 14 ; sons revus en 3.1.0)
+combat/souffle_1 à 4, esquive_2 : woosh (freesound 346373, 515625, 464697, 392591), par denao270, mrickey13, BranndyBottle, JuanD20 (CC0) — https://github.com/AntumMT/mod-sounds ; coupé, niveau égalisé, réencodé
+combat/impact_*, aie_* : Impact Sounds (impactWood, impactSoft), par Kenney (CC0) — https://www.kenney.nl/assets/impact-sounds ; mêlés, coupés, niveau égalisé, réencodés
 combat/vide_1 : Interface Sounds (error_004), par Kenney (CC0) — https://www.kenney.nl/assets/interface-sounds ; coupé, niveau égalisé, réencodé
-combat/victoire_1, 2 : RPG Audio (handleCoins), par Kenney (CC0) — https://www.kenney.nl/assets/rpg-audio ; coupé, niveau égalisé, réencodé
-combat/niveau_1, ko_1 : Music Jingles (STEEL00, SAX07), par Kenney (CC0) — https://www.kenney.nl/assets/music-jingles ; coupé, niveau égalisé, réencodé
+combat/victoire_1, 2 (les joyaux) : RPG Audio (handleCoins), par Kenney (CC0) — https://www.kenney.nl/assets/rpg-audio ; mêlés au carillon
 combat/tir_feu, lance_feu, zone_feu : fireball (freesound 105016, 346917, 346916), par Julien Matthey (CC0) — https://github.com/AntumMT/mod-sounds ; coupé, niveau égalisé, réencodé
-combat/explosion_1 à 3, frappe_feu, frappe_celeste, frappe_tenebres : explosion (freesound 514133, 401628, 398283), par JuveriSetila, studiomandragore, FlashTrauma (CC0) — https://github.com/AntumMT/mod-sounds ; coupé, niveau égalisé, réencodé
+combat/explosion_1 à 3, frappe_feu, frappe_tenebres : explosion (freesound 514133, 401628, 398283), par JuveriSetila, studiomandragore, FlashTrauma (CC0) — https://github.com/AntumMT/mod-sounds ; coupé, niveau égalisé, réencodé
 combat/tonnerre_1, 2, zone_foudre, lance_foudre, frappe_foudre : thunder (freesound 399656, 475094), par bajko, Josh74000MC (CC0) — https://github.com/AntumMT/mod-sounds ; coupé, niveau égalisé, réencodé
-combat/tir_glace, lance_glace, zone_glace, frappe_glace : Impact Sounds (impactGlass), par Kenney (CC0) — https://www.kenney.nl/assets/impact-sounds ; coupé, niveau égalisé, réencodé
-combat/incantation, *_celeste (sauf frappe), *_tenebres (sauf frappe), tir_monstre, boire : sons synthétisés pour le jeu, par Drakaina Tail (CC0) — tools/sons/combat.py ; créés ici
-combat/m_* : tiger snarl (schots), lion bellow (felix.blume), bear (U.S. Fish & Wildlife Service), gorilla (J0ck0, MediaCollege), bat (polymorpheva), undead moan et skeleton bones et evil laugh (AntumDeluge), zombie (Under7dude), frog (kayceemixer), bee (DrDufus), par divers (CC0) — https://github.com/AntumMT/mod-sounds ; coupé, hauteur changée, niveau égalisé, réencodé
+combat/m_* (en partie) : bat, undead moan, skeleton bones, evil laugh, frog, bee, horse snort (AntumDeluge, polymorpheva, kayceemixer, DrDufus, madklown…), par divers (CC0) — https://github.com/AntumMT/mod-sounds ; coupé, niveau égalisé, réencodé
+combat/incantation, *_celeste, *_glace, tir_tenebres, zone_tenebres, lance_tenebres, tir_monstre, boire, esquive_1, victoire (carillon), niveau, ko, m_* (rugissements, grognements, aboiements, gelées, sifflements) : enregistrements CC0 d'auteurs d'OpenGameArt (opengameart.org), réunis, coupés et égalisés dans le paquet npm game-sound-effects 0.2.6 (la liste des auteurs est dans son fichier more-sounds.json) ; coupés, mêlés, niveau égalisé, réencodés
+combat/m_loup_cri, m_frelon_attaque : enregistrements CC0 de Freesound (jeu de données FSD50K), dans le paquet npm game-sound-effects 0.2.6 ; coupés, niveau égalisé, réencodés
 musique/combat_1 : « Assault on Mist Castle », par Tanner Helland (CC BY 4.0) — https://github.com/tannerhelland/free-music ; niveau égalisé, réencodé
 musique/combat_2 : « Defiance », par Tanner Helland (CC BY 4.0) — https://github.com/tannerhelland/free-music ; niveau égalisé, réencodé
 musique/combat_3 : « Retribution », par Tanner Helland (CC BY 4.0) — https://github.com/tannerhelland/free-music ; niveau égalisé, réencodé
 musique/boss_1 : « Dark Knight », par Tanner Helland (CC BY 4.0) — https://github.com/tannerhelland/free-music ; niveau égalisé, réencodé
 
 Sources des fichiers : Kenney (kenney.nl, CC0) ; Freesound (freesound.org) par les paquets libres
-CC-Sounds (github.com/Fris0uman/CDDA-Soundpacks), Sound Pack for Minetest (github.com/AntumMT/mod-sounds),
+CC-Sounds (github.com/Fris0uman/CDDA-Soundpacks), Sound Pack for Minetest (github.com/AntumMT/mod-sounds), game-sound-effects (npm, CC0),
 noixer (github.com/abetusk/noixer) et Ambience Redo (github.com/minetest-mirrors/ambience), qui donnent
 l'auteur et la licence de chaque son ; musiques de Tanner Helland (tannerhelland.com/music, CC BY 4.0).

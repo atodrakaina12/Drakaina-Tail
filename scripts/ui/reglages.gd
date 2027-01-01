@@ -6,7 +6,8 @@ class_name Reglages extends PanelContainer
 signal ferme
 
 const FICHIER := "user://reglages.json"
-static var valeurs := {"plein_ecran": false, "qualite": 2, "vsync": true, "images_max": 0, "sensibilite": 1.0, "inverser": false}
+const ECHELLES := [[0, "Automatique"], [100, "100 %"], [85, "85 %"], [75, "75 %"], [60, "60 %"]]
+static var valeurs := {"plein_ecran": false, "qualite": 2, "vsync": true, "images_max": 0, "echelle": 0, "sensibilite": 1.0, "inverser": false}
 const QUALITES := ["Basse", "Moyenne", "Haute", "Ultra"]
 const IMAGES := [[0, "Illimitées"], [30, "30"], [60, "60"], [120, "120"], [144, "144"]]
 
@@ -34,6 +35,7 @@ static func appliquer(jeu: Node, affichage := true) -> void:
 		elif not plein and mode == DisplayServer.WINDOW_MODE_FULLSCREEN: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if bool(valeurs.vsync) else DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = int(valeurs.images_max)
+	if jeu and jeu.is_inside_tree(): Fluidite.appliquer(jeu.get_viewport(), int(valeurs.echelle))
 	if jeu:
 		if jeu.has_method("regler_qualite"): jeu.regler_qualite(int(valeurs.qualite))
 		var rig = jeu.get("rig")
@@ -151,6 +153,18 @@ func _page_affichage() -> Control:
 		b.pressed.connect(func(): valeurs.qualite = qq; appliquer(jeu, false))
 		hq.add_child(b)
 	p.add_child(hq)
+	var he := _ligne("Définition de la 3D", "Auto : baisse un peu quand la carte graphique peine")
+	var oe := OptionButton.new(); oe.custom_minimum_size = Vector2(180, 40)
+	var fe := StyleUI.police("gras")
+	if fe: oe.add_theme_font_override("font", fe)
+	oe.add_theme_font_size_override("font_size", 17)
+	for k in ECHELLES.size():
+		oe.add_item(String(ECHELLES[k][1]), k)
+		if int(ECHELLES[k][0]) == int(valeurs.echelle): oe.select(k)
+	oe.item_selected.connect(func(i: int):
+		valeurs.echelle = int(ECHELLES[i][0]); appliquer(jeu, false); SonsMonde.ui("clic"))
+	he.add_child(oe)
+	p.add_child(he)
 	_interrupteur(p, "Synchronisation verticale", "Évite les déchirures de l'image", bool(valeurs.vsync), func(on: bool):
 		valeurs.vsync = on; appliquer(jeu))
 	var hi := _ligne("Images par seconde", "Limite pour moins chauffer l'ordinateur")

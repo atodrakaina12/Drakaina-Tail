@@ -164,7 +164,9 @@ func _changer_modele(m: String) -> void:
 	studio.add_child(acteur)
 	acteur.position = Vector3(0, 0.16, 0)
 	look.model = m
-	acteur.setup(m, String(look.get("coiffure", "")))
+	# une tenue d'un autre modèle ne lui va pas : on revient à la sienne
+	if String(look.get("tenue", "")) != "" and not (String(look.tenue) in Actor.tenues_de(m)): look.tenue = ""
+	acteur.setup(m, String(look.get("coiffure", "")), String(look.get("tenue", "")))
 	acteur.apply_look(look)
 	var hb := acteur.skel.find_bone("Head")
 	_h_tete = (acteur.skel.get_bone_global_rest(hb).origin.y if hb >= 0 else 1.4) * float(look.taille) + 0.16
@@ -510,7 +512,24 @@ func _p_couleurs() -> void:
 		_nuancier("Couleur des yeux", "yeux", Actor.EYES)
 
 func _p_tenue() -> void:
-	_section("Tenue")
+	var tenues := Actor.tenues_de(String(look.model))
+	if tenues.size() > 1:
+		_section("Tenue")
+		_note("Choisis tes vêtements, puis leurs couleurs.")
+		var grille := GridContainer.new(); grille.columns = 2
+		grille.add_theme_constant_override("h_separation", 8); grille.add_theme_constant_override("v_separation", 8)
+		var actuelle := String(look.get("tenue", ""))
+		if actuelle == "" or not (actuelle in tenues): actuelle = tenues[0]
+		for id in tenues:
+			var t_id: String = id
+			var b := _bouton(String((Actor.TENUES[t_id] as Dictionary).nom), t_id == actuelle); b.custom_minimum_size = Vector2(190, 48)
+			b.pressed.connect(func():
+				look.tenue = "" if Actor.tenue_native(t_id) else t_id
+				_changer_modele(String(look.model))
+				_categorie("tenue"))
+			grille.add_child(b)
+		contenu.add_child(grille)
+	_section("Couleurs de la tenue")
 	_nuancier("Haut", "haut", Actor.CLOTHES)
 	if acteur.supports("visage"):
 		_nuancier("Détails du haut", "details", Actor.CLOTHES)
@@ -559,7 +578,11 @@ func _hasard() -> void:
 	for k in ["corpulence", "carrure", "tete", "regard", "sourcils", "bouche", "sourire"]: look[k] = r.randf_range(-0.6, 0.6)
 	look.yeux_taille = r.randf_range(0.0, 0.7)
 	for k in Visage.TRAITS: look[k] = r.randf_range(-0.55, 0.55)
-	var ancienne := String(look.get("coiffure", ""))
+	var ancienne := String(look.get("coiffure", "")) + "|" + String(look.get("tenue", ""))
+	var tns := Actor.tenues_de(String(look.model))
+	if not tns.is_empty():
+		var tn: String = tns[r.randi_range(0, tns.size() - 1)]
+		look.tenue = "" if Actor.tenue_native(tn) else tn
 	var c: String = COIFFURES[r.randi_range(0, COIFFURES.size() - 1)]
 	look.coiffure = "" if c == String(look.model) else c
 	look.crocs = [0, 0, 0, 1, 2, 3][r.randi_range(0, 5)]
@@ -570,7 +593,7 @@ func _hasard() -> void:
 	look.marque = PLACES[r.randi_range(0, PLACES.size() - 2)][0]
 	look.marque_couleur = Actor.MARQUES[r.randi_range(0, Actor.MARQUES.size() - 1)]
 	element = ELEMENTS[r.randi_range(0, ELEMENTS.size() - 1)][0]
-	if String(look.coiffure) != ancienne: _changer_modele(String(look.model))
+	if String(look.coiffure) + "|" + String(look.get("tenue", "")) != ancienne: _changer_modele(String(look.model))
 	var f := String(look.model) == "fille"
 	var lst: Array = PRENOMS_F if f else PRENOMS_M
 	nom = lst[r.randi_range(0, lst.size() - 1)]

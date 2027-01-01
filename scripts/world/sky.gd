@@ -120,7 +120,7 @@ func apply_quality(q: int):
 	env.ssil_enabled = q >= 2
 	env.ssil_radius = 4.0; env.ssil_intensity = 0.7
 	env.ssr_enabled = q >= 2
-	env.ssr_max_steps = 48; env.ssr_fade_in = 0.15; env.ssr_fade_out = 2.0; env.ssr_depth_tolerance = 0.4
+	env.ssr_max_steps = 24 if q < 3 else 48; env.ssr_fade_in = 0.15; env.ssr_fade_out = 2.0; env.ssr_depth_tolerance = 0.4
 	env.volumetric_fog_enabled = q >= 2
 	env.sdfgi_enabled = q >= 3
 	env.sdfgi_use_occlusion = true
