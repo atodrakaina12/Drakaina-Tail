@@ -3,6 +3,12 @@
   "image": "apercu.jpg",
   "history": [
     {
+      "version": "3.1.0",
+      "name": "Tenues, nouveau cheval, zoom de la carte et jeu plus fluide",
+      "date": "2027-01-01",
+      "notes": "- Personnalisation : choisis ta tenue. Fille : Robe de Magnélia, Tenue d'aventurière, Veste courte, Robe légère. Garçon : Veste de guilde, Veste courte, Manteau long. Les couleurs se changent comme avant\n- Carte (M) : zoom à la molette ou avec + et −, on la fait glisser, et les boutons « Moi » et « Tout ». Les noms restent nets et de nouveaux apparaissent en zoomant\n- Cheval : nouveau modèle avec selle et rênes, animé à l'arrêt, au pas et au galop (plus de jambes écartées). Il vient jusqu'à toi même si tu bouges, et on monte avec X ou E\n- Fluidité : un habitant qui apparaît ne fige plus le jeu (environ 4 ms au lieu de 200), et les musiques se chargent en arrière-plan\n- Réglages : « Définition de la 3D ». En automatique, elle baisse un peu si la carte graphique peine, puis remonte\n- Sons de combat refaits avec de vrais enregistrements : coups, glace, foudre, magie céleste, ténèbres et cris des monstres"
+    },
+    {
       "version": "3.0.1",
       "name": "Le jeu ne se ferme plus à la création ni sur « Continuer »",
       "date": "2026-12-31",
