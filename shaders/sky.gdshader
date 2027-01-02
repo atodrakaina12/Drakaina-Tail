@@ -140,7 +140,7 @@ void sky() {
 				t1 = min(t1, t0 + 9000.0);
 				int n = AT_CUBEMAP_PASS ? 8 : pas_nuages;
 				float ds = (t1 - t0) / float(n);
-				float j = AT_CUBEMAP_PASS ? 0.5 : h13(d * 997.0 + fract(TIME));
+				float j = AT_CUBEMAP_PASS ? 0.5 : fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715)))) * 0.6 + 0.2   /* décalage régulier et fixe : pas de grain qui grouille */;
 				vec3 sunc = sun_col * balance;
 				vec3 moonc = vec3(0.012, 0.014, 0.02) * mlum * nuit;
 				vec3 amb_top = ciel_haut;
@@ -149,7 +149,7 @@ void sky() {
 				float ph = mix(hg(mu, 0.6), hg(mu, -0.25), 0.35) * 4.0 * PI;
 				vec3 L = vec3(0.0);
 				float T = 1.0;
-				for (int i = 0; i < 24; i++) {
+				for (int i = 0; i < 64; i++) {
 					if (i >= n || T < 0.02) break;
 					float t = t0 + (float(i) + j) * ds;
 					vec3 p = POSITION + d * t;

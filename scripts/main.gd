@@ -13,7 +13,7 @@ var eaux: Eaux
 var ponts: Ponts
 var villes: Villes
 var sites: Sites
-const VERSION_JEU := "Version 3.1.0"
+const VERSION_JEU := "Version 3.1.1"
 var etat := "jeu"                   # « titre », « creation » ou « jeu »
 var titre: EcranTitre
 var creation: Creation
@@ -2042,6 +2042,17 @@ func _test_retouches() -> void:
 		for i in 70: await get_tree().physics_frame
 		teleport(player.global_position.x + 20.0, player.global_position.z + 12.0)
 		for i in 20: await get_tree().physics_frame
+	# l'image : 100 % par défaut ; l'automatique ne baisse que sur un vrai ralentissement, jamais sous 80 %
+	var vp := get_viewport()
+	if int(Reglages.valeurs.definition) != 100 or vp.scaling_3d_scale < 1.0: print("ÉCHEC : définition de départ"); ok = false
+	Fluidite.appliquer(vp, 0)
+	for i in 20: Fluidite.suivre(58.0, vp)
+	if vp.scaling_3d_scale != 1.0: print("ÉCHEC : image baissée alors que le jeu est fluide"); ok = false
+	for i in 20: Fluidite.suivre(30.0, vp)
+	if absf(vp.scaling_3d_scale - 0.8) > 0.01: print("ÉCHEC : automatique ", vp.scaling_3d_scale); ok = false
+	for i in 20: Fluidite.suivre(60.0, vp)
+	if vp.scaling_3d_scale < 0.99: print("ÉCHEC : l'image ne remonte pas"); ok = false
+	Fluidite.appliquer(vp, 100)
 	# un habitant de plus ne fige pas le jeu
 	var pire := 0.0
 	for id in habitants.vivants.keys():

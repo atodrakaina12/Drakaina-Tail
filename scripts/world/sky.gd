@@ -120,7 +120,7 @@ func apply_quality(q: int):
 	env.ssil_enabled = q >= 2
 	env.ssil_radius = 4.0; env.ssil_intensity = 0.7
 	env.ssr_enabled = q >= 2
-	env.ssr_max_steps = 24 if q < 3 else 48; env.ssr_fade_in = 0.15; env.ssr_fade_out = 2.0; env.ssr_depth_tolerance = 0.4
+	env.ssr_max_steps = 48; env.ssr_fade_in = 0.15; env.ssr_fade_out = 2.0; env.ssr_depth_tolerance = 0.4
 	env.volumetric_fog_enabled = q >= 2
 	env.sdfgi_enabled = q >= 3
 	env.sdfgi_use_occlusion = true
@@ -128,7 +128,7 @@ func apply_quality(q: int):
 	env.sdfgi_min_cell_size = 0.4
 	env.sdfgi_energy = 0.8
 	# nuages : moins de pas sur les petites configurations
-	if sky_mat: sky_mat.set_shader_parameter("pas_nuages", [10, 14, 18, 22][q])
+	if sky_mat: sky_mat.set_shader_parameter("pas_nuages", [14, 22, 36, 52][q])
 	# ombres du soleil : 4096 (qualité haute) suffit et coûte quatre fois moins que 8192 avec les forêts
 	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096, 8192][q], true)
 	if sun:
