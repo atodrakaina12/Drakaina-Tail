@@ -348,7 +348,7 @@ func _page_graphismes() -> Control:
 	_choix(p, "Définition de la 3D", "Sous 100 % : plus fluide mais moins net ; au-dessus : plus net", "definition", ECHELLES)
 	_choix(p, "Lissage des contours", "Enlève les escaliers sur les bords", "lissage", LISSAGES, true)
 	_section(p, "Le monde")
-	_interrupteur(p, "Matières haute définition", "Sols, murs et grottes très fins. Demande une carte graphique de 6 Go ou plus", "hd", true)
+	if Hd.ACTIVES: _interrupteur(p, "Matières haute définition", "Sols, murs et grottes très fins. Demande une carte graphique de 6 Go ou plus", "hd", true)
 	_interrupteur(p, "Petits détails", "Fleurs, enseignes, lanternes, fumées, papillons, oiseaux…", "details", true)
 	_choix(p, "Ombres du soleil", "Finesse et distance", "ombres", NIVEAUX, true)
 	_choix(p, "Relief au loin", "Finesse des montagnes et des collines", "decor", NIVEAUX, true)

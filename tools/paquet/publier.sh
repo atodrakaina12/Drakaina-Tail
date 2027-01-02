@@ -1,5 +1,5 @@
 #!/bin/bash
-# tests, export et vérification du paquet : Drakaina Tail 3.3.2
+# tests, export et vérification du paquet : Drakaina Tail 3.3.3
 cd /home/claude/dtrefonte
 rm -f override.cfg
 for t in marche tronc nage pont murs donjons creation creation_stress montures habitants sons combat quetes commerces social ressources retouches interieurs reglages secrets; do

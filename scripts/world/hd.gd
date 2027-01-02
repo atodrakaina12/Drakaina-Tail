@@ -4,6 +4,8 @@ class_name Hd
 ## Depuis la 3.3.1, elles se chargent en arrière-plan, une fois l'écran titre affiché : le jeu s'ouvre tout de suite
 ## avec les matières simples, puis les fines prennent leur place. (Les essais et les captures les chargent d'un coup.)
 
+## 3.3.3 : retirées du jeu publié (1 Go à télécharger et à installer pour un petit gain). Le code reste, éteint.
+const ACTIVES := false
 const FICHIER := "DrakainaTailHD.pck"
 const DOSSIER := "res://assets/hd/"
 const GROSSES := ["facades.png", "macro.png", "sols_alb_ht.png", "sols_nrm_rgh.png"]
@@ -20,6 +22,7 @@ static func _chemin() -> String:
 	return OS.get_executable_path().get_base_dir().path_join(FICHIER)
 
 static func presente() -> bool:
+	if not ACTIVES: return false
 	if arriere and _phase < 2: return false
 	if not _ouvert:
 		_ouvert = true
@@ -43,7 +46,7 @@ static func _lire(p: String) -> void:
 static func avancer() -> String:
 	match _phase:
 		0:
-			if not bool(Reglages.valeurs.get("hd", true)): return ""
+			if not ACTIVES or not bool(Reglages.valeurs.get("hd", true)): return ""
 			_phase = 1; _fil = Thread.new(); _fil.start(_lire.bind(_chemin()))
 			return "debut"
 		1:

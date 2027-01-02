@@ -7,6 +7,7 @@ const CONSEILS := ["Les habitués des tavernes connaissent bien des secrets…",
 var _barre: ProgressBar
 var _texte: Label
 var _fond: Control
+var _note: Label
 
 func _ready() -> void:
 	layer = 120; process_mode = Node.PROCESS_MODE_ALWAYS
@@ -19,11 +20,13 @@ func _ready() -> void:
 	var a := StyleBoxFlat.new(); a.bg_color = Color(1, 1, 1, 0.09); a.set_corner_radius_all(5); var b := StyleBoxFlat.new(); b.bg_color = StyleUI.OR; b.set_corner_radius_all(5)
 	_barre.add_theme_stylebox_override("background", a); _barre.add_theme_stylebox_override("fill", b); v.add_child(_barre)
 	_texte = StyleUI.etiquette("Le royaume s'éveille…", 17, StyleUI.TEXTE_DOUX); _texte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(_texte)
+	_note = StyleUI.etiquette("", 14, StyleUI.TEXTE_DOUX); _note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(_note)
 	var k := StyleUI.etiquette(CONSEILS[randi() % CONSEILS.size()], 15, StyleUI.OR_CLAIR); k.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(k)
 
 func etape(x: float, t: String) -> void:
 	_barre.value = maxf(_barre.value, x)
 	if t != "": _texte.text = t
+	if t.begins_with("Préparation"): _note.text = "La première ouverture après une mise à jour est plus longue : ne ferme pas le jeu. Les suivantes sont rapides."
 
 func finir() -> void:
 	var tw := create_tween(); tw.tween_property(_fond, "modulate:a", 0.0, 0.6); tw.tween_callback(queue_free)

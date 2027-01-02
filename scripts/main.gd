@@ -13,7 +13,7 @@ var eaux: Eaux
 var ponts: Ponts
 var villes: Villes
 var sites: Sites
-const VERSION_JEU := "Version 3.3.2"
+const VERSION_JEU := "Version 3.3.3"
 var etat := "jeu"                   # « titre », « creation » ou « jeu »
 var titre: EcranTitre
 var creation: Creation
@@ -325,12 +325,46 @@ func _ready():
 		_run_vue()
 	else:
 		get_tree().paused = false
+		await _prechauffer()
 		_ouvrir_titre()
-		get_viewport().disable_3d = false
-		# les premières images (les plus longues) se dessinent derrière l'écran de chargement
-		for k in 4: await _souffle(1.0, "", true)
+		for k in 3: await _souffle(1.0, "Bienvenue à Fiora !", true)
 		_ecran_ch.finir(); _ecran_ch = null
 		_pret = true
+
+## La carte graphique prépare chaque matière la première fois qu'elle la dessine : plusieurs secondes, parfois plus d'une
+## minute après une mise à jour. Jusqu'à la 3.3.2, tout se faisait dans une seule image et l'écran restait figé à 95 %.
+## Maintenant le royaume se dévoile morceau par morceau derrière l'écran de chargement, et la barre avance.
+func _prechauffer() -> void:
+	etat = "prechauffe"; _etape(ETAPE_IMAGE)
+	var d := _depart_guilde(); var n: Vector3 = d[1]
+	var p := Vector3((d[0] as Vector3).x, 0.0, (d[0] as Vector3).z) + n * 6.0
+	p.y = WD.h(p.x, p.z)
+	player.global_position = p; player.facing = atan2(n.x, n.z); player.frozen = true
+	rig.enabled = false; flying = true; fly_cam.current = true
+	sky.hour = 17.4
+	var o := p + n * 5.0 + Vector3(0, 2.2, 0)
+	fly_cam.global_position = o; fly_cam.look_at(p + Vector3(0, 1.4, 0), Vector3.UP)
+	terrain.update_view(o); eaux.follow(o); couvert.update_view(o); foret.update_view(o)
+	var groupes := [["le ciel", []], ["la terre", [terrain]], ["les villes", [villes, sites, ponts]], ["les prairies", [couvert]], ["les forêts", [foret]],
+		["les mers et les rivières", [eaux]], ["les mages", [player]], ["les derniers détails", [details, secrets, habitants, deplacements]]]
+	var avant := {}
+	for g in groupes:
+		for nd in g[1]: if nd is Node3D: avant[nd] = nd.visible; nd.visible = false
+	var i := 0
+	for g in groupes:
+		i += 1
+		await _souffle(0.7 + 0.28 * float(i) / (groupes.size() + 1), "Préparation des graphismes (%d/%d) : %s…" % [i, groupes.size(), g[0]], true)
+		for nd in g[1]: if nd is Node3D: nd.visible = avant[nd]
+		get_viewport().disable_3d = false
+		# la caméra regarde la ville, puis le mage : les matières de près et de loin
+		await get_tree().process_frame
+		await get_tree().process_frame
+	fly_cam.look_at(o - Vector3(n.z, 0.05, -n.x) * 10.0, Vector3.UP)
+	await _souffle(0.98, "", true)
+	fly_cam.look_at(o + n * 10.0, Vector3.UP)
+	await _souffle(0.99, "", true)
+
+const ETAPE_IMAGE := "préparation des graphismes"
 
 ## un monde de 32 km : la brume et la perspective aérienne sont réglées par le ciel (SkyCycle)
 func regler_interface() -> void:
@@ -559,6 +593,7 @@ var _t_souffle := 0
 ## avance la barre et laisse la fenêtre respirer (sinon Windows la croit bloquée) ; ne fait rien dans les essais
 func _souffle(x: float, t: String, force := false) -> void:
 	if _ecran_ch == null: return
+	if etat == "chargement": x *= 0.7
 	_ecran_ch.etape(x, t)
 	if OS.get_cmdline_user_args().has("--mesure"): print("mesure %d ms : %.2f %s" % [Time.get_ticks_msec(), x, t])
 	if not force and t == "" and Time.get_ticks_msec() - _t_souffle < 60: return
@@ -584,6 +619,7 @@ var _etape_avant := ""
 # ---------------------------------------------------------------- journal de session : le jeu s'est-il fermé tout seul ?
 const SESSION := "user://session.json"
 var _session := false
+var _arrets_image := 0
 
 func _debut_session() -> void:
 	_session = true
@@ -595,6 +631,9 @@ func _debut_session() -> void:
 			if crash_precedent in [ETAPE_HD, "démarrage"]:
 				Reglages.valeurs.hd = false
 				if crash_precedent == ETAPE_HD: Reglages.sauver()
+			# arrêté deux fois de suite pendant la préparation des graphismes : on ouvre en qualité basse, bien plus légère
+			_arrets_image = int(d.get("arrets", 0)) + 1 if crash_precedent == ETAPE_IMAGE else 0
+			if _arrets_image >= 2: Reglages.preregler(0); quality = 0
 	_etape("démarrage")
 
 ## ce que fait le joueur (écrit seulement quand ça change) : en cas de fermeture brutale, on saura pendant quoi
@@ -602,7 +641,7 @@ func _etape(e: String) -> void:
 	_etape_ici = e
 	if not _session: return
 	var f := FileAccess.open(SESSION, FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify({"en_cours": true, "etape": e, "version": VERSION_JEU, "quand": Time.get_datetime_string_from_system()}))
+	if f: f.store_string(JSON.stringify({"en_cours": true, "etape": e, "arrets": _arrets_image, "version": VERSION_JEU, "quand": Time.get_datetime_string_from_system()}))
 
 func _fin_session() -> void:
 	if not _session: return
@@ -912,7 +951,7 @@ func _process(delta: float) -> void:
 	if etat == "creation": return
 	if etat == "jeu" and deplacements: deplacements.tick(delta)
 	if etat == "titre": _camera_titre(delta)
-	elif flying and vue == "": _fly(delta)
+	elif flying and vue == "" and etat != "prechauffe": _fly(delta)
 	if etat == "jeu" and vue == "" and test == "":
 		_t_sauve += delta
 		if _t_sauve > float(Reglages.valeurs.sauve): _t_sauve = 0.0; _sauver()
@@ -2452,7 +2491,7 @@ func _test_ressources() -> void:
 			n += 1
 			if Interieur._modele(dos + "/" + nom) == null: print("ÉCHEC : modèle ", dos, "/", nom); ok = false
 	if secrets.liste.size() < 18: print("ÉCHEC : lieux secrets"); ok = false
-	if not Hd.presente(): print("ÉCHEC : matières haute définition absentes"); ok = false
+	if Hd.ACTIVES and not Hd.presente(): print("ÉCHEC : matières haute définition absentes"); ok = false
 	else:
 		for f: String in ["sols_alb_ht.png", "sols_nrm_rgh.png", "facades.png", "macro.png", "mat/g_mousse_alb.png", "mat/wall_plaster_white_nrm.png"]:
 			if not ResourceLoader.exists(Hd.DOSSIER + f): print("ÉCHEC : ", f); ok = false
