@@ -3,6 +3,12 @@
   "image": "apercu.jpg",
   "history": [
     {
+      "version": "3.3.1",
+      "name": "Démarrage réparé",
+      "date": "2027-01-02",
+      "notes": "- Corrigé : au lancement, la fenêtre restait figée ou semblait ne pas s'ouvrir. Un écran de chargement s'affiche maintenant tout de suite, avec une barre qui avance\n- Les matières haute définition se chargent en arrière-plan, une fois le jeu ouvert\n- Si le jeu se ferme pendant le démarrage, il coupe de lui-même les matières haute définition au lancement suivant\n- Le programme est plus petit : Windows et l'antivirus l'ouvrent plus vite"
+    },
+    {
       "version": "3.3.0",
       "name": "Les lieux secrets",
       "date": "2027-01-02",
