@@ -47,6 +47,7 @@ var imp_loin := {}
 var pool_pres := []
 var pool_loin := []
 var corps := {}           # carreau 48 m -> StaticBody3D
+var libres: ArbresLibres  # les arbres des villes, posés un par un
 var cache := {}           # carreau 48 m -> liste d'arbres
 var last_c := Vector2(1e9, 1e9)
 var last_p := Vector2(1e9, 1e9)
@@ -135,6 +136,7 @@ func setup(terrain_mat: ShaderMaterial, q: int) -> void:
 		else: mat_imp_loin = m
 	mm_pres = _grille(int(TI / CASE))
 	mm_loin = _grille(int(TF / CASE))
+	libres = ArbresLibres.new(); libres.name = "Libres"; libres.setup(self); add_child(libres)
 
 func _grille(n: int) -> MultiMesh:
 	var q := QuadMesh.new(); q.size = Vector2.ONE
@@ -210,6 +212,7 @@ func update_view(cam: Vector3) -> void:
 	var q: Array = QUAL[quality]
 	if mode_test & 1: _proches(c2, q)
 	if mode_test & 6: _imposteurs(c2, q)
+	if libres: libres.maj(c2, quality)
 
 func _tile_rect(key: Vector2i, T: float) -> Rect2:
 	return Rect2(-WD.HALF + key.x * T, -WD.HALF + key.y * T, T, T)

@@ -801,5 +801,21 @@ func _poser_marque(look: Dictionary) -> void:
 	ba.add_child(marque)
 
 func set_lod(near: bool):
-	if secondary: secondary.process_mode = Node.PROCESS_MODE_INHERIT if near else Node.PROCESS_MODE_DISABLED
-	tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+	if secondary:
+		secondary.process_mode = Node.PROCESS_MODE_INHERIT if near else Node.PROCESS_MODE_DISABLED
+		# les ressorts (cheveux, jupes) tournent dans un modificateur du squelette : c'est lui qu'il faut arrêter
+		var m = secondary.get("internal_modifier_node")
+		if m is SkeletonModifier3D: m.active = near
+
+## un habitant : pas de saut ni de nage, et c'est lui qui fait avancer son animation (moins souvent de loin, pas du tout hors de la vue)
+func mode_habitant() -> void:
+	if poses: poses.active = false
+	tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	tree.advance(0.01)
+
+var _ombre := true
+func porter_ombre(oui: bool) -> void:
+	if oui == _ombre: return
+	_ombre = oui
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if oui else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

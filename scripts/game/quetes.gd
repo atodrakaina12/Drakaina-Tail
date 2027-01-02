@@ -402,7 +402,9 @@ func _marques() -> void:
 	for id in pnj:
 		var hid := String(pnj[id].hab)
 		if hid == "" or not jeu.habitants.vivants.has(hid): continue
-		(jeu.habitants.vivants[hid] as Habitants.Habitant).marquer(String(voir.get(id, "")))
+		var hb: Habitants.Habitant = jeu.habitants.vivants[hid]
+		if hb.chemin.size() < 2: pnj[id].pos = hb.global_position      # il a pu être écarté d'un escalier ou d'un mur
+		hb.marquer(String(voir.get(id, "")))
 
 ## pour la carte (M) : la cible suivie et ceux qui ont une quête à donner
 func marqueurs_carte() -> Array:

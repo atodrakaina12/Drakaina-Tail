@@ -15,6 +15,7 @@ uniform float couronne[24];      // hauteur du bas de la couronne de chaque vari
 uniform int premiere[8];         // première variante de chaque espèce
 uniform float neige_esp[8];      // l'espèce retient-elle la neige ?
 uniform float sol_detail = 1.0;  // 1 : hauteur du sol avec les rochers (proche), 0 : relief lissé (loin)
+uniform bool libre = false;       // arbres posés un par un (villes) : INSTANCE_CUSTOM = variante, échelle, orientation, espèce
 instance uniform vec4 bande = vec4(90.0, 100.0, 3000.0, 3200.0);
 
 const float G = 8.0;
@@ -55,7 +56,8 @@ void vertex() {
 	ivec2 c = case_de(root.xz);
 	int code = 0;
 	if (c.x >= 0 && c.y >= 0 && c.x < NC && c.y < NC) code = int(texelFetch(carte_arbres, c, 0).r * 255.0 + 0.5);
-	vec2 xz = arbre_xz(c);
+	if (libre) code = 1;
+	vec2 xz = libre ? root.xz : arbre_xz(c);
 	float d = length(xz - lod_center.xz);
 	float tin = smoothstep(bande.x, bande.y, d);
 	float tout = smoothstep(bande.z, bande.w, d);
@@ -70,8 +72,14 @@ void vertex() {
 		int gv = premiere[esp] + vr;
 		float sc = arbre_echelle(c, sz);
 		float yaw = arbre_yaw(c);
+		if (libre) {
+			gv = int(INSTANCE_CUSTOM.x + 0.5);
+			sc = INSTANCE_CUSTOM.y;
+			yaw = INSTANCE_CUSTOM.z;
+			esp = int(INSTANCE_CUSTOM.w + 0.5);
+		}
 		vec2 cs = vec2(cos(yaw), sin(yaw));
-		float gy = sol_detail > 0.5 ? ground_height(xz) : height_at(xz);
+		float gy = libre ? root.y + 0.15 : (sol_detail > 0.5 ? ground_height(xz) : height_at(xz));
 		vec4 vi = variantes[gv];
 		vec3 cen = vec3(xz.x, gy - 0.15, xz.y) + rot_y(vi.xyz, cs) * sc;
 		float R = vi.w * sc;
@@ -126,7 +134,7 @@ void vertex() {
 				voisins += step(0.5 / 255.0, texelFetch(carte_arbres, q, 0).r);
 			}
 		}
-		v_nu4 = vec4(arbre_nuance(c), voisins / 9.0);
+		v_nu4 = vec4(arbre_nuance(c), libre ? 0.0 : voisins / 9.0);
 		v_io.z = gy - 0.15 + couronne[gv] * sc;
 		NORMAL = V;
 	} else {

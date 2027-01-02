@@ -13,7 +13,7 @@ var eaux: Eaux
 var ponts: Ponts
 var villes: Villes
 var sites: Sites
-const VERSION_JEU := "Version 3.3.1"
+const VERSION_JEU := "Version 3.3.2"
 var etat := "jeu"                   # « titre », « creation » ou « jeu »
 var titre: EcranTitre
 var creation: Creation
@@ -262,6 +262,7 @@ func _ready():
 	await _souffle(0.74, "Les habitants…")
 	habitants = Habitants.new(); habitants.name = "Habitants"; add_child(habitants)
 	habitants.setup()
+	habitants.jeu = self
 	var obst := Colliders.new(); obst.name = "Obstacles"; add_child(obst); obst.setup_group()
 	await _souffle(0.78, "Ton mage…")
 	rig = CameraRig.new(); rig.name = "CameraRig"; add_child(rig)
@@ -353,12 +354,29 @@ var _ips: Label
 ## fenêtre en arrière-plan : moins d'images par seconde, son coupé si on l'a demandé
 func _arriere_plan(n: int) -> void:
 	if vue != "" or test != "": return
-	if n == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		if bool(Reglages.valeurs.images_fond): Engine.max_fps = 30
-		if bool(Reglages.valeurs.son_fond): SonsMonde.muet = true; SonsMonde.appliquer_volumes()
-	elif n == NOTIFICATION_APPLICATION_FOCUS_IN:
-		Engine.max_fps = int(Reglages.valeurs.images_max)
-		if SonsMonde.muet: SonsMonde.muet = false; SonsMonde.appliquer_volumes()
+	if n == NOTIFICATION_APPLICATION_FOCUS_OUT: _t_fond = 0.0
+	elif n == NOTIFICATION_APPLICATION_FOCUS_IN: _en_fond(false)
+
+## On regarde la fenêtre elle-même deux fois par seconde : avec les seuls avis de Windows, un avis de retour manqué
+## (lancement depuis le lanceur, passage en plein écran) laissait le jeu bloqué à 30 images par seconde.
+var _t_fond := 0.0
+var _fond := false
+var _t_poll := 0.0
+func _suivre_fenetre(delta: float) -> void:
+	_t_poll -= delta
+	if _t_poll > 0.0 or DisplayServer.get_name() == "headless": return
+	_t_poll = 0.5
+	if DisplayServer.window_is_focused() or Input.is_anything_pressed() or Input.get_last_mouse_velocity().length() > 1.0: _t_fond = 0.0; _en_fond(false)
+	else:
+		_t_fond += 0.5
+		if _t_fond >= 2.0: _en_fond(true)
+
+func _en_fond(oui: bool) -> void:
+	_fond = oui
+	var voulu := 30 if oui and bool(Reglages.valeurs.images_fond) else int(Reglages.valeurs.images_max)
+	if Engine.max_fps != voulu: Engine.max_fps = voulu
+	var muet := oui and bool(Reglages.valeurs.son_fond)
+	if SonsMonde.muet != muet: SonsMonde.muet = muet; SonsMonde.appliquer_volumes()
 
 func _big_world_air() -> void:
 	pass
@@ -885,6 +903,7 @@ func _precharger() -> void:
 func _process(delta: float) -> void:
 	if etat == "chargement": return
 	if _pret: _suivre_hd()
+	if vue == "" and test == "": _suivre_fenetre(delta)
 	if vue == "": _precharger()
 	Fluidite.maj(self, delta)
 	if _ips and _ips.visible: _ips.text = "%d img/s" % Engine.get_frames_per_second()
@@ -1293,6 +1312,9 @@ func _one_vue(nm: String, path: String) -> void:
 		await _vue_habitants(nm, path)
 		return
 	var v: Array = VUES.get(nm, VUES.plaines)
+	if nm.begins_with("libre:"):       # libre:x:z:hauteur:x visé:z visé:hauteur visée (en mètres)
+		var w := nm.split(":")
+		v = [(float(w[1]) + WD.HALF) / WD.WORLD, (float(w[2]) + WD.HALF) / WD.WORLD, float(w[3]), (float(w[4]) + WD.HALF) / WD.WORLD, (float(w[5]) + WD.HALF) / WD.WORLD, float(w[6]), 10.5, 0.35, 1]
 	var x := float(v[0]) * WD.WORLD - WD.HALF; var z := float(v[1]) * WD.WORLD - WD.HALF
 	var tx := float(v[3]) * WD.WORLD - WD.HALF; var tz := float(v[4]) * WD.WORLD - WD.HALF
 	var y := maxf(WD.h0(x, z), WD.SEA) + float(v[2])
@@ -1893,6 +1915,21 @@ func _test_habitants() -> void:
 				await get_tree().process_frame
 				if not dialogue.ouvert(): break
 			if dialogue.ouvert() or player.frozen or r.parle: print("ÉCHEC : le dialogue ne se ferme pas"); ok = false
+	# personne ne doit être pris dans un escalier, un mur ou un étal
+	await get_tree().physics_frame
+	var pris := 0; var restes := 0; var loin := 0.0
+	for hid in habitants.defs:
+		var dh: Dictionary = habitants.defs[hid]
+		if dh.has("chemin"): continue
+		var hx := float(dh.x); var hz := float(dh.z)
+		if not habitants.bloque(hx, hz): continue
+		pris += 1
+		var pl := habitants.place_libre(hx, hz)
+		loin = maxf(loin, pl.distance_to(Vector2(hx, hz)))
+		if dh.has("pnj"): print("  %s (%s) écarté de %.1f m" % [dh.n, dh.ville, pl.distance_to(Vector2(hx, hz))])
+		if habitants.bloque(pl.x, pl.y): restes += 1; print("  encore pris : %s (%s) %.0f %.0f" % [dh.n, dh.ville, hx, hz])
+	print("pris dans un décor : %d, encore pris après correction : %d, plus grand écart %.1f m" % [pris, restes, loin])
+	if restes > 0: print("ÉCHEC : habitants coincés"); ok = false
 	print("TEST HABITANTS : ", "OK" if ok else "ÉCHEC")
 
 ## les sons : banques chargées, sol sous les pieds, pas à la marche, sabots au galop, ambiances du jour et de la nuit,

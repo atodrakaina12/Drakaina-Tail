@@ -57,6 +57,7 @@ void vertex() {
 			float rive = smoothstep(0.78, 0.97, c4.g);
 			float peu_profond = smoothstep(0.15, 0.45, c4.r) * (1.0 - smoothstep(0.6, 0.9, c4.r));
 			dens = max(rive * 0.9, peu_profond * 0.7) + c2.b * 0.5;
+			dens *= 1.0 - smoothstep(0.42, 0.66, c4.r);          // seulement au bord, jamais au milieu de l'eau
 			dens *= 1.0 - smoothstep(0.06, 0.16, sl);
 			dens *= 1.0 - smoothstep(0.08, 0.3, c2.g);
 			dens *= smoothstep(0.18, 0.32, temp) * (1.0 - smoothstep(0.25, 0.5, c1.g)) * (1.0 - smoothstep(0.1, 0.35, c1.b));

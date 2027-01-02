@@ -860,27 +860,13 @@ func _quai(q: Dictionary) -> void:
 # ---------------------------------------------------------------- arbres des parcs (dont l'arbre géant)
 func _arbres(arbres: Array, foret: Node) -> void:
 	if not ("meshes" in foret) or foret.meshes.is_empty(): return
-	var groupes := {}
 	for a in arbres:
 		var v := int(a.v)
-		if not groupes.has(v): groupes[v] = []
 		var x := float(a.c[0]); var z := float(a.c[1])
 		var e := float(a.echelle)
 		_choisir(x, z)
-		var tr := Transform3D(Basis(Vector3.UP, fposmod(x * 0.37 + z * 0.11, TAU)).scaled(Vector3(e, e, e)), Vector3(x, WD.h0(x, z) - 0.1, z))
-		groupes[v].append(tr)
+		if foret.libres: foret.libres.ajouter(v, x, WD.h0(x, z) - 0.1, z, e, fposmod(x * 0.37 + z * 0.11, TAU))
 		# tronc solide
 		var cs := CollisionShape3D.new(); var cy := CylinderShape3D.new()
 		cy.radius = 0.55 * e; cy.height = 6.0 * e
 		cs.shape = cy; cs.position = Vector3(x, WD.h0(x, z) + 3.0 * e, z); corps.add_child(cs)
-	for v in groupes:
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = foret.meshes[v][0]
-		var arr: Array = groupes[v]
-		mm.instance_count = arr.size()
-		for i in arr.size(): mm.set_instance_transform(i, arr[i])
-		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm
-		mi.set_instance_shader_parameter("bande", Vector4(-1.0, 0.0, 100000.0, 100001.0))
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		add_child(mi)

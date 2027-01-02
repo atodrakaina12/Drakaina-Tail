@@ -53,6 +53,7 @@ func _distance(h: Dictionary, p: Vector3) -> float:
 	return best
 
 func update(p: Vector3, delta: float) -> void:
+	if jeu and jeu.player: exclus = [(jeu.player as CollisionObject3D).get_rid()]
 	_t -= delta
 	if _t <= 0.0:
 		_t = 0.5
@@ -89,9 +90,53 @@ func update(p: Vector3, delta: float) -> void:
 			var n := Habitant.new(); n.name = "H_" + id
 			add_child(n)
 			n.setup(defs[id], p)
+			_degager(n)
 			vivants[id] = n
 			if trace: print("  habitant %s (%s, %s) · mémoire %d Mo" % [id, String(defs[id].look.get("model", "")), String(defs[id].look.get("coiffure", "")), Habitants.rss()])
 	for id in vivants: (vivants[id] as Habitant).tick(delta, p)
+
+# ---------------------------------------------------------------- ne jamais rester coincé dans un escalier ou un mur (3.3.2)
+static var exclus: Array[RID] = []     # le joueur
+var jeu: Node
+
+## un corps solide (mur, perron, escalier, étal, tronc) à l'endroit où se tiendrait quelqu'un ?
+func bloque(x: float, z: float) -> bool:
+	var q := PhysicsShapeQueryParameters3D.new()
+	var c := CapsuleShape3D.new(); c.radius = 0.34; c.height = 1.45
+	q.shape = c; q.exclude = exclus
+	q.transform = Transform3D(Basis.IDENTITY, Vector3(x, WD.h(x, z) + 0.32 + 0.725, z))
+	for r in get_world_3d().direct_space_state.intersect_shape(q, 8):
+		if r.collider is StaticBody3D and String(r.collider.name) != "SolPhysique": return true
+	return false
+
+## à découvert : rien au-dessus (ni toit, ni marche, ni dalle) ; sinon on pourrait le poser à l'intérieur d'un bâtiment
+func _decouvert(x: float, z: float) -> bool:
+	var h := WD.h(x, z); var esp := get_world_3d().direct_space_state
+	for d: Vector2 in [Vector2.ZERO, Vector2(0.35, 0), Vector2(-0.35, 0), Vector2(0, 0.35), Vector2(0, -0.35)]:
+		var q := PhysicsRayQueryParameters3D.create(Vector3(x + d.x, h + 60.0, z + d.y), Vector3(x + d.x, h + 0.35, z + d.y))
+		q.exclude = exclus
+		var r := esp.intersect_ray(q)
+		if not r.is_empty() and r.collider is StaticBody3D and String(r.collider.name) != "SolPhysique": return false
+	return true
+
+## la place libre la plus proche
+func place_libre(x: float, z: float) -> Vector2:
+	if not bloque(x, z): return Vector2(x, z)
+	for i in range(1, 46):
+		var r := i * 0.4
+		for k in 16:
+			var a := k * TAU / 16.0 + i * 0.3
+			var px := x + cos(a) * r; var pz := z + sin(a) * r
+			if jeu and jeu._wet(px, pz): continue
+			if not bloque(px, pz) and _decouvert(px, pz): return Vector2(px, pz)
+	return Vector2(x, z)
+
+func _degager(n: Habitant) -> void:
+	if n.chemin.size() >= 2 or bool(n.def.get("degage", false)): return
+	n.def["degage"] = true
+	var p := place_libre(float(n.def.x), float(n.def.z))
+	n.def.x = p.x; n.def.z = p.y
+	n.global_position = Vector3(p.x, WD.h(p.x, p.y), p.y)
 
 ## l'habitant le plus proche, à portée de voix
 func proche(p: Vector3, rmax := 2.8) -> Habitant:
@@ -119,7 +164,11 @@ class Habitant extends Node3D:
 	var cap := 0.0
 	var etiquette: Label3D
 	var marque: Label3D              # « ! » ou « ? » des quêtes
-	var _ressorts := true
+	var _ressorts := -1               # cheveux et vêtements qui bougent : 1 de près, 0 de loin
+	var _retard := 0.0                # temps d'animation à rattraper
+	var _tour := randi() % 8
+	var _t_sol := 0.0
+	var _sol := INF                   # hauteur du sol sous ses pieds, marches et ponts compris
 
 	func nom() -> String:
 		return String(def.get("n", "Habitant"))
@@ -145,6 +194,7 @@ class Habitant extends Node3D:
 		global_position = Vector3(p0.x, WD.h(p0.x, p0.y), p0.y)
 		cap = float(d.get("a", 0.0))
 		acteur.rotation.y = cap
+		acteur.mode_habitant()
 		etiquette = Label3D.new(); etiquette.name = "Nom"
 		etiquette.text = nom()
 		etiquette.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -175,8 +225,9 @@ class Habitant extends Node3D:
 		if marque and marque.visible: marque.position.y = 2.55 * float(def.get("look", {}).get("taille", 1.0)) + sin(Time.get_ticks_msec() * 0.003) * 0.08
 		var d := global_position.distance_to(pj)
 		etiquette.visible = d < 10.0 and bool(Reglages.valeurs.noms)
-		var r := d < 14.0
-		if r != _ressorts: _ressorts = r; acteur.set_lod(r)
+		var r := 1 if d < 12.0 else 0
+		if r != _ressorts: _ressorts = r; acteur.set_lod(r == 1)
+		acteur.porter_ombre(d < (32.0 if acteur._ombre else 28.0))
 		var v := 0.0
 		if parle:
 			var to := pj - global_position
@@ -201,7 +252,30 @@ class Habitant extends Node3D:
 					if vers_j.length() < 1.6 and vers_j.dot(dir) > 0.0: vit *= 0.3
 					pos += dir * minf(dist, vit * delta)
 					cap = lerp_angle(cap, atan2(dir.x, dir.y), 1.0 - exp(-delta * 5.0))
-					global_position = Vector3(pos.x, WD.h(pos.x, pos.y), pos.y)
+					global_position = Vector3(pos.x, _hauteur(pos, delta, d), pos.y)
 					v = vit
 		acteur.rotation.y = cap
-		acteur.drive(delta, v, 0.0, 0.0, false)
+		_retard += delta; _tour += 1
+		# de loin, l'animation avance une image sur deux ou sur quatre ; hors de la vue, presque jamais
+		var pas := 1 if d < 16.0 else (2 if d < 34.0 else 4)
+		if d > 5.0:
+			var cam := get_viewport().get_camera_3d()
+			if cam and not cam.is_position_in_frustum(global_position + Vector3(0, 1, 0)) and not cam.is_position_in_frustum(global_position + Vector3(0, 1.9, 0)): pas = 12
+		if _tour % pas == 0:
+			acteur.drive(_retard, v, 0.0, 0.0, false)
+			acteur.tree.advance(_retard)
+			_retard = 0.0
+
+	## les passants montent les marches et les ponts au lieu de passer au travers
+	func _hauteur(pos: Vector2, delta: float, d: float) -> float:
+		var h := WD.h(pos.x, pos.y)
+		if d > 45.0: _sol = h; return h
+		_t_sol -= delta
+		if _t_sol <= 0.0 or _sol == INF:
+			_t_sol = 0.08
+			var haut := maxf(h, global_position.y)
+			var q := PhysicsRayQueryParameters3D.create(Vector3(pos.x, haut + 1.3, pos.y), Vector3(pos.x, h - 0.5, pos.y))
+			q.exclude = Habitants.exclus
+			var r := get_world_3d().direct_space_state.intersect_ray(q)
+			_sol = maxf(h, (r.position as Vector3).y) if not r.is_empty() and r.collider is StaticBody3D and (r.normal as Vector3).y > 0.6 else h
+		return move_toward(global_position.y, _sol, delta * (1.6 + 4.0 * absf(_sol - global_position.y)))

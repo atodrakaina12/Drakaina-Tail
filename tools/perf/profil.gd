@@ -31,6 +31,8 @@ func _course(titre: String, depart: Vector2, dir: Vector2, v: float, n: int) -> 
 		_mes("deplacements", func(): main.deplacements.tick(1/60.0))
 		_mes("terrain vue", func(): main.terrain.update_view(cp))
 		_mes("terrain sol", func(): main.terrain.update_physics(pl))
+		_mes("details", func(): main.details.maj(1/60.0, cp))
+		_mes("secrets", func(): main.secrets.maj(1/60.0, cp))
 		_mes("habitants", func(): main.habitants.update(pl, 1/60.0))
 		_mes("eaux", func(): main.eaux.follow(cp))
 		_mes("couvert", func(): main.couvert.update_view(cp))
@@ -51,11 +53,11 @@ func _ajoute(k: String, v: int) -> void:
 	if not parts.has(k): parts[k] = []
 	parts[k].append(v)
 func _go():
-	for i in 4: await process_frame
+	while not main._pret: await process_frame
 	main._nouvelle_partie()
 	for i in 4: await process_frame
 	main.creation.termine.emit(main.creation.perso())
 	for i in 120: await physics_frame
-	await _course("ville, à pied", Vector2(-4510, -93), Vector2(1, 0.15).normalized(), 7.0, 900)
-	await _course("campagne, au galop", Vector2(-3400, 600), Vector2(1, 0.4).normalized(), 15.0, 1500)
+	await _course("ville, à pied", Vector2(-4510, -93), Vector2(1, 0.15).normalized(), 7.0, int(OS.get_environment("NIM")) if OS.has_environment("NIM") else 900)
+	await _course("campagne, au galop", Vector2(-3400, 600), Vector2(1, 0.4).normalized(), 15.0, int(OS.get_environment("NIM")) if OS.has_environment("NIM") else 1500)
 	Sauvegarde.effacer(); quit()
