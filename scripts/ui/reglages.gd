@@ -124,10 +124,7 @@ static func graphismes(jeu: Node) -> void:
 		if int(v.journee) > 0: sky.speed = 24.0 / (float(v.journee) * 60.0)
 		if String(jeu.get("vue")) == "" and String(jeu.get("test")) == "" and _change("journee", int(v.journee)): sky.frozen = int(v.journee) == 0
 	var terrain = jeu.get("terrain")
-	if terrain and _change("hd", bool(v.hd)):
-		terrain.matieres(bool(v.hd))
-		for nd in [jeu.get("villes"), jeu.get("sites")]: if nd and nd.mat: Villes.facades(nd.mat)
-		Interieur._matieres.clear(); Interieur._tailles.clear(); Interieur._hd.clear()
+	if terrain and _change("hd", bool(v.hd)): appliquer_hd(jeu)
 	var det = jeu.get("details")
 	if det and _change("details", bool(v.details)):
 		det.actif = bool(v.details)
@@ -137,6 +134,12 @@ static func graphismes(jeu: Node) -> void:
 	if couvert and _change("herbe", int(v.herbe)): couvert.set_quality(int(v.herbe))
 	var foret = jeu.get("foret")
 	if foret and _change("forets", int(v.forets)): foret.set_quality(int(v.forets))
+
+## les matières fines (ou simples) sur le sol, les murs et dans les intérieurs ; rappelé quand elles ont fini de charger
+static func appliquer_hd(jeu: Node) -> void:
+	jeu.terrain.matieres(bool(valeurs.hd))
+	for nd in [jeu.get("villes"), jeu.get("sites")]: if nd and nd.mat: Villes.facades(nd.mat)
+	Interieur._matieres.clear(); Interieur._tailles.clear(); Interieur._hd.clear()
 
 ## main.gd a déjà construit le monde à cette qualité : rien à refaire si le détail est le même
 static func deja(q: int) -> void:

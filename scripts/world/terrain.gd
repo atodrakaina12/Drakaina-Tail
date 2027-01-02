@@ -56,7 +56,7 @@ func setup(quality: int) -> void:
 var _hd_actif := false
 ## les sols en 4096 points (motifs de 5 à 14 m, presque sans répétition) et la carte du lointain, ou ceux d'avant
 func matieres(hd: bool) -> void:
-	hd = hd and Hd.presente()
+	hd = hd and Hd.prete()
 	if hd == _hd_actif: return
 	_hd_actif = hd
 	var f := "res://assets/hd/%s.png" if hd else "res://assets/terrain/%s.png"

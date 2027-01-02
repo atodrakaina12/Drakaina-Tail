@@ -76,21 +76,25 @@ static func facades(m: ShaderMaterial) -> void:
 	var t: TextureLayered = load("res://assets/hd/facades.png") if Hd.voulue() else null
 	m.set_shader_parameter("facades", t); m.set_shader_parameter("avec_grain", 1.0 if t else 0.0)
 
-func setup(foret: Node) -> void:
+func setup(foret: Node, souffle := Callable()) -> void:
 	var t0 := Time.get_ticks_msec()
 	mat = ShaderMaterial.new(); mat.shader = load("res://shaders/batiment.gdshader")
 	mat.set_shader_parameter("bruit", load("res://assets/terrain/bruit.png"))
 	facades(mat)
-	for f in DirAccess.get_files_at("res://assets/villes"):
+	var fichiers := DirAccess.get_files_at("res://assets/villes"); var nf := 0
+	for f in fichiers:
+		nf += 1
 		if not f.ends_with(".json"): continue
 		var d = JSON.parse_string(FileAccess.get_file_as_string("res://assets/villes/" + f))
 		if d == null: continue
 		_magnelia = f.begins_with("magnolia")
 		_ville(d, foret)
-	var nv := 0
+		if souffle.is_valid(): await souffle.call(0.75 * nf / fichiers.size())
+	var nv := 0; var nl := 0
 	for k in lots:
 		nv += (lots[k] as Lot).v.size()
-		_finir_lot(k)
+		_finir_lot(k); nl += 1
+		if nl % 25 == 0 and souffle.is_valid(): await souffle.call(0.75 + 0.25 * nl / lots.size())
 	print("villes : %d bâtiments, %d carreaux, %d sommets, %d ms" % [liste.size(), lots.size(), nv, Time.get_ticks_msec() - t0])
 
 func _carreau(x: float, z: float) -> Vector2i:

@@ -267,7 +267,7 @@ func _avertir_crash(etape: String) -> void:
 	var vb := VBoxContainer.new(); vb.add_theme_constant_override("separation", 10)
 	pan.add_child(vb)
 	vb.add_child(StyleUI.etiquette("Le jeu s'est fermé tout seul la dernière fois", 19, Color(1.0, 0.75, 0.55), "gras"))
-	var l := StyleUI.etiquette("C'était pendant : %s. Désolé ! Si ça recommence, ouvre le journal et envoie le fichier « godot.log » : il dit ce qui s'est passé." % etape, 15, StyleUI.TEXTE)
+	var l := StyleUI.etiquette("C'était pendant : %s. Désolé ! Si ça recommence, ouvre le journal et envoie le fichier « godot.log » : il dit ce qui s'est passé." % etape + (" Les matières haute définition sont coupées pour cette fois (Réglages > Graphismes pour les remettre)." if etape in ["matières haute définition", "démarrage"] else ""), 15, StyleUI.TEXTE)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(500, 0)
 	vb.add_child(l)
 	var hb := HBoxContainer.new(); hb.add_theme_constant_override("separation", 10)

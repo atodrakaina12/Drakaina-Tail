@@ -13,7 +13,7 @@ var eaux: Eaux
 var ponts: Ponts
 var villes: Villes
 var sites: Sites
-const VERSION_JEU := "Version 3.3.0"
+const VERSION_JEU := "Version 3.3.1"
 var etat := "jeu"                   # « titre », « creation » ou « jeu »
 var titre: EcranTitre
 var creation: Creation
@@ -223,45 +223,69 @@ func _ready():
 	# les réglages du joueur (qualité, plein écran, souris…) ; le journal de session (fermeture brutale ?)
 	Reglages.charger()
 	if not q_donnee and vue == "" and test == "": quality = clampi(int(Reglages.valeurs.qualite), 0, 3)
-	if vue == "" and test == "": _debut_session()
+	var normal := vue == "" and test == ""
+	if normal:
+		_debut_session()
+		Hd.arriere = true
+		etat = "chargement"; get_tree().paused = true        # rien ne bouge tant que le royaume n'est pas prêt
+		get_viewport().disable_3d = true                     # inutile de dessiner un monde à moitié construit
+		_ecran_ch = Chargement.new(); add_child(_ecran_ch)
+		ResourceLoader.load_threaded_request(String(Actor.MODELS.fille))      # le personnage, le plus long à lire
+		await _souffle(0.02, "Le royaume s'éveille…", true)
 	_setup_inputs()
 	WD.load_all()
+	await _souffle(0.08, "Le ciel et les montagnes…")
 	sky = SkyCycle.new(); sky.name = "Ciel"; add_child(sky)
 	sky.setup(self, quality)
 	_big_world_air()
 	terrain = Terrain.new(); terrain.name = "Sol"; add_child(terrain)
 	terrain.setup(quality)
+	await _souffle(0.14, "Les mers et les rivières…")
 	eaux = Eaux.new(); eaux.name = "Eaux"; add_child(eaux)
 	eaux.setup()
+	await _souffle(0.18, "")
 	ponts = Ponts.new(); ponts.name = "Ponts"; add_child(ponts)
 	ponts.setup()
+	await _souffle(0.2, "Les prairies et les forêts…")
 	couvert = Couvert.new(); couvert.name = "Vegetation"; add_child(couvert)
 	couvert.setup(terrain.mat, quality)
+	await _souffle(0.24, "")
 	foret = Foret.new(); foret.name = "Arbres"; add_child(foret)
 	foret.setup(terrain.mat, quality)
+	await _souffle(0.3, "Les villes et les villages…")
 	villes = Villes.new(); villes.name = "Villes"; add_child(villes)
-	villes.setup(foret)
+	await villes.setup(foret, func(k: float): await _souffle(0.3 + 0.4 * k, ""))
+	await _souffle(0.7, "Les ruines et les donjons…")
 	sites = Sites.new(); sites.name = "Sites"; add_child(sites)
 	sites.construire(foret)
 	sites.entree.connect(_entrer_donjon)
+	await _souffle(0.74, "Les habitants…")
 	habitants = Habitants.new(); habitants.name = "Habitants"; add_child(habitants)
 	habitants.setup()
 	var obst := Colliders.new(); obst.name = "Obstacles"; add_child(obst); obst.setup_group()
+	await _souffle(0.78, "Ton mage…")
 	rig = CameraRig.new(); rig.name = "CameraRig"; add_child(rig)
 	rig.cam.far = 40000.0
 	fly_cam = Camera3D.new(); fly_cam.name = "CameraVol"; fly_cam.fov = 64.0; fly_cam.near = 0.1; fly_cam.far = 40000.0
 	add_child(fly_cam)
+	if normal:
+		while ResourceLoader.load_threaded_get_status(String(Actor.MODELS.fille)) == ResourceLoader.THREAD_LOAD_IN_PROGRESS: await _souffle(0.8, "", true)
+		var mf := ResourceLoader.load_threaded_get(String(Actor.MODELS.fille)) as PackedScene
+		if mf: Actor._scenes["fille"] = mf
 	player = Player.new(); player.name = "Joueur"
 	add_child(player)
 	player.setup("fille", rig)
 	var start: Dictionary = WD.lieu("magnolia")
 	teleport(float(start.get("x", -4000.0)), float(start.get("z", 0.0)))
 	rig.cam.current = true
+	await _souffle(0.86, "")
 	_build_ui()
+	await _souffle(0.9, "Les derniers préparatifs…")
 	deplacements = Deplacements.new(); deplacements.name = "Deplacements"; add_child(deplacements)
 	deplacements.setup(self)
 	dialogue = Dialogue.new(); dialogue.name = "Dialogue"; interface.add_child(dialogue)
 	dialogue.fini.connect(_fin_dialogue)
+	await _souffle(0.95, "")
 	sons = SonsMonde.new(); sons.name = "Sons"; add_child(sons)
 	sons.process_mode = Node.PROCESS_MODE_ALWAYS     # la musique continue pendant la pause
 	sons.setup(self)
@@ -299,7 +323,13 @@ func _ready():
 	elif vue != "":
 		_run_vue()
 	else:
+		get_tree().paused = false
 		_ouvrir_titre()
+		get_viewport().disable_3d = false
+		# les premières images (les plus longues) se dessinent derrière l'écran de chargement
+		for k in 4: await _souffle(1.0, "", true)
+		_ecran_ch.finir(); _ecran_ch = null
+		_pret = true
 
 ## un monde de 32 km : la brume et la perspective aérienne sont réglées par le ciel (SkyCycle)
 func regler_interface() -> void:
@@ -502,7 +532,36 @@ func _notification(what: int) -> void:
 		_fin_session()
 
 func _exit_tree() -> void:
-	_fin_session()
+	_fin_session(); Hd.fermer()
+
+# ---------------------------------------------------------------- démarrage (3.3.1)
+var _ecran_ch: Chargement
+var _pret := false
+var _t_souffle := 0
+## avance la barre et laisse la fenêtre respirer (sinon Windows la croit bloquée) ; ne fait rien dans les essais
+func _souffle(x: float, t: String, force := false) -> void:
+	if _ecran_ch == null: return
+	_ecran_ch.etape(x, t)
+	if OS.get_cmdline_user_args().has("--mesure"): print("mesure %d ms : %.2f %s" % [Time.get_ticks_msec(), x, t])
+	if not force and t == "" and Time.get_ticks_msec() - _t_souffle < 60: return
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_t_souffle = Time.get_ticks_msec()
+
+## les matières fines arrivent quand le jeu est déjà ouvert
+func _suivre_hd() -> void:
+	match Hd.avancer():
+		"debut": _etape_avant = _etape_ici; _etape(ETAPE_HD)
+		"pret":
+			print("matières fines en place : %d ms" % Time.get_ticks_msec())
+			Reglages.appliquer_hd(self)
+			if _etape_ici == ETAPE_HD: _etape(_etape_avant)
+		"echec":
+			if _etape_ici == ETAPE_HD: _etape(_etape_avant)
+
+const ETAPE_HD := "matières haute définition"
+var _etape_ici := ""
+var _etape_avant := ""
 
 # ---------------------------------------------------------------- journal de session : le jeu s'est-il fermé tout seul ?
 const SESSION := "user://session.json"
@@ -512,11 +571,17 @@ func _debut_session() -> void:
 	_session = true
 	if FileAccess.file_exists(SESSION):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(SESSION))
-		if d is Dictionary and bool(d.get("en_cours", false)): crash_precedent = String(d.get("etape", "le jeu"))
+		if d is Dictionary and bool(d.get("en_cours", false)) and String(d.get("version", "")) == VERSION_JEU:
+			crash_precedent = String(d.get("etape", "le jeu"))
+			# le jeu s'est arrêté au démarrage ou pendant le chargement des matières fines : on s'en passe cette fois
+			if crash_precedent in [ETAPE_HD, "démarrage"]:
+				Reglages.valeurs.hd = false
+				if crash_precedent == ETAPE_HD: Reglages.sauver()
 	_etape("démarrage")
 
 ## ce que fait le joueur (écrit seulement quand ça change) : en cas de fermeture brutale, on saura pendant quoi
 func _etape(e: String) -> void:
+	_etape_ici = e
 	if not _session: return
 	var f := FileAccess.open(SESSION, FileAccess.WRITE)
 	if f: f.store_string(JSON.stringify({"en_cours": true, "etape": e, "version": VERSION_JEU, "quand": Time.get_datetime_string_from_system()}))
@@ -818,6 +883,8 @@ func _precharger() -> void:
 				var a := Actor.new(); add_child(a); a.visible = false; a.setup(nom); a.queue_free()
 
 func _process(delta: float) -> void:
+	if etat == "chargement": return
+	if _pret: _suivre_hd()
 	if vue == "": _precharger()
 	Fluidite.maj(self, delta)
 	if _ips and _ips.visible: _ips.text = "%d img/s" % Engine.get_frames_per_second()
@@ -882,6 +949,7 @@ func _basculer_plein_ecran() -> void:
 	Reglages.appliquer(self); Reglages.sauver()
 
 func _unhandled_input(e: InputEvent) -> void:
+	if etat == "chargement": return
 	if vue != "": return
 	if etat != "jeu":
 		if e.is_action_pressed("plein_ecran"):
