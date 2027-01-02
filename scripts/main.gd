@@ -13,7 +13,7 @@ var eaux: Eaux
 var ponts: Ponts
 var villes: Villes
 var sites: Sites
-const VERSION_JEU := "Version 3.1.1"
+const VERSION_JEU := "Version 3.2.0"
 var etat := "jeu"                   # « titre », « creation » ou « jeu »
 var titre: EcranTitre
 var creation: Creation
@@ -646,7 +646,7 @@ func entrer_batiment(e: Dictionary, options := {}) -> void:
 	_dehors = seuil + (e.dehors as Vector3) * 0.75; _dehors_regard = e.dehors
 	var ici := WD.lieu_proche(seuil.x, seuil.z, 900.0)
 	var def := {"id": Interieur.id_de(b), "nom": String(Interieur.NOMS.get(genre, "Maison")), "genre": genre, "theme": "interieur", "bat": b, "nuit": sky.night_factor(),
-		"lieu": String(ici.get("n", ""))}
+		"lieu": String(ici.get("n", "")), "notre": Vector2(seuil.x - float(WD.lieu("magnolia").x), seuil.z - float(WD.lieu("magnolia").z)).length() < 900.0}
 	def.merge(options)
 	var it := Interieur.new(); it.name = "Interieur"; add_child(it)
 	donjon = it
@@ -672,6 +672,8 @@ func entrer_batiment(e: Dictionary, options := {}) -> void:
 	_indice_dit = false
 	rig.dist_max = 3.4 if it.petit() else 99.0
 	_placer.call_deferred(it.depart, it.regard)
+	player.facing = atan2(it.regard.x, it.regard.z)
+	if player.actor: player.actor.rotation.y = player.facing
 	if combat: combat.entrer_donjon.call_deferred(it, _dehors)
 	if coffres: coffres.entrer.call_deferred()
 	_fondu()
@@ -1532,7 +1534,7 @@ func _vue_interieur(nm: String, path: String) -> void:
 	var q := nm.split(":")
 	var e := {}
 	for x: Dictionary in villes.portes:
-		if Interieur.genre_de(x.b) == q[1] and (q[1] != "maison" or int(x.b.etages) >= 2): e = x; break
+		if Interieur.genre_de(x.b) == q[1] and (q[1] != "guilde" or Vector2(x.p.x - float(WD.lieu("magnolia").x), x.p.z - float(WD.lieu("magnolia").z)).length() < 900.0) and (q[1] != "maison" or int(x.b.etages) >= 2): e = x; break
 	if e.is_empty(): print("pas de bâtiment ", q[1]); return
 	sky.frozen = true
 	entrer_batiment(e, {"vue": true, "force_secret": q.size() > 2})
@@ -2259,6 +2261,11 @@ func _test_ressources() -> void:
 	for p in ["res://assets/anims/Xbot.glb", "res://assets/anims/kaykit.glb", "res://assets/quetes/quetes.json", "res://assets/ui/marque.png"]:
 		n += 1
 		if not ResourceLoader.exists(p) and not FileAccess.file_exists(p): print("ÉCHEC : ", p); ok = false
+	for nom in Interieur.MEUBLES:
+		n += 1
+		if Interieur._modele(String(nom)) == null: print("ÉCHEC : meuble ", nom); ok = false
+	for f in ["mat/matieres.json", "CREDITS.txt"]: if not FileAccess.file_exists(Interieur.DOSSIER + f): print("ÉCHEC : ", f); ok = false
+	for mt in ["floor_oak", "wall_plaster_white", "wall_stone", "wall_walnut", "fabric_velvet"]: if Interieur.matiere(mt).albedo_texture == null: print("ÉCHEC : matière ", mt); ok = false
 	print("ressources vérifiées : %d" % n)
 	print("TEST RESSOURCES : ", "OK" if ok else "ÉCHEC")
 

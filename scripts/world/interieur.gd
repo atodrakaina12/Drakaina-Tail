@@ -503,7 +503,7 @@ func _entree(p: Dictionary, x: float, l := 1.1, h := 2.2) -> void:
 	_bloc(_mt_bois(), c + Vector3(0, h, 0), Vector3(l + 0.24, 0.12, 0.12), false)
 	_bloc("fabric_leather", c + Vector3(0, 0, -0.75), Vector3(l, 0.02, 0.7), false)
 	(p.baies.S as Array).append([x - float(p.x0) - l * 0.5 - 0.15, x - float(p.x0) + l * 0.5 + 0.15, 0.0, h + 0.15, "entree"])
-	depart = origine + Vector3(x, float(p.y) + 0.1, float(p.z1) - 1.3)
+	depart = origine + Vector3(x, float(p.y) + 0.1, float(p.z1) - 1.6)
 	regard = Vector3(0, 0, -1)
 	inter.append({"p": origine + Vector3(x, p.y, float(p.z1) - 0.4), "r": 1.35, "t": "sortir", "f": func(): sortie.emit()})
 
@@ -971,13 +971,23 @@ func _colonnade(mt: String, x: float, z0: float, z1: float, nb: int, y: float, h
 			_rect(mt, p0, p1, p1 + up, p0 + up, n)
 		_solide(c + Vector3(0, h * 0.5, 0), Vector3(r * 2.0, h, r * 2.0))
 
+## la guilde de Magnélia : c'est chez nous (l'emblème, et ce qu'on y dit)
+func _notre() -> bool: return genre == "guilde" and bool(def.get("notre", false))
+
 func _banniere(p: Vector3, yaw: float, w: float, h: float) -> void:
 	var v := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(w, h); v.mesh = q
-	var m: StandardMaterial3D = matiere("fabric_velvet").duplicate(); m.uv1_scale = Vector3(w * 3.0, h * 3.0, 1); m.albedo_color = Color(0.72, 0.6, 0.45); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var m: StandardMaterial3D = matiere("fabric_velvet").duplicate(); m.uv1_scale = Vector3(w * 3.0, h * 3.0, 1); m.albedo_color = Color(0.72, 0.6, 0.45) if _notre() or genre == "palais" else Color(_tissu.r / 0.68, _tissu.g / 0.18, _tissu.b / 0.28) * 0.7; m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	v.material_override = m; v.position = p; v.rotation.y = yaw; add_child(v)
 	var e := MeshInstance3D.new(); var q2 := QuadMesh.new(); q2.size = Vector2(w, w) * 0.72; e.mesh = q2
-	var m2 := StandardMaterial3D.new(); m2.albedo_texture = load("res://assets/ui/marque.png"); m2.albedo_color = Color(1.0, 0.8, 0.35); m2.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; m2.roughness = 0.5
+	var m2 := StandardMaterial3D.new(); m2.albedo_color = Color(1.0, 0.8, 0.35); m2.roughness = 0.5
+	if _notre(): m2.albedo_texture = load("res://assets/ui/marque.png"); m2.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	else:
+		# ailleurs que chez nous : un simple losange d'or évidé
+		q2.size = Vector2(w, w) * 0.34; e.rotation.z = PI * 0.25
 	e.material_override = m2; e.position = p + Basis(Vector3.UP, yaw) * Vector3(0, h * 0.08, 0.02); e.rotation.y = yaw; add_child(e)
+	if not _notre():
+		var f := MeshInstance3D.new(); var q3 := QuadMesh.new(); q3.size = q2.size * 0.66; f.mesh = q3; f.material_override = m; f.rotation = e.rotation
+		f.position = e.position + Basis(Vector3.UP, yaw) * Vector3(0, 0, 0.01); add_child(f)
 
 func _hauts_vitraux(p: Dictionary, murs: Array, pas: float, l: float, y0: float, y1: float, gr := "vitrail") -> void:
 	for m in murs:
@@ -1006,7 +1016,7 @@ func _guilde_int() -> void:
 	_occuper(p, Vector3(xb + 0.4, 0, -0.2), Vector2(4.2, 6.6))
 	for k in 5: _poser("tonneau" if k % 2 == 0 else "tonneau2", Vector3(W * 0.5 - 0.45, 0, -2.6 + 0.75 * k), 0.0)
 	_poser("clefs", Vector3(W * 0.5 - 0.2, 0.0, 2.3), -PI * 0.5, 1.0)
-	_quelquun(Vector3(xb + 1.0, 0, -0.2), -PI * 0.5, "au comptoir de la guilde", ["Bienvenue à la maison !", "Les quêtes sont dehors, près de la porte. Ici, on mange, on boit, et on casse des chaises.", "Le maître cache quelque chose derrière ses livres, j'en suis sûre."])
+	_quelquun(Vector3(xb + 1.0, 0, -0.2), -PI * 0.5, "au comptoir de la guilde", ["Bienvenue à la maison !", "Les quêtes sont dehors, près de la porte. Ici, on mange, on boit, et on casse des chaises.", "Le maître cache quelque chose derrière ses livres, j'en suis sûre."] if _notre() else ["Une marque de Drakaina Tail ? Ici, c'est %s." % String(def.get("lieu", "chez nous")), "Assieds-toi, bois un coup, mais ne touche pas à notre bibliothèque. Surtout pas au bout de l'étagère…"])
 	# le tableau des demandes, à gauche
 	_bloc("wall_oak#806444", Vector3(-W * 0.5 + 0.06, 1.0, 2.2), Vector3(0.08, 1.7, 3.4), false)
 	for k in 15: _bloc("fabric_linen#%s" % ["fff3d0", "ffe8b8", "fffbe8"][k % 3], Vector3(-W * 0.5 + 0.11, 1.15 + 0.5 * (k / 5) + _rng.randf() * 0.08, 0.9 + 0.65 * (k % 5)), Vector3(0.01, 0.36, 0.28), false)
@@ -1026,7 +1036,7 @@ func _guilde_int() -> void:
 	for m in ["N", "N", "S", "S", "O"]: _au_mur(p, m, "armure"); _au_mur(p, m, "biblio"); _au_mur(p, m, "plante", -1.0, 1.1)
 	for k in 6: _accrocher(p, ["N", "O", "S"][k % 3], "ecu" if k % 2 == 0 else "epee", 2.3)
 	_lustre(p, Vector3(-3, 0, 0), "lustre", 1.7, 5.0); _lustre(p, Vector3(3, 0, 0), "lustre", 1.7, 5.0); _lustre(p, Vector3(0, 0, 4.5), "lustre", 1.4, 3.5)
-	_quelquun(_place(p, Vector3(-4.5, 0, 3.6)), 2.0, "mage de la guilde", ["Encore une journée à user les bancs ! Et toi, quelle quête aujourd'hui ?", "Montre-leur de quoi Drakaina Tail est capable !"])
+	_quelquun(_place(p, Vector3(-4.5, 0, 3.6)), 2.0, "mage de la guilde", ["Encore une journée à user les bancs ! Et toi, quelle quête aujourd'hui ?", "Montre-leur de quoi Drakaina Tail est capable !"] if _notre() else ["Tiens, quelqu'un de Drakaina Tail. Vous avez encore démoli une place, paraît-il ?", "Un jour, on réglera ça aux Grands Jeux !"])
 	_quelquun(_place(p, Vector3(2.0, 0, 3.4)), -0.5, "mage de la guilde", ["Tu as vu la taille de ce lustre ? Il est tombé trois fois ce mois-ci."])
 	_batir(p); _poutres(p, 2.8)
 
