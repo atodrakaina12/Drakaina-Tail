@@ -49,6 +49,7 @@ func construire(d: Dictionary, o: Vector3) -> void:
 	_magnelia = false; _neige = 0
 	mat = ShaderMaterial.new(); mat.shader = load("res://shaders/batiment.gdshader")
 	mat.set_shader_parameter("bruit", load("res://assets/terrain/bruit.png"))
+	Villes.facades(mat)
 	_rng.seed = hash(String(d.id))
 	_plan(int(d.get("salles", 8)))
 	for k in salles.size(): _salle(k)

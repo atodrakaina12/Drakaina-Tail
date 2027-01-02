@@ -43,7 +43,7 @@ func proche() -> int:
 	var p: Vector3 = jeu.player.global_position
 	var o: Dictionary = ouverts.get(_id(), {})
 	for i in jeu.donjon.coffres.size():
-		if o.has(i): continue
+		if o.has(i) or (jeu.donjon is LieuSecret and jeu.donjon.verrou == i): continue
 		var c: Vector3 = jeu.donjon.coffres[i]
 		if Vector2(c.x - p.x, c.z - p.z).length() < 2.2 and absf(c.y - p.y) < 2.0: return i
 	return -1
@@ -53,6 +53,7 @@ func ouvrir(i: int) -> void:
 	var id := _id()
 	if not ouverts.has(id): ouverts[id] = {}
 	ouverts[id][i] = true
+	if jeu.donjon is LieuSecret and i == jeu.donjon.grand: _grand_tresor(i); return
 	var H: Heros = jeu.combat.heros
 	var niv: int = jeu.combat._niv_donjon
 	var b := Objets.butin_coffre(niv, _rng)
@@ -72,6 +73,28 @@ func ouvrir(i: int) -> void:
 	if i < _lueurs.size() and _lueurs[i] != null and is_instance_valid(_lueurs[i]): (_lueurs[i] as Node).queue_free(); _lueurs[i] = null
 	jeu._toast("Coffre : " + ", ".join(t) + ".")
 	jeu.combat.hud.maj_tout()
+
+## le grand trésor d'un lieu secret : beaucoup de joyaux, une belle expérience et une pièce unique
+func _grand_tresor(i: int) -> void:
+	var H: Heros = jeu.combat.heros; var s: Dictionary = jeu.donjon.def.secret_lieu
+	var j := 4000 + 200 * int(s.niv); H.joyaux += j
+	H.objets["hipot"] = int(H.objets.get("hipot", 0)) + 3; H.objets["plume"] = int(H.objets.get("plume", 0)) + 2
+	var e := String(s.tresor); H.sac[e] = int(H.sac.get(e, 0)) + 1
+	H.gagner_xp(int(Heros.xp_requise(H.niveau) * 1.3))
+	var t := "GRAND TRÉSOR : %s (%s), %d joyaux et de l'expérience !" % [String(Objets.EQUIPEMENTS[e].n), Objets.description(e), j]
+	if _tous_ouverts() and int(H.sac.get("couronne_secrets", 0)) == 0:
+		H.sac["couronne_secrets"] = 1
+		t += " Et tu as percé tous les secrets du royaume : la %s est à toi !" % String(Objets.EQUIPEMENTS.couronne_secrets.n)
+	H.change.emit()
+	var p: Vector3 = jeu.donjon.coffres[i]
+	for k in 3: Effets.eclat(jeu, p + Vector3(0, 1.0 + 0.5 * k, 0), Color(1.0, 0.8, 0.3), Color(1, 1, 1), 60, 0.3, 6.0, 5.0)
+	jeu.combat.son("victoire", p, 2.0)
+	if i < _lueurs.size() and _lueurs[i] != null and is_instance_valid(_lueurs[i]): (_lueurs[i] as Node).queue_free(); _lueurs[i] = null
+	jeu._toast(t); jeu.combat.hud.maj_tout()
+
+func _tous_ouverts() -> bool:
+	for s: Dictionary in jeu.secrets.liste: if not (ouverts.get(String(s.id), {}) as Dictionary).has(0): return false
+	return true
 
 func _process(dt: float) -> void:
 	if jeu == null or jeu.donjon == null: return

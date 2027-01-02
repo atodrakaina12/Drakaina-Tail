@@ -24,6 +24,7 @@ func construire(foret: Node) -> void:
 	foret_ref = foret
 	mat = ShaderMaterial.new(); mat.shader = load("res://shaders/batiment.gdshader")
 	mat.set_shader_parameter("bruit", load("res://assets/terrain/bruit.png"))
+	Villes.facades(mat)
 	var f := "res://assets/sites/sites.json"
 	if not FileAccess.file_exists(f): return
 	var d = JSON.parse_string(FileAccess.get_file_as_string(f))

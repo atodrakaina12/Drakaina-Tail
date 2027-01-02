@@ -20,10 +20,10 @@ const SAUVES := [[45, "Toutes les 45 s"], [120, "Toutes les 2 min"], [300, "Tout
 ## ce que chaque préréglage choisit (Basse, Moyenne, Haute, Ultra)
 const PREREGLAGES := {"ombres": [0, 1, 2, 3], "decor": [0, 1, 2, 3], "herbe": [0, 1, 2, 3], "forets": [0, 1, 2, 3], "nuages": [0, 1, 2, 3], "lissage": [1, 2, 2, 2],
 	"textures": [1, 2, 4, 4], "occlusion": [false, true, true, true], "rebonds": [false, false, true, true], "reflets": [false, false, true, true], "brume": [false, false, true, true],
-	"globale": [false, false, false, true], "halo": [true, true, true, true]}
+	"globale": [false, false, false, true], "hd": [false, false, true, true], "details": [false, true, true, true], "halo": [true, true, true, true]}
 
 const DEPART := {"plein_ecran": false, "ecran": 0, "taille": 0, "qualite": 2, "vsync": true, "synchro": 1, "images_max": 0, "images_fond": true, "definition": 100, "sensibilite": 1.0, "inverser": false,
-	"perso": false, "ombres": 2, "decor": 2, "herbe": 2, "forets": 2, "nuages": 2, "lissage": 2, "textures": 4, "occlusion": true, "rebonds": true, "reflets": true, "brume": true, "globale": false, "halo": true,
+	"perso": false, "hd": true, "details": true, "ombres": 2, "decor": 2, "herbe": 2, "forets": 2, "nuages": 2, "lissage": 2, "textures": 4, "occlusion": true, "rebonds": true, "reflets": true, "brume": true, "globale": false, "halo": true,
 	"luminosite": 1.0, "contraste": 1.0, "couleurs": 1.0, "champ": 64.0, "interface": 1.0,
 	"son_fond": false, "sens_manette": 1.0, "inverser_x": false, "touches": {},
 	"aide": true, "infos": true, "ips": false, "camera": 4.6, "souplesse": 14.0, "journee": 24, "sauve": 45, "noms": true}
@@ -45,6 +45,7 @@ static func depuis(d: Dictionary) -> void:
 			else: valeurs[k] = float(v)
 	# un fichier d'avant la 3.2 : le préréglage choisi donne le détail, le plein écran et la synchronisation se traduisent
 	if not d.has("ombres"): preregler(int(valeurs.qualite))
+	elif not d.has("hd"): valeurs.hd = PREREGLAGES.hd[int(valeurs.qualite)]; valeurs.details = PREREGLAGES.details[int(valeurs.qualite)]
 	if not d.has("ecran"): valeurs.ecran = 1 if bool(valeurs.plein_ecran) else 0
 	if not d.has("synchro"): valeurs.synchro = 1 if bool(valeurs.vsync) else 0
 
@@ -123,6 +124,14 @@ static func graphismes(jeu: Node) -> void:
 		if int(v.journee) > 0: sky.speed = 24.0 / (float(v.journee) * 60.0)
 		if String(jeu.get("vue")) == "" and String(jeu.get("test")) == "" and _change("journee", int(v.journee)): sky.frozen = int(v.journee) == 0
 	var terrain = jeu.get("terrain")
+	if terrain and _change("hd", bool(v.hd)):
+		terrain.matieres(bool(v.hd))
+		for nd in [jeu.get("villes"), jeu.get("sites")]: if nd and nd.mat: Villes.facades(nd.mat)
+		Interieur._matieres.clear(); Interieur._tailles.clear(); Interieur._hd.clear()
+	var det = jeu.get("details")
+	if det and _change("details", bool(v.details)):
+		det.actif = bool(v.details)
+		if not det.actif: det.vider()
 	if terrain and _change("decor", int(v.decor)): terrain.set_quality(int(v.decor))
 	var couvert = jeu.get("couvert")
 	if couvert and _change("herbe", int(v.herbe)): couvert.set_quality(int(v.herbe))
@@ -336,6 +345,8 @@ func _page_graphismes() -> Control:
 	_choix(p, "Définition de la 3D", "Sous 100 % : plus fluide mais moins net ; au-dessus : plus net", "definition", ECHELLES)
 	_choix(p, "Lissage des contours", "Enlève les escaliers sur les bords", "lissage", LISSAGES, true)
 	_section(p, "Le monde")
+	_interrupteur(p, "Matières haute définition", "Sols, murs et grottes très fins. Demande une carte graphique de 6 Go ou plus", "hd", true)
+	_interrupteur(p, "Petits détails", "Fleurs, enseignes, lanternes, fumées, papillons, oiseaux…", "details", true)
 	_choix(p, "Ombres du soleil", "Finesse et distance", "ombres", NIVEAUX, true)
 	_choix(p, "Relief au loin", "Finesse des montagnes et des collines", "decor", NIVEAUX, true)
 	_choix(p, "Herbe et fleurs", "Densité et distance", "herbe", NIVEAUX, true)

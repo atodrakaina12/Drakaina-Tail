@@ -22,6 +22,26 @@ const EQUIPEMENTS := {
 	"talisman_pierre": {"n": "Talisman de pierre", "type": "bijou", "d": 8, "prix": 1200, "rang": 3},
 	"anneau_vif": {"n": "Anneau de vivacité", "type": "bijou", "rech": 0.12, "prix": 2500, "rang": 4},
 	"couronne_etoiles": {"n": "Couronne d'étoiles", "type": "bijou", "a": 14, "pm": 30, "pv": 60, "prix": 9000, "rang": 6},
+	# les trésors des lieux secrets (3.3) : on ne les achète nulle part
+	"coeur_jardin": {"n": "Cœur du jardin", "type": "bijou", "pv": 180, "d": 10, "prix": 30000, "rang": 9, "legende": true},
+	"ecaille_mer": {"n": "Écaille de la mer", "type": "bijou", "d": 28, "pv": 80, "prix": 30000, "rang": 9, "legende": true},
+	"anneau_prisme": {"n": "Anneau du prisme", "type": "bijou", "a": 18, "pm": 40, "prix": 30000, "rang": 9, "legende": true},
+	"robe_archives": {"n": "Robe de l'archiviste", "type": "tenue", "d": 58, "pv": 220, "pm": 60, "prix": 30000, "rang": 9, "legende": true},
+	"sceau_roi": {"n": "Sceau du roi sans nom", "type": "bijou", "a": 20, "d": 14, "prix": 30000, "rang": 9, "legende": true},
+	"sceptre_braise": {"n": "Sceptre de braise", "type": "arme", "a": 92, "prix": 30000, "rang": 9, "legende": true},
+	"larme_lune": {"n": "Larme de lune", "type": "bijou", "pm": 100, "a": 10, "prix": 30000, "rang": 9, "legende": true},
+	"manteau_dragon": {"n": "Manteau du dragon", "type": "tenue", "d": 84, "pv": 340, "prix": 30000, "rang": 9, "legende": true},
+	"oeil_savoir": {"n": "Œil du savoir", "type": "bijou", "rech": 0.2, "pm": 50, "prix": 30000, "rang": 9, "legende": true},
+	"charme_fees": {"n": "Charme des fées", "type": "bijou", "rech": 0.15, "pv": 100, "prix": 30000, "rang": 9, "legende": true},
+	"baton_cristal": {"n": "Bâton des orgues", "type": "arme", "a": 88, "pm": 50, "prix": 30000, "rang": 9, "legende": true},
+	"cape_givre": {"n": "Cape de givre", "type": "tenue", "d": 78, "pv": 300, "pm": 40, "prix": 30000, "rang": 9, "legende": true},
+	"couronne_givre": {"n": "Couronne de givre", "type": "bijou", "a": 22, "d": 16, "pv": 80, "prix": 30000, "rang": 9, "legende": true},
+	"miroir_neige": {"n": "Miroir des neiges", "type": "bijou", "d": 34, "pm": 60, "prix": 30000, "rang": 9, "legende": true},
+	"griffe_dragon": {"n": "Griffe du dragon", "type": "arme", "a": 116, "prix": 30000, "rang": 9, "legende": true},
+	"trident_corail": {"n": "Trident de corail", "type": "arme", "a": 98, "pv": 100, "prix": 30000, "rang": 9, "legende": true},
+	"sceptre_lune": {"n": "Sceptre de la lune", "type": "arme", "a": 106, "pm": 80, "prix": 30000, "rang": 9, "legende": true},
+	"armure_prisme": {"n": "Armure de prisme", "type": "tenue", "d": 96, "pv": 380, "prix": 30000, "rang": 9, "legende": true},
+	"couronne_secrets": {"n": "Couronne des dix-huit secrets", "type": "bijou", "a": 40, "d": 30, "pv": 200, "pm": 100, "rech": 0.2, "prix": 30000, "rang": 9, "legende": true},
 }
 const TYPES := {"arme": "Bâton", "tenue": "Tenue", "bijou": "Bijou"}
 
@@ -38,7 +58,7 @@ static func butin_coffre(niv: int, rng: RandomNumberGenerator) -> Dictionary:
 		var bijoux := []
 		for id in EQUIPEMENTS:
 			var e: Dictionary = EQUIPEMENTS[id]
-			if String(e.type) == "bijou" and int(e.rang) <= 2 + niv / 8: bijoux.append(id)
+			if String(e.type) == "bijou" and not e.has("legende") and int(e.rang) <= 2 + niv / 8: bijoux.append(id)
 		if not bijoux.is_empty(): b["equipement"] = bijoux[rng.randi() % bijoux.size()]
 	return b
 

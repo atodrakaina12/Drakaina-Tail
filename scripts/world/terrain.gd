@@ -53,6 +53,21 @@ func setup(quality: int) -> void:
 	cs.shape = shape; cs.scale = Vector3(PSTEP, 1.0, PSTEP)
 	body.add_child(cs)
 
+var _hd_actif := false
+## les sols en 4096 points (motifs de 5 à 14 m, presque sans répétition) et la carte du lointain, ou ceux d'avant
+func matieres(hd: bool) -> void:
+	hd = hd and Hd.presente()
+	if hd == _hd_actif: return
+	_hd_actif = hd
+	var f := "res://assets/hd/%s.png" if hd else "res://assets/terrain/%s.png"
+	mat.set_shader_parameter("couches_alb", load(f % ("sols_alb_ht" if hd else "couches_alb_ht")))
+	mat.set_shader_parameter("couches_nrm", load(f % ("sols_nrm_rgh" if hd else "couches_nrm_rgh")))
+	mat.set_shader_parameter("macro", load("res://assets/hd/macro.png" if hd else "res://assets/monde/macro.png"))
+	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/hd/couches_hd.json" if hd else "res://assets/terrain/couches.json"))
+	var t := PackedFloat32Array()
+	for c in info.couches: t.append(float(c.taille_m))
+	mat.set_shader_parameter("taille", t)
+
 func set_quality(q: int) -> void:
 	split_k = [1.6, 2.0, 2.4, 2.8][clampi(q, 0, 3)]
 	last = Vector2(1e9, 1e9)

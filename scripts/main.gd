@@ -13,7 +13,7 @@ var eaux: Eaux
 var ponts: Ponts
 var villes: Villes
 var sites: Sites
-const VERSION_JEU := "Version 3.2.0"
+const VERSION_JEU := "Version 3.3.0"
 var etat := "jeu"                   # « titre », « creation » ou « jeu »
 var titre: EcranTitre
 var creation: Creation
@@ -30,6 +30,8 @@ var combat: Combat                 # le combat, la magie, les monstres (étape 1
 var quetes: Quetes                 # les quêtes (étape 15)
 var journal: Journal               # J : le journal des quêtes
 var commerces: Commerces           # épiciers, armuriers, auberges, coches (étape 16)
+var secrets: LieuxSecrets         # les lieux cachés du royaume (3.3)
+var details: Details              # les petits détails autour du joueur (3.3)
 var coffres: Coffres               # les coffres des donjons
 var boutique: Boutique             # la boutique ouverte
 var menu_mage: MenuMage            # I : sac, équipement, personnage
@@ -271,6 +273,8 @@ func _ready():
 	commerces.setup(self)
 	coffres = Coffres.new(); coffres.name = "Coffres"; add_child(coffres)
 	coffres.setup(self)
+	secrets = LieuxSecrets.new(); secrets.name = "LieuxSecrets"; add_child(secrets); secrets.setup(self)
+	details = Details.new(); details.name = "Details"; add_child(details); details.setup(self)
 	Compte.interdit = test != "" or vue != ""
 	compte = Compte.new(); compte.name = "Compte"; add_child(compte)
 	social = Social.new(); social.name = "Social"; add_child(social)
@@ -409,7 +413,7 @@ func _creation_terminee(p: Dictionary) -> void:
 	_entrer_en_jeu()
 	combat.activer(p, {})
 	quetes.depuis_dict({})
-	coffres.depuis_dict({})
+	coffres.depuis_dict({}); secrets.depuis([])
 	var d := _depart_guilde()
 	teleport(d[0].x, d[0].z)
 	rig.yaw = atan2(-(d[1] as Vector3).x, -(d[1] as Vector3).z)
@@ -429,6 +433,7 @@ func _continuer() -> void:
 	combat.activer(perso_actuel, sv.get("heros", {}) if sv.get("heros", {}) is Dictionary else {})
 	quetes.depuis_dict(sv.get("quetes", {}) if sv.get("quetes", {}) is Dictionary else {})
 	coffres.depuis_dict(sv.get("coffres", {}) if sv.get("coffres", {}) is Dictionary else {})
+	secrets.depuis(sv.get("secrets", []))
 	var pos = sv.get("position", null)
 	if pos is Array and (pos as Array).size() >= 3: teleport(float(pos[0]), float(pos[2]))
 	else:
@@ -482,6 +487,7 @@ func _sauver() -> void:
 	if combat and combat.actif: d["heros"] = combat.heros.vers_dict()
 	if quetes: d["quetes"] = quetes.vers_dict()
 	if coffres: d["coffres"] = coffres.vers_dict()
+	if secrets: d["secrets"] = secrets.vers_dict()
 	Sauvegarde.enregistrer(d)
 	if compte and compte.logged() and not compte.offline:
 		var e: Dictionary = Sauvegarde._vers_json(d)
@@ -595,7 +601,7 @@ func _fin_dialogue() -> void:
 
 # ---------------------------------------------------------------- donjons
 func _monde_visible(v: bool) -> void:
-	for nd in [terrain, eaux, ponts, couvert, foret, villes, sites, habitants]:
+	for nd in [terrain, eaux, ponts, couvert, foret, villes, sites, habitants, secrets, details]:
 		if nd: nd.visible = v
 
 func _placer(p: Vector3, regard: Vector3) -> void:
@@ -646,7 +652,7 @@ func entrer_batiment(e: Dictionary, options := {}) -> void:
 	_dehors = seuil + (e.dehors as Vector3) * 0.75; _dehors_regard = e.dehors
 	var ici := WD.lieu_proche(seuil.x, seuil.z, 900.0)
 	var def := {"id": Interieur.id_de(b), "nom": String(Interieur.NOMS.get(genre, "Maison")), "genre": genre, "theme": "interieur", "bat": b, "nuit": sky.night_factor(),
-		"lieu": String(ici.get("n", "")), "notre": Vector2(seuil.x - float(WD.lieu("magnolia").x), seuil.z - float(WD.lieu("magnolia").z)).length() < 900.0}
+		"lieu": String(ici.get("n", "")), "rumeur": secrets.rumeur(seuil) if secrets and genre in ["taverne", "guilde", "bibliotheque", "maison"] and hash(Interieur.id_de(b)) % 10 < (4 if genre == "maison" else 10) else "", "notre": Vector2(seuil.x - float(WD.lieu("magnolia").x), seuil.z - float(WD.lieu("magnolia").z)).length() < 900.0}
 	def.merge(options)
 	var it := Interieur.new(); it.name = "Interieur"; add_child(it)
 	donjon = it
@@ -680,6 +686,37 @@ func entrer_batiment(e: Dictionary, options := {}) -> void:
 	if sons: SonsMonde.ui("ouvrir")
 	_toast(String(def.nom) + ("  ·  " + String(def.lieu) if String(def.lieu) != "" else ""))
 
+## une bouche de grotte cachée : le lieu secret derrière (scripts/world/lieu_secret.gd)
+func entrer_secret(s: Dictionary) -> void:
+	if donjon: return
+	if deplacements: deplacements.quitter_tout(player.global_position)
+	var nouveau: bool = not secrets.trouves.has(String(s.id))
+	_dehors = secrets.pos(s) + secrets.devant(s) * 2.6; _dehors_regard = secrets.devant(s)
+	var it := LieuSecret.new(); it.name = "LieuSecret"; add_child(it); donjon = it
+	it.construire({"id": String(s.id), "nom": String(s.nom), "genre": "secret", "theme": "interieur", "theme_secret": String(s.theme), "secret_lieu": s, "lieu": ""}, Vector3(roundf(float(s.x)), -2600.0, roundf(float(s.z))))
+	# la grande barrière ne se relève pas une fois le trésor pris
+	if coffres and (coffres.ouverts.get(String(s.id), {}) as Dictionary).has(0): it.ouvrir_tout()
+	it.sortie.connect(func(): _sortir_donjon.call_deferred(true))
+	it.rune_touchee.connect(func(n: int):
+		SonsMonde.ui("valider")
+		if n < 3: _toast("La rune s'éveille… Encore %d." % (3 - n)))
+	it.barriere_tombee.connect(func():
+		_toast("Les trois runes répondent : la barrière tombe !")
+		if combat: combat.son("victoire", player.global_position, -2.0))
+	_monde_visible(false)
+	_etape("dans un lieu secret (%s)" % String(s.theme))
+	sky.sous_terre = true; sky.ambiance_donjon = it.ambiance; sky.exposition_sous_terre = 1.3
+	player.sous_terre = true; Interieur.couche(player, true); _indice_dit = true; rig.dist_max = 99.0
+	_placer.call_deferred(it.depart, it.regard)
+	player.facing = atan2(it.regard.x, it.regard.z)
+	if player.actor: player.actor.rotation.y = player.facing
+	if combat: combat.entrer_donjon.call_deferred(it, _dehors)
+	if coffres: coffres.entrer.call_deferred()
+	_fondu()
+	secrets.trouves[String(s.id)] = true
+	if nouveau: _toast("LIEU SECRET DÉCOUVERT : %s  (%d sur %d). Trois runes gardent son trésor." % [String(s.nom), secrets.nb(), secrets.liste.size()])
+	else: _toast(String(s.nom))
+
 var _indice_dit := false
 ## ce que l'on peut faire ici : la chose la plus proche (porte, habitant, meuble suspect)
 func _chose_proche() -> Dictionary:
@@ -712,7 +749,8 @@ func _tick_interieur(delta: float) -> void:
 
 func _sortir_donjon(replacer := true) -> void:
 	if donjon == null: return
-	var batiment := donjon is Interieur
+	var batiment: bool = donjon is Interieur and not (donjon is LieuSecret)
+	if donjon is LieuSecret: Interieur.couche(player, false)
 	if batiment: Interieur.couche(player, false); rig.dist_max = 99.0
 	if combat: combat.sortir_donjon()
 	if coffres: coffres.sortir()
@@ -750,6 +788,10 @@ func _precharger() -> void:
 		for nom in Actor.MODELS: if Actor.modele_dispo(nom): _precharge.append(String(Actor.MODELS[nom]))
 		_precharge.append(Monture.MODELE)
 		for nom in Interieur.MEUBLES: _precharge.append(Interieur.DOSSIER + nom + ".glb")
+		for dos: String in ["rues", "secrets"]:
+			for f in DirAccess.get_files_at("res://assets/" + dos):
+				var g := f.trim_suffix(".import").trim_suffix(".remap")
+				if g.ends_with(".glb") and not _precharge.has("res://assets/%s/%s" % [dos, g]): _precharge.append("res://assets/%s/%s" % [dos, g])
 		var vus := {}
 		for id in Bestiaire.M:
 			var md := String((Bestiaire.M[id] as Dictionary).get("modele", ""))
@@ -765,6 +807,7 @@ func _precharger() -> void:
 	if ps == null: return
 	if p == Monture.MODELE: Monture._scene = ps
 	elif p.begins_with(Interieur.DOSSIER): Interieur._modeles[p.get_file().get_basename()] = ps
+	elif p.begins_with("res://assets/rues/") or p.begins_with("res://assets/secrets/"): Interieur._modeles[p.trim_prefix("res://assets/").trim_suffix(".glb")] = ps
 	elif p.begins_with("res://assets/monstres/"): Monstre._scenes[p.get_file().get_basename()] = ps
 	else:
 		for nom in Actor.MODELS:
@@ -801,6 +844,8 @@ func _process(delta: float) -> void:
 		return
 	terrain.update_view(cp)
 	terrain.update_physics(player.global_position)
+	if secrets: secrets.maj(delta, cp)
+	if details and etat != "creation": details.maj(delta, cp)
 	if etat == "jeu" and habitants:
 		habitants.nuit = sky.hour > 21.5 or sky.hour < 6.0
 		habitants.update(player.global_position, delta)
@@ -870,6 +915,8 @@ func _unhandled_input(e: InputEvent) -> void:
 			if dialogue.ouvert(): SonsMonde.ui("suite")
 		else:
 			var h: Habitants.Habitant = habitants.proche(player.global_position) if habitants else null
+			var sc: Dictionary = secrets.proche(player.global_position) if player.boat == null and player.mount == null else {}
+			if not sc.is_empty() and h == null: entrer_secret(sc); return
 			var po: Dictionary = villes.porte_proche(player.global_position) if player.boat == null and player.mount == null else {}
 			if h and player.boat == null and (po.is_empty() or h.global_position.distance_to(player.global_position) < 1.6 or h.def.has("pnj") or h.def.has("commerce")): _parler(h)
 			elif not po.is_empty(): entrer_batiment(po)
@@ -1086,6 +1133,7 @@ func _toggle_map() -> void:
 	rig.menu_open = map_ui.visible
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if map_ui.visible else Input.MOUSE_MODE_CAPTURED
 	if map_ui.visible:
+		carte.secrets = secrets.liste.filter(func(x): return secrets.trouves.has(String(x.id)))
 		carte.ouvrir(_pos_carte(), player.facing, quetes.marqueurs_carte() if quetes and etat == "jeu" else [])
 		SonsMonde.ui("ouvrir")
 
@@ -1125,6 +1173,7 @@ func _vue_carte(nm: String, path: String) -> void:
 	_monde_visible(true)
 
 func _run_vue() -> void:
+	terrain.matieres(Hd.presente())
 	hud.visible = false; help.visible = false
 	# captures : la lumière du ciel suit tout de suite les changements d'heure
 	sky.env.sky.process_mode = Sky.PROCESS_MODE_REALTIME
@@ -1144,6 +1193,9 @@ func _run_vue() -> void:
 func _one_vue(nm: String, path: String) -> void:
 	if nm.begins_with("carte"):
 		await _vue_carte(nm, path)
+		return
+	if nm.begins_with("secret:"):
+		await _vue_secret(nm, path)
 		return
 	if nm.begins_with("interieur:"):
 		await _vue_interieur(nm, path)
@@ -1529,6 +1581,27 @@ func _vue_boutique(nm: String, path: String) -> void:
 	get_viewport().get_texture().get_image().save_png(path)
 	print("vue enregistrée : ", path)
 
+## capture d'un lieu secret : « secret:<n>[:dehors] »
+func _vue_secret(nm: String, path: String) -> void:
+	var q := nm.split(":"); var s: Dictionary = secrets.liste[int(q[1])]
+	sky.frozen = true; sky.hour = 9.5
+	var dedans := q.size() < 3
+	if dedans: entrer_secret(s)
+	else:
+		var p: Vector3 = secrets.pos(s); var d: Vector3 = secrets.devant(s)
+		terrain.matieres(Hd.presente()); player.visible = false
+		terrain.update_physics(p, true); player.global_position = p + d * 5.0 + Vector3(0, 0.3, 0)
+		flying = true; fly_cam.current = true; fly_cam.look_at_from_position(p + d * 11.0 + Vector3(0, 3.6, 0) + Vector3(-d.z, 0, d.x) * 3.0, p + Vector3(0, 1.0, 0))
+	await get_tree().process_frame
+	player.frozen = true
+	if dedans: rig.cam.current = true
+	for i in frames + (20 if dedans else 6):
+		if dedans: rig.yaw = atan2(-donjon.regard.x, -donjon.regard.z) + 0.12
+		await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png(path); print("vue enregistrée : ", path)
+	flying = false
+	if dedans: _sortir_donjon(false)
+
 ## capture dans un bâtiment : « interieur:<genre>[:secret] », avec le mage du joueur
 func _vue_interieur(nm: String, path: String) -> void:
 	var q := nm.split(":")
@@ -1604,6 +1677,10 @@ func _run_test() -> void:
 		return
 	if test == "murs":
 		await _test_murs()
+		get_tree().quit()
+		return
+	if test == "secrets":
+		await _test_secrets()
 		get_tree().quit()
 		return
 	if test == "reglages":
@@ -2895,6 +2972,70 @@ func _test_reglages() -> void:
 	Reglages.depuis({"plein_ecran": true, "qualite": 1, "vsync": false, "images_max": 60, "definition": 100, "sensibilite": 1.5, "inverser": true})
 	if int(Reglages.valeurs.ecran) != 1 or int(Reglages.valeurs.synchro) != 0 or int(Reglages.valeurs.herbe) != 1 or bool(Reglages.valeurs.reflets): print("ÉCHEC : ancien fichier"); ok = false
 	print("TEST REGLAGES : ", "OK" if ok else "ÉCHEC")
+
+## les lieux secrets : l'entrée est à pied sec et à portée, tout est accessible, l'énigme protège bien le trésor
+func _test_secrets() -> void:
+	var ok := true; var H: Heros = combat.heros; var tres := {}
+	var ev := InputEventAction.new(); ev.action = "interagir"; ev.pressed = true
+	etat = "jeu"; habitants.vider()
+	for s: Dictionary in secrets.liste:
+		var pb := []; var p: Vector3 = secrets.pos(s); var dv: Vector3 = secrets.devant(s)
+		if not Objets.EQUIPEMENTS.has(String(s.tresor)) or tres.has(s.tresor): pb.append("trésor inconnu ou en double")
+		tres[s.tresor] = true
+		terrain.update_physics(p, true); secrets._t = 0.0; secrets.maj(1.0, p)
+		var q := p + dv * 2.4; player.global_position = Vector3(q.x, WD.h0(q.x, q.z) + 0.3, q.z); player.velocity = Vector3.ZERO
+		await get_tree().create_timer(0.3).timeout
+		if absf(player.global_position.y - p.y) > 2.4: pb.append("devant l'entrée : %.1f m" % (player.global_position.y - p.y))
+		var rue := _explorer(player.global_position, 900)
+		if rue.size() < 400: pb.append("coincé devant l'entrée (%d pas)" % rue.size())
+		var t0 := Time.get_ticks_msec()
+		_unhandled_input(ev)
+		if not (donjon is LieuSecret): print("ÉCHEC : ", s.nom, " : E n'ouvre pas ", pb); ok = false; continue
+		var dt := Time.get_ticks_msec() - t0; var it := donjon as LieuSecret
+		await get_tree().create_timer(0.5).timeout
+		if not player.is_on_floor(): pb.append("arrivée dans le vide")
+		if rig.cam.global_position.distance_to(player.global_position) > 7.0: pb.append("caméra perdue")
+		if it.coffres.size() < 3: pb.append("%d coffres" % it.coffres.size())
+		var vus := _explorer(it.depart)
+		for x: Dictionary in it.inter: if not x.has("barriere") and not _atteint(vus, x.p, float(x.r) - 0.1): pb.append("« %s » inaccessible" % String(x.t))
+		for i in range(1, it.coffres.size()): if not _atteint(vus, it.coffres[i], 2.0): pb.append("petit coffre inaccessible")
+		if _atteint(vus, it.coffres[0], 1.9): pb.append("le trésor est ouvert d'avance")
+		player.global_position = it.coffres[0] + Vector3(0, 0.3, 1.5); await get_tree().physics_frame
+		if coffres.proche() == 0: pb.append("le grand coffre s'ouvre sans l'énigme")
+		for k in 3:
+			for x: Dictionary in it.inter.duplicate():
+				if not x.has("rune"): continue
+				player.global_position = (x.p as Vector3) + ((it.origine - (x.p as Vector3)) * Vector3(1, 0, 1)).normalized() * 1.1 + Vector3(0, 0.4, 0); await get_tree().physics_frame
+				_unhandled_input(ev); break
+		if it.runes != 3 or it.verrou != -1: pb.append("l'énigme ne se résout pas (%d)" % it.runes)
+		await get_tree().create_timer(0.2).timeout
+		vus = _explorer(it.depart)
+		if not _atteint(vus, it.coffres[0], 2.0): pb.append("grand trésor inaccessible")
+		var j0: int = H.joyaux
+		player.global_position = it.coffres[0] + Vector3(0, 0.3, 1.5); await get_tree().physics_frame
+		_unhandled_input(ev)
+		if H.joyaux < j0 + 4000 or int(H.sac.get(String(s.tresor), 0)) != 1: pb.append("pas de récompense")
+		print("%-30s %-8s %3d objets %2d lumières %4d ms %5d pas +%d joyaux · %s  %s" % [s.nom, s.theme, it.nb_meubles, it.nb_lumieres, dt, vus.size(), H.joyaux - j0, Objets.EQUIPEMENTS[s.tresor].n, "OK" if pb.is_empty() else "ÉCHEC : " + ", ".join(pb)])
+		if not pb.is_empty(): ok = false
+		_sortir_donjon(true); await get_tree().create_timer(0.25).timeout
+		if absf(player.global_position.y - p.y) > 3.0: print("   ÉCHEC : sortie mal placée"); ok = false
+	if int(H.sac.get("couronne_secrets", 0)) != 1: print("ÉCHEC : pas de couronne des secrets"); ok = false
+	var tt = JSON.parse_string(JSON.stringify(secrets.vers_dict())); secrets.depuis([]); secrets.depuis(tt)
+	if secrets.nb() != secrets.liste.size(): print("ÉCHEC : enregistrement"); ok = false
+	# on revient : la barrière reste baissée
+	entrer_secret(secrets.liste[0]); if (donjon as LieuSecret).verrou != -1: print("ÉCHEC : barrière relevée"); ok = false
+	_sortir_donjon(true); secrets.depuis([]); await get_tree().create_timer(0.3).timeout
+	print("rumeur à Magnélia : ", secrets.rumeur(Vector3(-4224, 0, -248)))
+	# les petits détails en ville, puis en forêt
+	var po: Dictionary = villes.portes[0]; terrain.update_physics(po.p, true); player.global_position = (po.p as Vector3) + (po.dehors as Vector3) * 2.0
+	var ici_d := player.global_position; details.vider(); details.nb_objets = 0; var t1 := Time.get_ticks_usec(); var pire := 0
+	for k in 240:
+		var a := Time.get_ticks_usec(); details.maj(0.05, ici_d); pire = maxi(pire, Time.get_ticks_usec() - a)
+		if k % 20 == 0: await get_tree().process_frame
+	print("détails en ville : %d portes, %d objets, %d lanternes ; pire image %.1f ms, moyenne %.2f ms" % [details._portes.size(), details.nb_objets, details._lampes.size(), pire / 1000.0, (Time.get_ticks_usec() - t1) / 240000.0])
+	if details.nb_objets < 8 or details._portes.size() < 5: print("ÉCHEC : pas de détails en ville"); ok = false
+	details.vider()
+	print("TEST SECRETS : ", "OK" if ok else "ÉCHEC")
 
 func _test_interieurs() -> void:
 	var ok := true

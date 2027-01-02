@@ -21,6 +21,7 @@ static var _modeles := {}
 static var _boites := {}
 static var _matieres := {}
 static var _tailles := {}
+static var _hd := {}                # les matières qui existent en haute définition
 
 var genre := "maison"
 var bat := {}
@@ -31,6 +32,7 @@ var nuit := 0.0
 var secret := {}               # {ouvert, noeud, vers: Vector3, indice: Vector3}
 var _lots := {}                # matière -> [sommets, normales, uv, tangentes]
 var _bois := Color(0.6, 0.43, 0.3)
+var _rumeur := ""
 var _tissu := Color(0.6, 0.15, 0.15)
 var _lum: Array[OmniLight3D] = []
 var _ombres := 0
@@ -98,20 +100,29 @@ static func matiere(nom: String) -> StandardMaterial3D:
 	if _tailles.is_empty():
 		var j = JSON.parse_string(FileAccess.get_file_as_string(DOSSIER + "mat/matieres.json"))
 		if j is Dictionary: _tailles = j
+		if Hd.voulue():
+			var h = JSON.parse_string(FileAccess.get_file_as_string("res://assets/hd/mat/matieres_hd.json"))
+			if h is Dictionary: _hd = h
 	var parts := nom.split("#")           # « wall_oak#8a6040 » : la matière ramenée à cette couleur moyenne
 	var base := parts[0]
 	var m := StandardMaterial3D.new()
-	var p := DOSSIER + "mat/" + base
-	if ResourceLoader.exists(p + "_alb.webp"): m.albedo_texture = load(p + "_alb.webp")
-	if ResourceLoader.exists(p + "_nrm.webp"):
-		m.normal_enabled = true; m.normal_texture = load(p + "_nrm.webp"); m.normal_scale = 1.0
-	if ResourceLoader.exists(p + "_orm.webp"):
-		var orm: Texture2D = load(p + "_orm.webp")
+	var fin := _hd.has(base)
+	if not fin and base.begins_with("g_"): base = {"g_neige": "wall_plaster_white", "g_sol": "floor_concrete", "g_sable": "wall_plaster_clay", "g_herbe": "floor_concrete", "g_galets": "floor_concrete"}.get(base, "wall_stone")
+	var p := ("res://assets/hd/mat/" if fin else DOSSIER + "mat/") + base
+	var ext := ".png" if fin else ".webp"
+	if ResourceLoader.exists(p + "_alb" + ext): m.albedo_texture = load(p + "_alb" + ext)
+	if ResourceLoader.exists(p + "_nrm" + ext):
+		m.normal_enabled = true; m.normal_texture = load(p + "_nrm" + ext); m.normal_scale = 1.0
+	if ResourceLoader.exists(p + "_orm" + ext):
+		var orm: Texture2D = load(p + "_orm" + ext)
 		m.roughness_texture = orm; m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 		m.roughness = 1.0
 	else: m.roughness = 0.85
 	m.metallic_specular = 0.3
-	var inf: Dictionary = _tailles.get(base, {"t": [1.0, 1.0], "c": [0.5, 0.5, 0.5]})
+	var inf: Dictionary = (_hd if fin else _tailles).get(base, {"t": [1.0, 1.0], "c": [0.5, 0.5, 0.5]})
+	# une photo plus fine garde la couleur moyenne de la matière qu'elle remplace
+	if fin and parts.size() < 2 and _tailles.has(base):
+		var c0: Array = _tailles[base].c; parts.append(Color(c0[0], c0[1], c0[2]).to_html(false))
 	var t: Array = inf.t
 	m.uv1_scale = Vector3(1.0 / float(t[0]), 1.0 / float(t[1]), 1.0)
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
@@ -281,7 +292,7 @@ func _fenetre(o: Vector3, d: Vector3, n: Vector3, b: Array, _h: float) -> void:
 # ---------------------------------------------------------------- meubles
 static func _modele(nom: String) -> PackedScene:
 	if not _modeles.has(nom):
-		var p := DOSSIER + nom + ".glb"
+		var p := DOSSIER + nom + ".glb" if not "/" in nom else "res://assets/" + nom + ".glb"
 		_modeles[nom] = load(p) if ResourceLoader.exists(p) else null
 	return _modeles[nom]
 
@@ -666,6 +677,8 @@ func _quelquun(c: Vector3, yaw: float, nom_role: String, lignes: Array, commerce
 	if f: look["coiffure"] = ["", "fille_mi", "vita"][_rng.randi() % 3]; look["tenue"] = ["", "aventuriere", "legere", "veste_f"][_rng.randi() % 4]
 	else: look["tenue"] = ["", "courte", "manteau"][_rng.randi() % 3]
 	var nom := String(pr[_rng.randi() % pr.size()])
+	if commerce == null and String(def.get("rumeur", "")) != "" and not def.has("rumeur_dite"):
+		lignes = lignes + [String(def.rumeur)]; def["rumeur_dite"] = true
 	var d := {"id": String(def.id) + "_h%d" % gens.size(), "n": nom + (", " + nom_role if nom_role != "" else ""), "r": "habitant", "x": 0.0, "z": 0.0, "a": yaw, "look": look, "lignes": lignes}
 	if commerce != null: d["commerce"] = commerce
 	var h := Habitants.Habitant.new(); add_child(h); h.setup(d, Vector3.ZERO)

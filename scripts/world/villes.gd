@@ -26,6 +26,7 @@ var corps_carreaux := {}
 var liste := []                # bâtiments chargés (pour les tests)
 var portes := []               # portes où l'on entre : {p (seuil), dehors, type, b}
 var _portes_case := {}         # case de 32 m -> [indice]
+var cheminees := {}            # case de 32 m -> [haut des cheminées]
 var resume := []               # pour les sons : {id, cx, cz, r, marches} de chaque ville
 
 class Lot:
@@ -49,6 +50,13 @@ func _porte(b: Dictionary, p: Vector3, base: float, dehors: Vector3) -> void:
 	_portes_case[k].append(portes.size())
 	portes.append({"p": q, "dehors": dehors.normalized(), "b": b})
 
+func cheminees_proches(p: Vector3, r: float) -> Array:
+	var o := []; var k := Vector2i(floori(p.x / 32.0), floori(p.z / 32.0)); var n := ceili(r / 32.0)
+	for dx in range(-n, n + 1):
+		for dz in range(-n, n + 1):
+			for q: Vector3 in cheminees.get(k + Vector2i(dx, dz), []): if Vector2(q.x - p.x, q.z - p.z).length() < r: o.append(q)
+	return o
+
 ## la porte la plus proche, à portée de main (vide sinon)
 func porte_proche(p: Vector3, r := 1.9) -> Dictionary:
 	var best := {}; var bd := r
@@ -63,10 +71,16 @@ func porte_proche(p: Vector3, r := 1.9) -> Dictionary:
 				if d < bd and absf(q.y - p.y) < 1.6: bd = d; best = e
 	return best
 
+## le grain et le relief photographiés des murs (matières haute définition) ; sans elles, les façades restent comme avant
+static func facades(m: ShaderMaterial) -> void:
+	var t: TextureLayered = load("res://assets/hd/facades.png") if Hd.voulue() else null
+	m.set_shader_parameter("facades", t); m.set_shader_parameter("avec_grain", 1.0 if t else 0.0)
+
 func setup(foret: Node) -> void:
 	var t0 := Time.get_ticks_msec()
 	mat = ShaderMaterial.new(); mat.shader = load("res://shaders/batiment.gdshader")
 	mat.set_shader_parameter("bruit", load("res://assets/terrain/bruit.png"))
+	facades(mat)
 	for f in DirAccess.get_files_at("res://assets/villes"):
 		if not f.ends_with(".json"): continue
 		var d = JSON.parse_string(FileAccess.get_file_as_string("res://assets/villes/" + f))
@@ -429,6 +443,10 @@ func _maison(b: Dictionary) -> void:
 		var cc := c + rx * (k * 2.0 - 1.0) * 0.8 + rz * 0.25
 		_style(PIERRE, 0, 0, 0, 0.7, graine)
 		_boite(cc, rx.normalized() * 0.32, rz.normalized() * 0.32, haut + hroof * 0.5, haut + hroof + 0.9, base)
+		if int(b.graine) % 3 != 0:
+			var kc := Vector2i(floori(cc.x / 32.0), floori(cc.z / 32.0))
+			if not cheminees.has(kc): cheminees[kc] = []
+			cheminees[kc].append(Vector3(cc.x, haut + hroof + 1.0, cc.z))
 	_collision_boite(c, hx, hz, bas, haut + hroof * 0.6)
 
 # ---------------------------------------------------------------- hôtel de ville

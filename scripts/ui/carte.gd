@@ -13,6 +13,7 @@ var zoom := 1.0
 var centre := Vector2(0.5, 0.5)          # point de la carte (0..1) au milieu de la vue
 var joueur := Vector3.ZERO
 var cap := 0.0                           # direction du joueur (comme player.facing)
+var secrets: Array = []        # les lieux secrets trouvés
 var marques: Array = []                  # [[Vector3 monde, Color, texte], …] (quêtes)
 var vue: Control
 var _noms := {}                          # régions et mers (assets/ui/carte_noms.json)
@@ -290,6 +291,14 @@ func _dessiner() -> void:
 		var t: String = nl[0]
 		var col := Color(0.35, 0.08, 0.04) if t == "capitale" else (Color(0.08, 0.08, 0.08) if t in ["ville", "port", "village"] else (Color(0.24, 0.08, 0.36) if t == "guilde" else Color(0.43, 0.08, 0.08)))
 		_texte(Vector2(nl[1].x, nl[1].y + nl[5]), nl[2], nl[3], nl[4], col, Color(1.0, 0.98, 0.94, 0.85), 4)
+	# les lieux secrets déjà trouvés : une étoile dorée
+	for ls: Dictionary in secrets:
+		var p := uv_vers_vue(monde_vers_uv(float(ls.x), float(ls.z)))
+		if not vr.has_point(p): continue
+		var et := PackedVector2Array()
+		for k in 10: et.append(p + Vector2(0, -8.0 if k % 2 == 0 else -3.4).rotated(TAU * k / 10.0))
+		vue.draw_colored_polygon(et, Color(1.0, 0.82, 0.25)); vue.draw_polyline(et + PackedVector2Array([et[0]]), Color(0.25, 0.12, 0.02), 1.4, true)
+		if zoom >= 1.8: _texte(p + Vector2(0, 21), String(ls.nom), _f_gras, int(13 * gros), Color(0.5, 0.28, 0.0), Color(1, 0.98, 0.9, 0.9), 4)
 	# quêtes : ! (à prendre) et ◆ (suivie)
 	for i in marques.size():
 		var m: Array = marques[i]

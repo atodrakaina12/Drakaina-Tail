@@ -3,3 +3,5 @@
 __pycache__/
 tools/gen/gen_monde
 override.cfg
+assets/hd/**/*.png
+assets/hd/*.png

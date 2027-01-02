@@ -9,6 +9,8 @@ render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 // à petits bois et volets, portes ; la nuit, une partie des fenêtres s'allume.
 
 uniform sampler2D bruit : filter_linear_mipmap, repeat_enable;
+uniform sampler2DArray facades : filter_linear_mipmap_anisotropic, repeat_enable;   // RG relief, B grain, A rugosité
+uniform float avec_grain = 0.0;
 global uniform float night;
 varying vec3 wp;
 varying flat vec4 st;
@@ -378,6 +380,37 @@ void fragment() {
 		emis = c0 * (0.9 + 0.5 * f) * 1.8;
 		rough = 0.1; spec = 0.9;
 	}
+	// ---- le grain des matières (photos) : crépi, pierre, bois, tuile ; sur deux plans verticaux et à plat
+	vec3 vn = NORMAL;
+	if (avec_grain > 0.5) {
+		float dv = length(VERTEX);
+		float gf = 1.0 - smoothstep(45.0, 110.0, dv);
+		if (gf > 0.01) {
+			bool mur_f = genre == 0 || genre == 3;
+			bool vitre = rough < 0.3;
+			float lum = dot(col, vec3(0.33));
+			float tr = genre == 1 ? 3.0 : (genre == 4 ? 2.0 : (genre == 2 || genre == 5 ? 1.0 : 0.0));
+			float ech = 7.0;
+			if (mur_f) {
+				if (uv.y < 0.45 || (uv.y < 3.4 && (bits & 1) != 0 && (bits & 48) == 0) || coul / 8 == 8) tr = 1.0;
+				if (coul / 8 == 9 || lum < 0.13) tr = 2.0;
+			}
+			if (genre == 1 && coul % 8 == 4) tr = 2.0;
+			if (tr == 1.0) ech = 5.0; else if (tr == 2.0) ech = 2.8; else if (tr == 3.0) ech = 4.0;
+			if (!vitre && genre != 6) {
+				vec3 t = dFdx(VERTEX), b = dFdy(VERTEX); vec2 du = dFdx(uv), dv2 = dFdy(uv);
+				vec4 g = texture(facades, vec3(uv / ech * vec2(1.0, -1.0) + vec2(info.y * 3.7, 0.0), tr));
+				vec3 T = normalize(t * dv2.y - b * du.y + 1e-9), B = normalize(b * du.x - t * dv2.x + 1e-9);
+				float det = du.x * dv2.y - du.y * dv2.x;
+				T *= sign(det); B *= sign(det);
+				vec2 nx = (g.rg * 2.0 - 1.0) * (tr == 1.0 ? 1.3 : 0.9) * gf;
+				if (abs(det) > 1e-12) vn = normalize(NORMAL + T * nx.x + B * nx.y);
+				col *= mix(1.0, clamp(g.b * 2.0, 0.35, 1.7), 0.75 * gf);
+				rough = mix(rough, clamp(rough * (0.6 + 0.5 * g.a), 0.2, 1.0), gf);
+			}
+		}
+	}
+	NORMAL = vn;
 	ALBEDO = col;
 	ROUGHNESS = rough;
 	SPECULAR = spec;

@@ -323,6 +323,8 @@ func tick(delta: float) -> void:
 		elif jeu.etat == "jeu" and not jeu.flying and jeu.donjon == null:
 			if pl.boat:
 				t = Touches.nom("interagir") + " : accoster" if pl.boat.landing_point() != Vector3.INF else "Touches de déplacement : naviguer · approche-toi d'un rivage pour accoster"
+			elif pl.ride_t <= 0.0 and jeu.secrets and not jeu.secrets.proche(pl.global_position).is_empty():
+				t = Touches.nom("interagir") + " : se glisser dans l'ouverture"
 			elif pl.ride_t <= 0.0 and not jeu.villes.porte_proche(pl.global_position).is_empty():
 				t = Touches.nom("interagir") + " : entrer  ·  " + String(Interieur.NOMS.get(Interieur.genre_de(jeu.villes.porte_proche(pl.global_position).b), "Maison"))
 			elif pl.ride_t <= 0.0:
