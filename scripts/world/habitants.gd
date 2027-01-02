@@ -174,7 +174,7 @@ class Habitant extends Node3D:
 	func tick(delta: float, pj: Vector3) -> void:
 		if marque and marque.visible: marque.position.y = 2.55 * float(def.get("look", {}).get("taille", 1.0)) + sin(Time.get_ticks_msec() * 0.003) * 0.08
 		var d := global_position.distance_to(pj)
-		etiquette.visible = d < 10.0
+		etiquette.visible = d < 10.0 and bool(Reglages.valeurs.noms)
 		var r := d < 14.0
 		if r != _ressorts: _ressorts = r; acteur.set_lod(r)
 		var v := 0.0

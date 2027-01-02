@@ -54,7 +54,7 @@ func _ouvrir_reglages() -> void:
 	add_child(_reglages)
 	_reglages.construire(jeu)
 	_reglages.anchor_left = 0.5; _reglages.anchor_right = 0.5; _reglages.anchor_top = 0.5; _reglages.anchor_bottom = 0.5
-	_reglages.offset_left = -340; _reglages.offset_right = 340; _reglages.offset_top = -270; _reglages.offset_bottom = 270
+	_reglages.offset_left = -460; _reglages.offset_right = 460; _reglages.offset_top = -325; _reglages.offset_bottom = 325
 	_reglages.ferme.connect(func():
 		_reglages.queue_free(); _reglages = null
 		_pan.visible = true)

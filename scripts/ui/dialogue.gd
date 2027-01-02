@@ -65,8 +65,8 @@ func _afficher() -> void:
 	texte.text = String(lignes[k]).replace("{nom}", nom_joueur)
 	texte.visible_characters = 0
 	_lettres = 0.0
-	aide.text = "E : suite  (%d / %d)" % [k + 1, lignes.size()] if k < lignes.size() - 1 else "E : au revoir"
-	if k >= lignes.size() - 1 and choix.size() >= 2: aide.text = "E : %s   ·   R : %s" % [String(choix[0]).to_lower(), String(choix[1]).to_lower()]
+	aide.text = "%s : suite  (%d / %d)" % [Touches.nom("interagir"), k + 1, lignes.size()] if k < lignes.size() - 1 else Touches.nom("interagir") + " : au revoir"
+	if k >= lignes.size() - 1 and choix.size() >= 2: aide.text = "%s : %s   ·   R : %s" % [Touches.nom("interagir"), String(choix[0]).to_lower(), String(choix[1]).to_lower()]
 
 func _process(delta: float) -> void:
 	if not visible: return

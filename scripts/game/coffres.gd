@@ -78,7 +78,7 @@ func _process(dt: float) -> void:
 	_t -= dt
 	if _t > 0.0: return
 	_t = 0.3
-	if proche() >= 0: jeu.combat.info("E : ouvrir le coffre")
+	if proche() >= 0: jeu.combat.info(Touches.nom("interagir") + " : ouvrir le coffre")
 
 func vers_dict() -> Dictionary:
 	var d := {}

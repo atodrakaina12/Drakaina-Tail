@@ -198,6 +198,7 @@ func _setup_inputs():
 	for pair in [["sauter", JOY_BUTTON_A], ["sprint", JOY_BUTTON_LEFT_SHOULDER], ["carte", JOY_BUTTON_BACK], ["voler", JOY_BUTTON_Y], ["interagir", JOY_BUTTON_X], ["monture", JOY_BUTTON_B]]:
 		var e := InputEventJoypadButton.new(); e.button_index = pair[1]
 		InputMap.action_add_event(pair[0], e)
+	Touches.installer()
 
 func _ready():
 	# le nom du projet (« Drakaina Tail - Refonte ») reste tel quel : c'est lui qui range les parties sur l'ordinateur
@@ -285,6 +286,7 @@ func _ready():
 	joueurs.setup(self)
 	compte.session_changed.connect(_session_compte)
 	if not Compte.interdit: compte.boot()
+	Reglages.deja(quality); Reglages.essai = test != ""
 	if vue == "" and test == "": Reglages.appliquer(self)
 	if heure >= 0.0: sky.hour = heure
 	if nuages_test >= 0.0: sky.couverture = nuages_test
@@ -296,6 +298,34 @@ func _ready():
 		_ouvrir_titre()
 
 ## un monde de 32 km : la brume et la perspective aérienne sont réglées par le ciel (SkyCycle)
+func regler_interface() -> void:
+	var v: Dictionary = Reglages.valeurs
+	if help:
+		var T := func(a: String) -> String: return Touches.nom(a)
+		help.text = "%s %s %s %s : marcher · %s : courir · %s : sauter · %s : frapper · %s-%s : sorts · %s : potion · %s : éther · %s : esquiver · %s : cible · %s : parler, entrer · %s : quêtes · %s : sac · %s : amis · %s : discuter · %s : monture · %s : carte · Échap : menu" % [
+			T.call("avancer"), T.call("gauche"), T.call("reculer"), T.call("droite"), T.call("sprint"), T.call("sauter"), T.call("frapper").to_lower(), T.call("sort_1"), T.call("sort_4"), T.call("potion"), T.call("ether"),
+			T.call("esquiver").to_lower(), T.call("cible"), T.call("interagir"), T.call("journal"), T.call("sac"), T.call("social"), T.call("discuter"), T.call("monture"), T.call("carte")]
+		help.modulate.a = 1.0 if bool(v.aide) else 0.0
+	if hud: hud.modulate.a = 1.0 if bool(v.infos) else 0.0
+	if _ips == null and interface:
+		_ips = Label.new(); _ips.anchor_left = 1.0; _ips.anchor_right = 1.0; _ips.offset_left = -130; _ips.offset_right = -16; _ips.offset_top = 10
+		_ips.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; _ips.add_theme_font_size_override("font_size", 16)
+		_ips.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8)); _ips.add_theme_constant_override("outline_size", 5)
+		_ips.mouse_filter = Control.MOUSE_FILTER_IGNORE; _ips.process_mode = Node.PROCESS_MODE_ALWAYS; interface.add_child(_ips)
+	if _ips: _ips.visible = bool(v.ips)
+
+var _ips: Label
+
+## fenêtre en arrière-plan : moins d'images par seconde, son coupé si on l'a demandé
+func _arriere_plan(n: int) -> void:
+	if vue != "" or test != "": return
+	if n == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if bool(Reglages.valeurs.images_fond): Engine.max_fps = 30
+		if bool(Reglages.valeurs.son_fond): SonsMonde.muet = true; SonsMonde.appliquer_volumes()
+	elif n == NOTIFICATION_APPLICATION_FOCUS_IN:
+		Engine.max_fps = int(Reglages.valeurs.images_max)
+		if SonsMonde.muet: SonsMonde.muet = false; SonsMonde.appliquer_volumes()
+
 func _big_world_air() -> void:
 	pass
 
@@ -460,6 +490,7 @@ func _sauver() -> void:
 		compte.heartbeat(combat.heros.niveau if combat else 1)
 
 func _notification(what: int) -> void:
+	_arriere_plan(what)
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		if etat == "jeu": _sauver()
 		_fin_session()
@@ -639,6 +670,7 @@ func entrer_batiment(e: Dictionary, options := {}) -> void:
 	player.sous_terre = true
 	Interieur.couche(player, true)
 	_indice_dit = false
+	rig.dist_max = 3.4 if it.petit() else 99.0
 	_placer.call_deferred(it.depart, it.regard)
 	if combat: combat.entrer_donjon.call_deferred(it, _dehors)
 	if coffres: coffres.entrer.call_deferred()
@@ -660,7 +692,7 @@ func _chose_proche() -> Dictionary:
 
 func invite_interieur() -> String:
 	var it := _chose_proche()
-	return "" if it.is_empty() else "E : " + String(it.t)
+	return "" if it.is_empty() else Touches.nom("interagir") + " : " + String(it.t)
 
 func _secret_decouvert() -> void:
 	_toast("Un passage secret s'ouvre… Il mène à %s !" % String(donjon.def.get("secret_nom", "une salle cachée")))
@@ -679,7 +711,7 @@ func _tick_interieur(delta: float) -> void:
 func _sortir_donjon(replacer := true) -> void:
 	if donjon == null: return
 	var batiment := donjon is Interieur
-	if batiment: Interieur.couche(player, false)
+	if batiment: Interieur.couche(player, false); rig.dist_max = 99.0
 	if combat: combat.sortir_donjon()
 	if coffres: coffres.sortir()
 	donjon.queue_free(); donjon = null
@@ -743,6 +775,7 @@ func _precharger() -> void:
 func _process(delta: float) -> void:
 	if vue == "": _precharger()
 	Fluidite.maj(self, delta)
+	if _ips and _ips.visible: _ips.text = "%d img/s" % Engine.get_frames_per_second()
 	if sons: sons.maj(delta)
 	var cp: Vector3 = fly_cam.global_position if flying else rig.cam.global_position
 	if etat == "creation": return
@@ -751,7 +784,7 @@ func _process(delta: float) -> void:
 	elif flying and vue == "": _fly(delta)
 	if etat == "jeu" and vue == "" and test == "":
 		_t_sauve += delta
-		if _t_sauve > 45.0: _t_sauve = 0.0; _sauver()
+		if _t_sauve > float(Reglages.valeurs.sauve): _t_sauve = 0.0; _sauver()
 	if donjon:
 		# sous terre : le monde du dessus est caché ; on ne tombe pas dans le vide
 		if player.global_position.y < donjon.origine.y - 60.0: _placer(donjon.depart, donjon.regard)
@@ -797,24 +830,27 @@ func _agir_interieur() -> void:
 	if it.has("h"): _parler(it.h)
 	else: (it.f as Callable).call()
 
+func _basculer_plein_ecran() -> void:
+	Reglages.valeurs.ecran = 0 if int(Reglages.valeurs.ecran) > 0 else 1
+	Reglages.appliquer(self); Reglages.sauver()
+
 func _unhandled_input(e: InputEvent) -> void:
 	if vue != "": return
 	if etat != "jeu":
 		if e.is_action_pressed("plein_ecran"):
-			var fs0 := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
-			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED if fs0 else DisplayServer.WINDOW_MODE_FULLSCREEN)
+			_basculer_plein_ecran()
 		return
 	if map_ui.visible:
 		if e.is_action_pressed("carte") or e.is_action_pressed("menu"):
 			_toggle_map()
 		return
-	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).physical_keycode == KEY_J and not dialogue.ouvert():
+	if e.is_action_pressed("journal") and not dialogue.ouvert():
 		_ouvrir_journal(); return
-	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).physical_keycode == KEY_I and not dialogue.ouvert():
+	if e.is_action_pressed("sac") and not dialogue.ouvert():
 		_ouvrir_menu_mage(); return
-	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).physical_keycode == KEY_O and not dialogue.ouvert():
+	if e.is_action_pressed("social") and not dialogue.ouvert():
 		_ouvrir_social(); return
-	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).physical_keycode in [KEY_T, KEY_ENTER, KEY_KP_ENTER] and not dialogue.ouvert() and discussion.visible:
+	if e.is_action_pressed("discuter") and not dialogue.ouvert() and discussion.visible:
 		ouvrir_discussion(""); get_viewport().set_input_as_handled(); return
 	if e.is_action_pressed("interagir") and donjon is Interieur and dialogue.ouvert():
 		dialogue.suivant()
@@ -838,11 +874,10 @@ func _unhandled_input(e: InputEvent) -> void:
 			else: deplacements.interagir()
 	elif e.is_action_pressed("monture") and not flying: deplacements.touche_monture()
 	elif e.is_action_pressed("plein_ecran"):
-		var fs := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED if fs else DisplayServer.WINDOW_MODE_FULLSCREEN)
+		_basculer_plein_ecran()
 	elif e.is_action_pressed("qualite"):
 		regler_qualite((quality + 1) % 4)
-		Reglages.valeurs.qualite = quality; Reglages.sauver()
+		Reglages.preregler(quality); Reglages.graphismes(self); Reglages.sauver()
 		_toast("Qualité : %s" % ["basse", "moyenne", "haute", "ultra"][quality])
 	elif e.is_action_pressed("heure_moins"): sky.hour = fmod(sky.hour + 23.5, 24.0)
 	elif e.is_action_pressed("heure_plus"): sky.hour = fmod(sky.hour + 0.5, 24.0)
@@ -885,7 +920,7 @@ func _fly(delta: float) -> void:
 	var inp := Input.get_vector("gauche", "droite", "avancer", "reculer")
 	var mv := b * Vector3(inp.x, 0.0, inp.y)
 	if Input.is_action_pressed("sauter"): mv.y += 1.0
-	if Input.is_key_pressed(KEY_CTRL): mv.y -= 1.0
+	if Input.is_action_pressed("marcher"): mv.y -= 1.0
 	var sp := fly_speed * (4.0 if Input.is_action_pressed("sprint") else 1.0)
 	var p := fly_cam.global_position + mv * sp * delta
 	p.x = clampf(p.x, -WD.HALF, WD.HALF); p.z = clampf(p.z, -WD.HALF, WD.HALF)
@@ -1567,6 +1602,10 @@ func _run_test() -> void:
 		return
 	if test == "murs":
 		await _test_murs()
+		get_tree().quit()
+		return
+	if test == "reglages":
+		await _test_reglages()
 		get_tree().quit()
 		return
 	if test == "interieurs":
@@ -2808,6 +2847,48 @@ func _atteint(vus: Dictionary, p: Vector3, r: float) -> bool:
 		if Vector2(v.x - p.x, v.z - p.z).length() < r and absf(v.y - p.y) < 1.8: return true
 	return false
 
+## le menu des réglages : chaque page se construit, chaque réglage agit, les touches se changent et s'échangent,
+## un ancien fichier (avant la 3.2) est repris, tout revient au départ
+func _test_reglages() -> void:
+	var ok := true
+	var R := Reglages.new(); interface.add_child(R); R.construire(self)
+	await get_tree().process_frame
+	for k in R._pages:
+		R._montrer(k); await get_tree().process_frame
+		var n := (R._pages[k] as Control).find_children("*", "Control", true, false).size()
+		print("page %s : %d éléments" % [k, n])
+		if n < 15: print("ÉCHEC : page vide ", k); ok = false
+	# qualité d'ensemble, puis un détail
+	Reglages.preregler(0); Reglages.appliquer(self, false)
+	if sky.env.ssr_enabled or sky.env.ssao_enabled or couvert.quality != 0: print("ÉCHEC : préréglage Basse"); ok = false
+	Reglages.valeurs.herbe = 3; Reglages.valeurs.reflets = true; Reglages.appliquer(self, false)
+	if couvert.quality != 3 or not sky.env.ssr_enabled or foret.quality != 0: print("ÉCHEC : réglage de détail"); ok = false
+	Reglages.preregler(2); Reglages.appliquer(self, false)
+	if couvert.quality != 2 or foret.quality != 2 or not sky.env.volumetric_fog_enabled: print("ÉCHEC : préréglage Haute"); ok = false
+	Reglages.valeurs.champ = 80.0; Reglages.valeurs.luminosite = 1.2; Reglages.valeurs.lissage = 3; Reglages.valeurs.interface = 1.1; Reglages.appliquer(self, false)
+	if rig.cam.fov != 80.0 or not is_equal_approx(sky.env.adjustment_brightness, 1.2) or get_viewport().msaa_3d != Viewport.MSAA_4X: print("ÉCHEC : image"); ok = false
+	# les touches : A pour parler ; puis « parler » prend la touche du cheval, qui reçoit A
+	R._montrer("commandes"); R._attend = "interagir"
+	var ev := InputEventKey.new(); ev.physical_keycode = KEY_Q; ev.pressed = true
+	R._input(ev)
+	if not ev.is_action_pressed("interagir") or Touches.code(Touches.principal("interagir")) != "p%d" % KEY_Q: print("ÉCHEC : nouvelle touche"); ok = false
+	R._attend = "interagir"; var ex := InputEventKey.new(); ex.physical_keycode = KEY_X; ex.pressed = true; R._input(ex)
+	if not ex.is_action_pressed("interagir") or ex.is_action_pressed("monture") or not ev.is_action_pressed("monture"): print("ÉCHEC : échange de touches"); ok = false
+	R._attend = "sauter"; var es := InputEventKey.new(); es.physical_keycode = KEY_ESCAPE; es.pressed = true; R._input(es)
+	if Touches.code(Touches.principal("sauter")) != Touches.defaut("sauter"): print("ÉCHEC : Échap n'annule pas"); ok = false
+	R._attend = "frapper"; var em := InputEventMouseButton.new(); em.button_index = MOUSE_BUTTON_MIDDLE; em.pressed = true; R._input(em)
+	if not em.is_action_pressed("frapper"): print("ÉCHEC : bouton de souris"); ok = false
+	var fl := InputEventKey.new(); fl.keycode = KEY_UP; fl.pressed = true
+	if not fl.is_action_pressed("avancer"): print("ÉCHEC : les flèches ne marchent plus"); ok = false
+	for p in Reglages.PAR_PAGE: R._page = p; R._retablir(); await get_tree().process_frame
+	ev.physical_keycode = KEY_E
+	if not ev.is_action_pressed("interagir") or rig.cam.fov != 64.0: print("ÉCHEC : rétablir"); ok = false
+	for k in Reglages.DEPART: if Reglages.valeurs[k] != Reglages.DEPART[k]: print("ÉCHEC : « %s » n'est pas revenu au départ (%s)" % [k, str(Reglages.valeurs[k])]); ok = false
+	# un fichier de la 3.1
+	Reglages.depuis({"plein_ecran": true, "qualite": 1, "vsync": false, "images_max": 60, "definition": 100, "sensibilite": 1.5, "inverser": true})
+	if int(Reglages.valeurs.ecran) != 1 or int(Reglages.valeurs.synchro) != 0 or int(Reglages.valeurs.herbe) != 1 or bool(Reglages.valeurs.reflets): print("ÉCHEC : ancien fichier"); ok = false
+	print("TEST REGLAGES : ", "OK" if ok else "ÉCHEC")
+
 func _test_interieurs() -> void:
 	var ok := true
 	var par := {}; var secrets := 0
@@ -2830,6 +2911,7 @@ func _test_interieurs() -> void:
 		await get_tree().create_timer(0.35).timeout
 		var pb := []
 		if not player.is_on_floor() or absf(player.global_position.y - it.depart.y) > 0.6: pb.append("arrivée dans le vide ou dans un meuble")
+		if rig.cam.global_position.distance_to(player.global_position) > 7.0: pb.append("caméra à %.0f m" % rig.cam.global_position.distance_to(player.global_position))
 		if combat.monstres.liste.size() > 0: pb.append("des monstres")
 		var nc := it.coffres.size()
 		var vus := _explorer(it.depart)
@@ -2929,6 +3011,7 @@ func _test_donjons() -> void:
 			ok = false; continue
 		await get_tree().create_timer(0.8).timeout
 		var sol_ok := player.is_on_floor() and absf(player.global_position.y - donjon.depart.y) < 1.5
+		if rig.cam.global_position.distance_to(player.global_position) > 12.0: print("   ÉCHEC : la caméra n'est pas dans le donjon (%.0f m)" % rig.cam.global_position.distance_to(player.global_position)); ok = false
 		# on suit le premier couloir jusqu'à la salle suivante
 		var c1: Dictionary = donjon.couloirs[0] if not donjon.couloirs.is_empty() else {}
 		var loin := 0.0

@@ -88,6 +88,6 @@ func remplir() -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo:
 		var k := (e as InputEventKey).physical_keycode
-		if k == KEY_J or k == KEY_ESCAPE:
+		if e.is_action_pressed("journal") or k == KEY_ESCAPE:
 			get_viewport().set_input_as_handled()
 			ferme.emit()

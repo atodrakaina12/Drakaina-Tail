@@ -105,17 +105,22 @@ func _peut_agir() -> bool:
 # ---------------------------------------------------------------- commandes
 func _unhandled_input(e: InputEvent) -> void:
 	if not _peut_agir(): return
+	if e is InputEventKey and (e as InputEventKey).echo: return
 	if e is InputEventMouseButton and e.pressed:
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED: _t_capture = 0.15; return
 		if _t_capture > 0.0: return
-		if e.button_index == MOUSE_BUTTON_LEFT: frapper(); get_viewport().set_input_as_handled()
-		elif e.button_index == MOUSE_BUTTON_RIGHT: esquiver(); get_viewport().set_input_as_handled()
-	elif e is InputEventKey and e.pressed and not e.echo:
-		var k: int = (e as InputEventKey).physical_keycode
-		if k >= KEY_1 and k <= KEY_4: lancer(k - KEY_1); get_viewport().set_input_as_handled()
-		elif k == KEY_5: objet("potion"); get_viewport().set_input_as_handled()
-		elif k == KEY_6: objet("ether"); get_viewport().set_input_as_handled()
-		elif k == KEY_TAB: cibler(); get_viewport().set_input_as_handled()
+	if not (e is InputEventMouseButton or e is InputEventKey) or not e.is_pressed(): return
+	if e.is_action_pressed("frapper"): frapper()
+	elif e.is_action_pressed("esquiver"): esquiver()
+	elif e.is_action_pressed("sort_1"): lancer(0)
+	elif e.is_action_pressed("sort_2"): lancer(1)
+	elif e.is_action_pressed("sort_3"): lancer(2)
+	elif e.is_action_pressed("sort_4"): lancer(3)
+	elif e.is_action_pressed("potion"): objet("potion")
+	elif e.is_action_pressed("ether"): objet("ether")
+	elif e.is_action_pressed("cible"): cibler()
+	else: return
+	get_viewport().set_input_as_handled()
 
 func _a_cheval() -> bool:
 	if jeu.player.mount == null: return false

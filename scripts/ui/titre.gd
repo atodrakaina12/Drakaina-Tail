@@ -233,9 +233,9 @@ func _ouvrir_panneau(quoi: String) -> void:
 		_panneau = pan
 	# à droite du menu, centré verticalement
 	_panneau.anchor_left = 0.5; _panneau.anchor_right = 0.5; _panneau.anchor_top = 0.5; _panneau.anchor_bottom = 0.5
-	var w := 690.0 if quoi == "reglages" else 820.0
-	var h := 540.0 if quoi == "reglages" else 600.0
-	var dx := 250.0
+	var w := 920.0 if quoi == "reglages" else 820.0
+	var h := 650.0 if quoi == "reglages" else 600.0
+	var dx := 250.0 if quoi != "reglages" else 175.0
 	_panneau.offset_left = -w * 0.5 + dx; _panneau.offset_right = w * 0.5 + dx
 	_panneau.offset_top = -h * 0.5; _panneau.offset_bottom = h * 0.5
 	_panneau.modulate.a = 0.0

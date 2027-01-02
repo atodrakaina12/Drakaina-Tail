@@ -15,7 +15,9 @@ static var ici: SonsMonde = null
 
 # ------------------------------------------------------------------ réglages (volumes)
 const REGLAGES := "user://reglages_son.json"
-static var volumes := {"Musique": 0.7, "Ambiance": 0.85, "Effets": 0.9}
+const DEPART := {"General": 1.0, "Musique": 0.7, "Ambiance": 0.85, "Effets": 0.9, "Interface": 0.9}
+static var volumes := DEPART.duplicate()
+static var muet := false
 
 static func charger_reglages() -> void:
 	if not FileAccess.file_exists(REGLAGES): return
@@ -29,8 +31,7 @@ static func sauver_reglages() -> void:
 	if f: f.store_string(JSON.stringify(volumes))
 
 static func appliquer_volumes() -> void:
-	for k in volumes.keys(): Sound.set_bus_volume(String(k), float(volumes[k]))
-	Sound.set_bus_volume("Interface", float(volumes["Effets"]))
+	for k in volumes.keys(): Sound.set_bus_volume("Master" if k == "General" else String(k), 0.0 if k == "General" and muet else float(volumes[k]))
 
 ## petit bruit de l'interface (boutons, dialogues)
 static func ui(nom: String) -> void:

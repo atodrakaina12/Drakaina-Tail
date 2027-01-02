@@ -192,6 +192,6 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo:
 		var k := (e as InputEventKey).physical_keycode
 		var champ := get_viewport().gui_get_focus_owner() is LineEdit
-		if k == KEY_ESCAPE or (k == KEY_O and not champ):
+		if k == KEY_ESCAPE or (e.is_action_pressed("social") and not champ):
 			get_viewport().set_input_as_handled()
 			ferme.emit()

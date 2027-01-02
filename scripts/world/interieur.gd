@@ -51,6 +51,8 @@ static func genre_de(b: Dictionary) -> String:
 	if r < 0.97: return "tailleur"
 	return "atelier"
 
+func petit() -> bool: return not (genre in ["guilde", "eglise", "cathedrale", "hotel_de_ville", "palais"])
+
 static func id_de(b: Dictionary) -> String:
 	return "int_%d_%d" % [roundi(float(b.c[0])), roundi(float(b.c[1]))]
 
