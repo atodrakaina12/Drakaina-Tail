@@ -1,8 +1,8 @@
 #!/bin/bash
-# tests, export et vérification du paquet : Drakaina Tail 3.1.1
+# tests, export et vérification du paquet : Drakaina Tail 3.2.0
 cd /home/claude/dtrefonte
 rm -f override.cfg
-for t in marche tronc nage pont murs donjons creation creation_stress montures habitants sons combat quetes commerces social ressources retouches; do
+for t in marche tronc nage pont murs donjons creation creation_stress montures habitants sons combat quetes commerces social ressources retouches interieurs reglages; do
   timeout 700 godot --headless --path . -- --test=$t 2>&1 | grep -E "^TEST" | tail -1
 done
 rm -rf /tmp/buildr; mkdir -p /tmp/buildr
@@ -12,7 +12,7 @@ echo "export: $?"; ls -la /tmp/buildr
 rm -rf /tmp/paquet_seul; mkdir -p /tmp/paquet_seul; cd /tmp/paquet_seul
 timeout 300 godot --headless --main-pack /tmp/buildr/DrakainaTailRefonte.exe --script /tmp/diag/pck/tout.gd -- --sortie=/tmp/paquet_seul/contenu.txt > /dev/null 2>&1
 python3 /tmp/verif_paquet.py /home/claude/dtrefonte /tmp/paquet_seul/contenu.txt
-for t in ressources retouches marche nage pont murs donjons creation creation_stress montures habitants sons combat quetes commerces social; do
+for t in ressources retouches interieurs reglages marche nage pont murs donjons creation creation_stress montures habitants sons combat quetes commerces social; do
   timeout 700 godot --headless --main-pack /tmp/buildr/DrakainaTailRefonte.exe -- --test=$t > /tmp/paquet_seul/$t.log 2>&1
   echo "$(grep -E '^TEST' /tmp/paquet_seul/$t.log | tail -1) · erreurs de script : $(grep -c 'SCRIPT ERROR' /tmp/paquet_seul/$t.log)"
 done
