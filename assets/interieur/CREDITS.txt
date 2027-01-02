@@ -1,0 +1,26 @@
+== INTÉRIEURS (3.2.0)
+Meubles et objets : Polyfork (https://polyfork.dev), licence CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+pris dans les paquets npm pengcut-models-1 à 10 ; mis à l'échelle dans le jeu : Alchemy Flask, Alchemy Workbench, Alcove Bookcase, Anvil, Apple, Area Rug, Armchair, Arming Sword, Armour Stand, Bar Stool, Base Cabinet Run, Basket of Produce, Bed, Bedside Table, Bread Loaf, Camp Dutch Oven, Campaign Map Scroll, Candle Spike Cluster, Carved Knight Effigy, Cauldron On Coals, Chained Book Lectern, Cheese Wedge, Chest of Drawers, Clay Bread Oven, Clay Storage Pot, Cobweb Drape, Coin Hoard Heap, Coin Pouch, Crystal Chandelier, Crystal Cluster, Curtain Panel, Cushion, Dining Chair, Dining Table, Dressing Mirror, Firewood Stack, Floor Houseplant, Fonda Long Table, Gilded Column Casing, Gilded Harp, Glowing Rune Stone, Gold Balance Scale, Golden Ewer, Grain Sack, Grand Front Desk Run, Hay Bale, Heater Shield, Hotel King Bed, Iron Chandelier, Kafeneio Table, Kagaribi Fire Basket, Layer Cake, Living Cathedral Statue, Looted Gilded Throne, Oak Barrel, Office Desk, Office Mug, Open Kitchen Shelf, Ossuary Skull Shelf, Overflowing Treasure Chest, Painted Taverna Chair, Pigeonhole Key Wall, Plank Bench, Potion Bottle, Potted Olive Tree, Quench Barrel, Saloon Upright Piano, Scroll Rack, Ship Anchor, Ship's Wheel, Skull and Bone Scatter, Sofa, Spellbook, Standing Knight Statue, Stone Altar, Stone Sarcophagus, Table Candle Lantern, Table Herb Pot, Timber Crate, Timber Trestle Table, Tool Rack, Treasure Chest, Wall Cabinet Run, Wall Clock, Wall Torch Sconce, War Hammer, Wardrobe, Weapon Rack, Wine Bottle, Witch's Broom, Wooden Barrel, Wooden Bench, Wooden Crate, Wooden Teoke Bucket, Wool Rug, Woven Storage Basket.
+
+Matières des murs, sols et tissus (paquet npm fitout-assets 1.2.0) :
+fabric_boucle : https://polyhaven.com/a/wool_boucle, par colormass, Rico Cilliers (CC0-1.0), packed as a 1 m plane with WebP maps 512/256 px, Meshopt compressed
+fabric_leather : https://polyhaven.com/a/brown_leather, par Rob Tuytel (CC0-1.0), packed as a 1 m plane with WebP maps 512/256 px, Meshopt compressed
+fabric_linen : https://polyhaven.com/a/rough_linen, par colormass, Rico Cilliers (CC0-1.0), packed as a 1 m plane with WebP maps 512/256 px, Meshopt compressed
+fabric_velvet : https://polyhaven.com/a/velour_velvet, par colormass, Rico Cilliers (CC0-1.0), packed as a 1 m plane with WebP maps 512/256 px, Meshopt compressed
+floor_carpet_wool : https://polyhaven.com/a/poly_wool_herringbone, par colormass, Rico Cilliers (CC0-1.0), packed as a 1 m plane with WebP maps 512/256 px, Meshopt compressed
+floor_concrete : https://polyhaven.com/a/smooth_concrete_floor, par Dimitrios Savva (CC0-1.0), packed as a 1 m plane with WebP maps 512/256 px, Meshopt compressed
+floor_oak : https://polyhaven.com/a/oak_wood_planks, par Dimitrios Savva (CC0-1.0), packed as a 1 m plane with WebP maps 512/256 px, Meshopt compressed
+floor_oak_herringbone : https://polyhaven.com/a/herringbone_parquet, par Jenelle van Heerden, Sergej Majboroda (CC0-1.0), packed as a 1 m plane with WebP maps 512/256 px, Meshopt compressed
+floor_stone : https://polyhaven.com/a/marble_tiles, par Charlotte Baglioni (CC0-1.0), packed as a 1 m plane with WebP maps 512/256 px, Meshopt compressed
+floor_terrazzo : https://polyhaven.com/a/terrazzo_tiles, par Amal Kumar (CC0-1.0), packed as a 1 m plane with WebP maps 512/256 px, Meshopt compressed
+floor_tile : https://polyhaven.com/a/interior_tiles, par Charlotte Baglioni (CC0-1.0), packed as a 1 m plane with WebP maps 512/256 px, Meshopt compressed
+floor_walnut : https://polyhaven.com/a/dark_wooden_planks, par Amal Kumar (CC0-1.0), packed as a 1 m plane with WebP maps 512/256 px, Meshopt compressed
+timber_grey_oak : https://polyhaven.com/a/grey_oak_veneer_01, par Jenelle van Heerden (CC0-1.0), packed as a 1 m plane with WebP maps 512/256 px, Meshopt compressed
+wall_brick_red : https://polyhaven.com/a/large_red_bricks, par Rob Tuytel (CC0-1.0), packed as a 1 m plane with WebP maps 512/256 px, Meshopt compressed
+wall_brick_white : https://polyhaven.com/a/whitewashed_brick, par Charlotte Baglioni (CC0-1.0), packed as a 1 m plane with WebP maps 512/256 px, Meshopt compressed
+wall_concrete : https://polyhaven.com/a/concrete_slab_wall, par Dimitrios Savva (CC0-1.0), packed as a 1 m plane with WebP maps 512/256 px, Meshopt compressed
+wall_oak : https://polyhaven.com/a/white_oak_veneer, par Jenelle van Heerden (CC0-1.0), packed as a 1 m plane with WebP maps 512/256 px, Meshopt compressed
+wall_plaster_clay : https://polyhaven.com/a/clay_plaster, par Amal Kumar (CC0-1.0), packed as a 1 m plane with WebP maps 512/256 px, Meshopt compressed
+wall_plaster_white : https://polyhaven.com/a/white_plaster_02, par Rob Tuytel (CC0-1.0), packed as a 1 m plane with WebP maps 512/256 px, Meshopt compressed
+wall_stone : https://polyhaven.com/a/marble_01, par Rob Tuytel (CC0-1.0), packed as a 1 m plane with WebP maps 512/256 px, Meshopt compressed
+wall_walnut : https://polyhaven.com/a/walnut_veneer, par Jenelle van Heerden (CC0-1.0), packed as a 1 m plane with WebP maps 512/256 px, Meshopt compressed

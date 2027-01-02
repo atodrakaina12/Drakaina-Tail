@@ -227,6 +227,7 @@ func _ouvrir_panneau(quoi: String) -> void:
 		rt.add_theme_color_override("default_color", Color(0.9, 0.9, 0.93))
 		var txt := FileAccess.get_file_as_string("res://assets/sons/CREDITS.txt")
 		var txt2 := FileAccess.get_file_as_string("res://assets/monstres/CREDITS.txt")
+		txt2 += "\n\n" + FileAccess.get_file_as_string("res://assets/interieur/CREDITS.txt")
 		rt.text = (txt + "\n\n" + txt2) if txt != "" else "(crédits introuvables)"
 		vb.add_child(rt)
 		_panneau = pan

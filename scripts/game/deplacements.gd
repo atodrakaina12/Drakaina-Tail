@@ -209,7 +209,7 @@ func touche_monture() -> void:
 		pl.dismount_anim(); return
 	if pl.boat: return
 	if pl.sous_terre:
-		jeu._toast("Ta monture t'attend dehors : pas de cheval dans les donjons."); return
+		jeu._toast("Ta monture t'attend dehors : pas de cheval à l'intérieur."); return
 	if pl.swimming:
 		jeu._toast("Impossible de monter à cheval dans l'eau."); return
 	if cheval_a_cote():
@@ -318,10 +318,13 @@ func tick(delta: float) -> void:
 		var t := ""
 		var h = jeu.habitants.proche(pl.global_position) if jeu.habitants and not pl.boat else null
 		if jeu.dialogue and jeu.dialogue.ouvert(): t = ""
+		elif jeu.donjon is Interieur and jeu.etat == "jeu": t = jeu.invite_interieur()
 		elif h and jeu.etat == "jeu" and not jeu.flying and jeu.donjon == null: t = "E : parler à %s" % h.nom()
 		elif jeu.etat == "jeu" and not jeu.flying and jeu.donjon == null:
 			if pl.boat:
 				t = "E : accoster" if pl.boat.landing_point() != Vector3.INF else "ZQSD : naviguer · approche-toi d'un rivage pour accoster"
+			elif pl.ride_t <= 0.0 and not jeu.villes.porte_proche(pl.global_position).is_empty():
+				t = "E : entrer  ·  " + String(Interieur.NOMS.get(Interieur.genre_de(jeu.villes.porte_proche(pl.global_position).b), "Maison"))
 			elif pl.ride_t <= 0.0:
 				if pl.mount: t = "X : descendre de cheval"
 				elif barque_proche(pl.global_position) != null: t = "E : monter à bord de la barque"

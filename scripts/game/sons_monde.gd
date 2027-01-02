@@ -250,6 +250,9 @@ func _sous_les_pieds(p: Vector3, exclure: RID) -> String:
 	return ""
 
 func sol_ici(p: Vector3, exclure := RID()) -> String:
+	if jeu.donjon is Interieur:
+		var si := _sous_les_pieds(p, exclure)
+		return si if si != "" else "bois"
 	if jeu.donjon:
 		var th := String(jeu.donjon.def.get("theme", "crypte"))
 		return "bois" if th == "manoir" else "pierre"
@@ -537,6 +540,10 @@ func _cibles() -> void:
 	var t := lits
 	if bool(c.get("donjon", false)):
 		var th := String(c.get("theme", "crypte"))
+		if th == "interieur":
+			# dans une maison : le dehors s'entend à peine ; une rumeur à la taverne et à la guilde
+			if String(jeu.donjon.genre) in ["taverne", "guilde"]: t.foule.cible = 0.35
+			return
 		t.grotte.cible = 1.0 if th in ["grotte", "cristal"] else 0.65
 		return
 	var nuit := float(c.nuit); var jour := 1.0 - nuit
@@ -642,6 +649,7 @@ func _ponctuels(dt: float) -> void:
 	var p := ecoute()
 	if bool(c.get("donjon", false)):
 		var th := String(c.get("theme", "crypte"))
+		if th == "interieur": return
 		var humide := 1.0 if th in ["grotte", "cristal"] else 0.35
 		if _hasard(0.22 * humide, dt): ponctuel("goutte_%d" % (randi() % 2 + 1), p + Vector3(randf_range(-9, 9), randf_range(1.0, 4.0), randf_range(-9, 9)), -6.0, 3.0, 40.0)
 		if th == "grotte" and _hasard(0.012, dt): ponctuel("chauves_souris", p + Vector3(randf_range(-12, 12), 4.0, randf_range(-12, 12)), -8.0, 6.0, 50.0)
@@ -702,6 +710,7 @@ func zone_voulue() -> String:
 	if etat == "titre" or etat == "creation": return "titre"
 	# combat (étape 14) : la musique change dès qu'un monstre nous poursuit, et pour les gardiens
 	if jeu.get("combat") and jeu.combat.en_combat(): return "boss" if jeu.combat.boss_actif else "combat"
+	if jeu.donjon is Interieur: return "ville"
 	if jeu.donjon: return "donjon"
 	if c.is_empty(): return "campagne"
 	if jeu.player and jeu.player.boat: return "mer"
@@ -789,7 +798,7 @@ func maj(delta: float) -> void:
 		_cibles()
 		_ponctuels(0.25)
 		_cloches_heure()
-		var don := jeu.donjon != null
+		var don: bool = jeu.donjon != null and (not (jeu.donjon is Interieur) or jeu.donjon.genre in ["eglise", "cathedrale", "palais"])
 		_echo(don, 0.75 if don and String(c.get("theme", "")) in ["grotte", "cristal", "lune", "nirvanis"] else 0.5)
 	_t_pos -= delta
 	if _t_pos <= 0.0:

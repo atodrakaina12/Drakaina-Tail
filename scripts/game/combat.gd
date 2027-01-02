@@ -273,7 +273,7 @@ func _process(dt: float) -> void:
 	if _t_ville <= 0.0:
 		_t_ville = 0.5
 		var p := position_joueur()
-		en_ville = jeu.donjon == null and en_ville_xz(p.x, p.z, 10.0)
+		en_ville = jeu.donjon is Interieur or jeu.donjon == null and en_ville_xz(p.x, p.z, 10.0)
 	if jeu.etat == "jeu":
 		monstres.maj(dt, position_joueur(), nuit())
 		heros.recuperer(dt)

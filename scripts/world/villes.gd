@@ -24,6 +24,8 @@ var mat: ShaderMaterial
 var corps: StaticBody3D        # corps de collision du carreau en cours
 var corps_carreaux := {}
 var liste := []                # bâtiments chargés (pour les tests)
+var portes := []               # portes où l'on entre : {p (seuil), dehors, type, b}
+var _portes_case := {}         # case de 32 m -> [indice]
 var resume := []               # pour les sons : {id, cx, cz, r, marches} de chaque ville
 
 class Lot:
@@ -39,6 +41,27 @@ var _col := Color()
 var _u2 := Vector2.ZERO
 var _neige := 0                # 2 : neige sur les toits (villes du nord)
 var _magnelia := false         # Magnélia : un peu moins d'ardoise
+
+func _porte(b: Dictionary, p: Vector3, base: float, dehors: Vector3) -> void:
+	var q := Vector3(p.x, base, p.z)
+	var k := Vector2i(floori(q.x / 32.0), floori(q.z / 32.0))
+	if not _portes_case.has(k): _portes_case[k] = []
+	_portes_case[k].append(portes.size())
+	portes.append({"p": q, "dehors": dehors.normalized(), "b": b})
+
+## la porte la plus proche, à portée de main (vide sinon)
+func porte_proche(p: Vector3, r := 1.9) -> Dictionary:
+	var best := {}; var bd := r
+	var k := Vector2i(floori(p.x / 32.0), floori(p.z / 32.0))
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			for i: int in _portes_case.get(k + Vector2i(dx, dz), []):
+				var e: Dictionary = portes[i]
+				var q: Vector3 = e.p + (e.dehors as Vector3) * 0.6
+				var d := Vector2(q.x - p.x, q.z - p.z).length()
+				if String(e.b.type) != "maison": d -= 1.2        # les grandes portes sont larges
+				if d < bd and absf(q.y - p.y) < 1.6: bd = d; best = e
+	return best
 
 func setup(foret: Node) -> void:
 	var t0 := Time.get_ticks_msec()
@@ -210,16 +233,30 @@ func _marches(m: Array, cp: int, pas: float, g: float, y: float, dw: float) -> v
 	var prof := 1.15
 	_style(PIERRE, 0, 0, 0, 1.0, 0.37)
 	_boite(a0 + tl * u + o * (prof * 0.5), tl * (dw + 0.25), o * (prof * 0.5), g - 0.6, y - 0.02, g, true)
+	_collision_boite(a0 + tl * u + o * (prof * 0.5), tl * (dw + 0.25), o * (prof * 0.5), g - 0.6, y - 0.02)
 	var sens := 1.0 if (L - u) > u else -1.0
 	var nm := mini(int(ceil(h / 0.24)), 10)
 	var hm := h / float(nm)
 	var s0 := u + sens * (dw + 0.25)
+	var fin := 0
 	for j in range(1, nm + 1):
 		var top := y - 0.02 - float(j) * hm
 		var sj := s0 + sens * (float(j) - 0.5) * 0.3
 		if sj < 0.15 or sj > L - 0.15: break
 		if top <= _sol_devant(a0 + tl * sj, o) + 0.04: break
 		_boite(a0 + tl * sj + o * (prof * 0.5), tl * 0.15, o * (prof * 0.5), g - 0.6, top, g, true)
+		fin = j
+	if fin > 0:
+		var ra := a0 + tl * (s0 - sens * 0.05) + o * (prof * 0.5); var rb := a0 + tl * (s0 + sens * (float(fin) * 0.3 + 0.25)) + o * (prof * 0.5)
+		_collision_rampe(Vector3(ra.x, y - 0.02, ra.z), Vector3(rb.x, y - 0.02 - (float(fin) + 1.0) * hm, rb.z), prof)
+
+## un plan incliné invisible par-dessus des marches : on y monte à pied (avant la 3.2, on traversait les escaliers)
+func _collision_rampe(a: Vector3, b: Vector3, large: float) -> void:
+	var d := b - a; var L := d.length(); var z := d / L
+	var x := Vector3.UP.cross(z).normalized(); var y := z.cross(x).normalized()
+	var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(large, 0.5, L)
+	cs.shape = bx; cs.transform = Transform3D(Basis(x, y, z), (a + b) * 0.5 - y * 0.25)
+	corps.add_child(cs)
 
 ## perron : des marches de face devant un grand portail (p : pied du mur au milieu du portail)
 func _perron(p: Vector3, dehors: Vector3, le_long: Vector3, g: float, y: float, w: float) -> void:
@@ -229,9 +266,17 @@ func _perron(p: Vector3, dehors: Vector3, le_long: Vector3, g: float, y: float, 
 	var nm := mini(int(ceil(h / 0.2)), 18)
 	var hm := h / float(nm)
 	_style(PIERRE, 0, 0, 0, w, 0.41)
+	# si la rue descend, les marches continuent jusqu'au sol
+	while nm < 44:
+		var q := p + on * (float(nm) * 0.36)
+		if y - float(nm) * hm <= WD.h0(q.x, q.z) + 0.05: break
+		nm += 1
 	for j in nm:
 		var top := y - 0.02 - float(j) * hm
-		_boite(p + on * ((float(j) + 0.5) * 0.36), tn * (w * 0.5 + 0.08 * float(j)), on * 0.18, minf(g, _sol_devant(p + on * (float(j) * 0.36), on)) - 0.6, top, g, true)
+		_boite(p + on * ((float(j) + 0.5) * 0.36), tn * (w * 0.5 + 0.08 * float(mini(j, 18))), on * 0.18, minf(g, _sol_devant(p + on * (float(j) * 0.36), on)) - 0.6, top, g, true)
+	var ra := p + on * 0.3; var rb := p + on * (float(nm) * 0.36 + 0.4)
+	_collision_boite(p + on * 0.16, tn * (w * 0.5), on * 0.16, g - 0.6, y - 0.02)
+	_collision_rampe(Vector3(ra.x, y - 0.02, ra.z), Vector3(rb.x, y - float(nm) * hm - 0.25, rb.z), w + 0.3)
 
 ## toit en croupe (quatre pans) sur un rectangle : ax le long du faîtage (|ax| >= |az|)
 func _croupe(c: Vector3, ax: Vector3, az: Vector3, y: float, h: float, couleur: int, graine: float) -> void:
@@ -346,7 +391,10 @@ func _maison(b: Dictionary) -> void:
 		var cpi := cp if i == mur_porte else -1
 		_style(MUR, bits, couleurs, et + 8 * (cpi + 1), L, graine + 0.1 * i)
 		_mur(m[0], m[1], bas, haut + (0.7 if plat else 0.0), base, m[2])
-	if mur_porte >= 0: _marches(murs[mur_porte], cp, 2.6, gp, base, 0.62)
+	if mur_porte >= 0:
+		_marches(murs[mur_porte], cp, 2.6, gp, base, 0.62)
+		var mp: Array = murs[mur_porte]; var vp: Vector3 = (mp[1] as Vector3) - (mp[0] as Vector3)
+		_porte(b, (mp[0] as Vector3) + vp * ((float(cp) + 0.5) / float(maxi(1, int(floor(vp.length() / 2.6))))), base, mp[2])
 	if plat:
 		# terrasse derrière un petit parapet
 		_style(TERRASSE, 0, couleurs, 0, 1.0, graine)
@@ -395,6 +443,7 @@ func _hotel_de_ville(b: Dictionary) -> void:
 	var gp := _sol_devant(pf, -n)
 	var base := maxf(gp + 0.15, g.x - 3.5); var bas := minf(g.y, gp) - 1.5
 	_perron(pf, -n, t, gp, base, 3.0)
+	_porte(b, pf, base, -n)
 	var haut := base + 4.2 * 3.0
 	var murs := [[c - hx - hz, c + hx - hz, -n], [c + hx - hz, c + hx + hz, t], [c + hx + hz, c - hx + hz, n], [c - hx + hz, c - hx - hz, -t]]
 	for i in 4:
@@ -449,6 +498,7 @@ func _cathedrale(b: Dictionary) -> void:
 	var gp := _sol_devant(pf, -n)
 	var base := maxf(gp + 0.2, g.x - 4.0); var bas := minf(g.y, gp) - 2.0
 	_perron(pf, -n, t, gp, base, 6.0)
+	_porte(b, pf, base, -n)
 	var nef := t * 7.0; var bas_cote := 6.5
 	# bas-côtés (plus bas, toits en appentis)
 	for sg: float in [-1.0, 1.0]:
@@ -522,6 +572,7 @@ func _guilde(b: Dictionary) -> void:
 	var gp := _sol_devant(pf, -n)
 	var base := maxf(gp + 0.15, g.x - 3.5); var bas := minf(g.y, gp) - 2.0
 	_perron(pf, -n, t, gp, base, 2.8)
+	_porte(b, pf, base, -n)
 	var haut := base + 4.0 + 3.6 * 2.0
 	# grand corps de bâtiment : rez-de-chaussée de pierre, étages à colombages, façade vers la rivière (-n)
 	var murs := [[c - hx - hz, c + hx - hz, -n], [c + hx - hz, c + hx + hz, t], [c + hx + hz, c - hx + hz, n], [c - hx + hz, c - hx - hz, -t]]
@@ -589,6 +640,7 @@ func _eglise(b: Dictionary) -> void:
 	var gp := _sol_devant(pf, -n)
 	var base := maxf(gp + 0.2, g.x - 3.5); var bas := minf(g.y, gp) - 1.8
 	_perron(pf, -n, t, gp, base, 3.2 if grande else 2.4)
+	_porte(b, pf, base, -n)
 	var hmur := 12.0 if grande else 9.8
 	var murs := [[cn - hw - hl, cn + hw - hl, -n], [cn + hw - hl, cn + hw + hl, t], [cn + hw + hl, cn - hw + hl, n], [cn - hw + hl, cn - hw - hl, -t]]
 	for i in 4:
@@ -648,6 +700,7 @@ func _palais(b: Dictionary) -> void:
 	var gp := _sol_devant(pf, -n)
 	var base := maxf(gp + 0.2, g.x - 4.0); var bas := minf(g.y, gp) - 2.5
 	_perron(pf, -n, t, gp, base, 4.0)
+	_porte(b, pf, base, -n)
 	var haut := base + 4.2 * 4.0
 	var murs := [[c - hx - hz, c + hx - hz, -n], [c + hx - hz, c + hx + hz, t], [c + hx + hz, c - hx + hz, n], [c - hx + hz, c - hx - hz, -t]]
 	for i in 4:

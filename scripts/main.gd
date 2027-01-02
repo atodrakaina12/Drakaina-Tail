@@ -604,8 +604,82 @@ func _entrer_donjon(def: Dictionary, dehors: Vector3, regard: Vector3) -> void:
 	_fondu()
 	_toast("%s" % String(def.get("nom", "Donjon")))
 
+# ---------------------------------------------------------------- intérieurs des bâtiments (3.2)
+## on pousse une porte : le bâtiment est meublé à ce moment-là, toujours de la même façon (scripts/world/interieur.gd)
+func entrer_batiment(e: Dictionary, options := {}) -> void:
+	if donjon or vue != "" and test == "" and not options.has("vue"): return
+	if deplacements: deplacements.quitter_tout(player.global_position)
+	var b: Dictionary = e.b
+	var genre := Interieur.genre_de(b)
+	var seuil: Vector3 = e.p
+	_dehors = seuil + (e.dehors as Vector3) * 0.75; _dehors_regard = e.dehors
+	var ici := WD.lieu_proche(seuil.x, seuil.z, 900.0)
+	var def := {"id": Interieur.id_de(b), "nom": String(Interieur.NOMS.get(genre, "Maison")), "genre": genre, "theme": "interieur", "bat": b, "nuit": sky.night_factor(),
+		"lieu": String(ici.get("n", ""))}
+	def.merge(options)
+	var it := Interieur.new(); it.name = "Interieur"; add_child(it)
+	donjon = it
+	it.construire(def, Vector3(roundf(seuil.x), -2600.0, roundf(seuil.z)))
+	it.sortie.connect(func(): _sortir_donjon.call_deferred(true))
+	it.secret_ouvert.connect(_secret_decouvert)
+	# les marchands du lieu vendent la même chose que ceux de la ville
+	var rang := 1; var ville := ""; var bd := 1e18
+	if commerces:
+		for id in commerces.lieux:
+			var c: Dictionary = commerces.lieux[id]
+			var d := (c.pos as Vector3).distance_squared_to(seuil)
+			if String(c.type) == "equipement" and d < bd: bd = d; rang = int(c.rang); ville = String(c.ville)
+	for h: Habitants.Habitant in it.gens:
+		if h.def.has("commerce"):
+			var c: Dictionary = h.def.commerce
+			c["rang"] = rang; c["ville"] = ville; c["n"] = h.nom(); c["pos"] = _dehors
+	_monde_visible(false)
+	_etape("dans un bâtiment (%s)" % genre)
+	sky.sous_terre = true; sky.ambiance_donjon = it.ambiance; sky.exposition_sous_terre = 1.25
+	player.sous_terre = true
+	Interieur.couche(player, true)
+	_indice_dit = false
+	_placer.call_deferred(it.depart, it.regard)
+	if combat: combat.entrer_donjon.call_deferred(it, _dehors)
+	if coffres: coffres.entrer.call_deferred()
+	_fondu()
+	if sons: SonsMonde.ui("ouvrir")
+	_toast(String(def.nom) + ("  ·  " + String(def.lieu) if String(def.lieu) != "" else ""))
+
+var _indice_dit := false
+## ce que l'on peut faire ici : la chose la plus proche (porte, habitant, meuble suspect)
+func _chose_proche() -> Dictionary:
+	var best := {}; var bd := 1e9
+	if not (donjon is Interieur): return best
+	var p := player.global_position
+	for it: Dictionary in (donjon as Interieur).inter:
+		var q: Vector3 = it.p
+		var d := Vector2(q.x - p.x, q.z - p.z).length()
+		if absf(q.y - p.y) < 1.8 and d < float(it.r) and d < bd: bd = d; best = it
+	return best
+
+func invite_interieur() -> String:
+	var it := _chose_proche()
+	return "" if it.is_empty() else "E : " + String(it.t)
+
+func _secret_decouvert() -> void:
+	_toast("Un passage secret s'ouvre… Il mène à %s !" % String(donjon.def.get("secret_nom", "une salle cachée")))
+	if combat: combat.son("victoire", player.global_position, -4.0)
+	if player.has_method("secouer"): player.call("secouer", 0.3)
+
+func _tick_interieur(delta: float) -> void:
+	var it := donjon as Interieur
+	for h: Habitants.Habitant in it.gens: h.tick(delta, player.global_position)
+	if _indice_dit or it.secret.is_empty() or bool(it.secret.ouvert): return
+	for x: Dictionary in it.inter:
+		if x.get("secret", false) and (x.p as Vector3).distance_to(player.global_position) < 3.6:
+			_indice_dit = true
+			_toast(["Tu sens un léger courant d'air, tout près…", "Il y a des marques étranges sur le sol…", "Quelque chose sonne creux, par ici…"][randi() % 3])
+
 func _sortir_donjon(replacer := true) -> void:
 	if donjon == null: return
+	var batiment := donjon is Interieur
+	if batiment: Interieur.couche(player, false)
 	if combat: combat.sortir_donjon()
 	if coffres: coffres.sortir()
 	donjon.queue_free(); donjon = null
@@ -616,7 +690,9 @@ func _sortir_donjon(replacer := true) -> void:
 		var p := Vector3(_dehors.x, WD.h0(_dehors.x, _dehors.z), _dehors.z)
 		terrain.update_physics(p, true)
 		if foret: foret.update_physics(p)
-		p.y = _sol_reel(p.x, p.z, p.y + 25.0)
+		# en sortant d'un bâtiment : sur le seuil, sous l'avancée du toit (et pas dessus)
+		if batiment: p.y = _sol_reel(p.x, p.z, _dehors.y + 1.3)
+		else: p.y = _sol_reel(p.x, p.z, p.y + 25.0)
 		_placer(p + Vector3(0, 0.25, 0), _dehors_regard)
 		_fondu()
 
@@ -639,6 +715,7 @@ func _precharger() -> void:
 		_precharge_lance = true
 		for nom in Actor.MODELS: if Actor.modele_dispo(nom): _precharge.append(String(Actor.MODELS[nom]))
 		_precharge.append(Monture.MODELE)
+		for nom in Interieur.MEUBLES: _precharge.append(Interieur.DOSSIER + nom + ".glb")
 		var vus := {}
 		for id in Bestiaire.M:
 			var md := String((Bestiaire.M[id] as Dictionary).get("modele", ""))
@@ -653,6 +730,7 @@ func _precharger() -> void:
 	var ps := ResourceLoader.load_threaded_get(p) as PackedScene
 	if ps == null: return
 	if p == Monture.MODELE: Monture._scene = ps
+	elif p.begins_with(Interieur.DOSSIER): Interieur._modeles[p.get_file().get_basename()] = ps
 	elif p.begins_with("res://assets/monstres/"): Monstre._scenes[p.get_file().get_basename()] = ps
 	else:
 		for nom in Actor.MODELS:
@@ -677,12 +755,14 @@ func _process(delta: float) -> void:
 	if donjon:
 		# sous terre : le monde du dessus est caché ; on ne tombe pas dans le vide
 		if player.global_position.y < donjon.origine.y - 60.0: _placer(donjon.depart, donjon.regard)
+		if donjon is Interieur: _tick_interieur(delta)
 		RenderingServer.global_shader_parameter_set("player_pos", player.global_position)
 		RenderingServer.global_shader_parameter_set("lod_center", cp)
 		hud_t -= delta
 		if hud_t <= 0.0 and hud:
 			hud_t = 0.25
-			hud.text = "%s\n%d salles  ·  %d img/s" % [String(donjon.def.get("nom", "Donjon")), donjon.salles.size(), Engine.get_frames_per_second()]
+			if donjon is Interieur: hud.text = "%s%s\n%02d h %02d  ·  %d img/s" % [String(donjon.def.nom), "  ·  " + String(donjon.def.lieu) if String(donjon.def.lieu) != "" else "", int(sky.hour), int(fmod(sky.hour, 1.0) * 60.0), Engine.get_frames_per_second()]
+			else: hud.text = "%s\n%d salles  ·  %d img/s" % [String(donjon.def.get("nom", "Donjon")), donjon.salles.size(), Engine.get_frames_per_second()]
 		return
 	terrain.update_view(cp)
 	terrain.update_physics(player.global_position)
@@ -711,6 +791,12 @@ func _update_hud(cp: Vector3) -> void:
 	t += "\n%s  ·  %02d h %02d  ·  %d img/s" % ["en vol (%.0f m/s)" % fly_speed if flying else "à pied", int(sky.hour), int(fmod(sky.hour, 1.0) * 60.0), Engine.get_frames_per_second()]
 	hud.text = t
 
+func _agir_interieur() -> void:
+	var it := _chose_proche()
+	if it.is_empty(): return
+	if it.has("h"): _parler(it.h)
+	else: (it.f as Callable).call()
+
 func _unhandled_input(e: InputEvent) -> void:
 	if vue != "": return
 	if etat != "jeu":
@@ -730,8 +816,14 @@ func _unhandled_input(e: InputEvent) -> void:
 		_ouvrir_social(); return
 	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).physical_keycode in [KEY_T, KEY_ENTER, KEY_KP_ENTER] and not dialogue.ouvert() and discussion.visible:
 		ouvrir_discussion(""); get_viewport().set_input_as_handled(); return
+	if e.is_action_pressed("interagir") and donjon is Interieur and dialogue.ouvert():
+		dialogue.suivant()
+		if dialogue.ouvert(): SonsMonde.ui("suite")
+		return
 	if e.is_action_pressed("interagir") and donjon and coffres and coffres.proche() >= 0:
 		coffres.ouvrir(coffres.proche()); return
+	if e.is_action_pressed("interagir") and donjon is Interieur:
+		_agir_interieur(); return
 	if e.is_action_pressed("carte"): _toggle_map()
 	elif e.is_action_pressed("voler"): set_flying(not flying)
 	elif e.is_action_pressed("interagir") and not flying and donjon == null:
@@ -740,7 +832,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			if dialogue.ouvert(): SonsMonde.ui("suite")
 		else:
 			var h: Habitants.Habitant = habitants.proche(player.global_position) if habitants else null
-			if h and player.boat == null: _parler(h)
+			var po: Dictionary = villes.porte_proche(player.global_position) if player.boat == null and player.mount == null else {}
+			if h and player.boat == null and (po.is_empty() or h.global_position.distance_to(player.global_position) < 1.6 or h.def.has("pnj") or h.def.has("commerce")): _parler(h)
+			elif not po.is_empty(): entrer_batiment(po)
 			else: deplacements.interagir()
 	elif e.is_action_pressed("monture") and not flying: deplacements.touche_monture()
 	elif e.is_action_pressed("plein_ecran"):
@@ -1013,6 +1107,9 @@ func _run_vue() -> void:
 func _one_vue(nm: String, path: String) -> void:
 	if nm.begins_with("carte"):
 		await _vue_carte(nm, path)
+		return
+	if nm.begins_with("interieur:"):
+		await _vue_interieur(nm, path)
 		return
 	if nm.begins_with("donjon:"):
 		await _vue_donjon(nm, path)
@@ -1395,6 +1492,28 @@ func _vue_boutique(nm: String, path: String) -> void:
 	get_viewport().get_texture().get_image().save_png(path)
 	print("vue enregistrée : ", path)
 
+## capture dans un bâtiment : « interieur:<genre>[:secret] », avec le mage du joueur
+func _vue_interieur(nm: String, path: String) -> void:
+	var q := nm.split(":")
+	var e := {}
+	for x: Dictionary in villes.portes:
+		if Interieur.genre_de(x.b) == q[1] and (q[1] != "maison" or int(x.b.etages) >= 2): e = x; break
+	if e.is_empty(): print("pas de bâtiment ", q[1]); return
+	sky.frozen = true
+	entrer_batiment(e, {"vue": true, "force_secret": q.size() > 2})
+	await get_tree().process_frame
+	await get_tree().process_frame
+	player.frozen = true; rig.cam.current = true
+	var t0 := Time.get_ticks_msec()
+	for i in frames + 20:
+		rig.yaw = atan2(-donjon.regard.x, -donjon.regard.z) + 0.12
+		await get_tree().physics_frame
+	await get_tree().process_frame
+	print("intérieur : %d meubles, %d lumières, %d ms" % [(donjon as Interieur).nb_meubles, donjon.nb_lumieres, Time.get_ticks_msec() - t0])
+	get_viewport().get_texture().get_image().save_png(path)
+	print("vue enregistrée : ", path)
+	_sortir_donjon(false)
+
 ## capture dans un donjon : « donjon:<id>:<salle> »
 func _vue_donjon(nm: String, path: String) -> void:
 	var parts := nm.split(":")
@@ -1448,6 +1567,10 @@ func _run_test() -> void:
 		return
 	if test == "murs":
 		await _test_murs()
+		get_tree().quit()
+		return
+	if test == "interieurs":
+		await _test_interieurs()
 		get_tree().quit()
 		return
 	if test == "donjons":
@@ -2653,6 +2776,129 @@ func _test_social() -> void:
 	print("sauvegarde en ligne sans compte : %s" % str(compte._pending_save.is_empty()))
 	if not compte._pending_save.is_empty(): print("ÉCHEC : sauvegarde en ligne sans compte"); ok = false
 	print("TEST social : OK" if ok else "TEST social : ÉCHEC")
+
+## Peut-on marcher jusque-là ? Parcours de proche en proche (pas de 25 cm) avec la capsule du joueur : sol, murs,
+## meubles et marches compris. Rend les points atteints.
+func _explorer(o: Vector3, nmax := 60000) -> Dictionary:
+	var w := get_world_3d().direct_space_state
+	var vus := {}; var file_q := [[0, 0, o.y]]
+	var cap := CapsuleShape3D.new(); cap.radius = 0.3; cap.height = 1.5
+	var qs := PhysicsShapeQueryParameters3D.new(); qs.shape = cap; qs.exclude = [player.get_rid()]
+	while not file_q.is_empty() and vus.size() < nmax:
+		var c: Array = file_q.pop_front()
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var i: int = c[0] + d.x; var k: int = c[1] + d.y
+			var x := o.x + i * 0.25; var z := o.z + k * 0.25; var y: float = c[2]
+			var r := PhysicsRayQueryParameters3D.create(Vector3(x, y + 0.9, z), Vector3(x, y - 0.9, z)); r.exclude = [player.get_rid()]
+			var h := w.intersect_ray(r)
+			if h.is_empty(): continue
+			var s: float = h.position.y
+			if absf(s - y) > 0.42: continue
+			var cle := Vector3i(i, k, roundi(s / 0.8))
+			if vus.has(cle): continue
+			qs.transform = Transform3D(Basis.IDENTITY, Vector3(x, s + 1.12, z))
+			if not w.intersect_shape(qs, 1).is_empty(): continue
+			vus[cle] = Vector3(x, s, z)
+			file_q.append([i, k, s])
+	return vus
+
+func _atteint(vus: Dictionary, p: Vector3, r: float) -> bool:
+	for k in vus:
+		var v: Vector3 = vus[k]
+		if Vector2(v.x - p.x, v.z - p.z).length() < r and absf(v.y - p.y) < 1.8: return true
+	return false
+
+func _test_interieurs() -> void:
+	var ok := true
+	var par := {}; var secrets := 0
+	for e: Dictionary in villes.portes: par[Interieur.genre_de(e.b)] = int(par.get(Interieur.genre_de(e.b), 0)) + 1
+	print("portes : %d pour %d bâtiments · %s" % [villes.portes.size(), villes.liste.size(), str(par)])
+	# 1) un échantillon de bâtiments : tout est-il accessible ?
+	var vus_g := {}; var essais := []
+	for i in villes.portes.size():
+		var e: Dictionary = villes.portes[(i * 137) % villes.portes.size()]
+		var g := Interieur.genre_de(e.b)
+		var mx := 14 if g == "maison" else 4
+		if int(vus_g.get(g, 0)) >= mx: continue
+		vus_g[g] = int(vus_g.get(g, 0)) + 1; essais.append(e)
+	var duree := 0
+	for e: Dictionary in essais:
+		var t0 := Time.get_ticks_msec()
+		entrer_batiment(e)
+		var dt := Time.get_ticks_msec() - t0; duree = maxi(duree, dt)
+		var it := donjon as Interieur
+		await get_tree().create_timer(0.35).timeout
+		var pb := []
+		if not player.is_on_floor() or absf(player.global_position.y - it.depart.y) > 0.6: pb.append("arrivée dans le vide ou dans un meuble")
+		if combat.monstres.liste.size() > 0: pb.append("des monstres")
+		var nc := it.coffres.size()
+		var vus := _explorer(it.depart)
+		for x: Dictionary in it.inter: if not _atteint(vus, x.p, float(x.r)): pb.append("« %s » inaccessible" % String(x.t))
+		var haut := false; var ymax := -1e9
+		for k in vus: ymax = maxf(ymax, (vus[k] as Vector3).y - it.origine.y)
+		if it.genre in ["maison", "taverne", "tailleur", "forge", "atelier", "boulangerie", "alchimiste", "bibliotheque"]:
+			haut = ymax > 3.2
+			if it.a_etage and not haut: pb.append("l'étage est inaccessible")
+			if it.a_etage and haut: 
+				var n := 0
+				for k in vus: if (vus[k] as Vector3).y - it.origine.y > 3.2: n += 1
+				if n < 60: pb.append("presque pas de place à l'étage (%d)" % n)
+		if not it.secret.is_empty():
+			secrets += 1
+			if nc > 0 and _atteint(vus, it.coffres[0], 2.0): pb.append("la salle secrète est ouverte d'avance")
+			it.ouvrir_secret()
+			await get_tree().create_timer(float(it.secret.duree) + 0.3).timeout
+			vus = _explorer(it.depart)
+			if nc == 0: pb.append("pas de coffre secret")
+			elif not _atteint(vus, it.coffres[0], 2.0): pb.append("coffre secret inaccessible")
+		print("%-16s %-22s %3d meubles %2d lumières %4d ms %5d pas%s%s  %s" % [it.genre, String(it.def.id), it.nb_meubles, it.nb_lumieres, dt, vus.size(), " · étage" if haut else "", " · " + String(it.def.secret_nom) if it.def.has("secret_nom") else "", "OK" if pb.is_empty() else "ÉCHEC : " + ", ".join(pb)])
+		if not pb.is_empty(): ok = false
+		# on ressort : devant la porte, debout, dehors
+		_sortir_donjon(true)
+		await get_tree().create_timer(0.3).timeout
+		var pp := player.global_position
+		var d := Vector2(pp.x - (e.p as Vector3).x, pp.z - (e.p as Vector3).z).length()
+		if donjon != null or pp.y < WD.h0(pp.x, pp.z) - 0.6 or absf(pp.y - (e.p as Vector3).y) > 2.2 or d > 3.0:
+			print("   ÉCHEC : sortie mal placée (%.1f m de la porte, %.1f m plus haut, sol %.1f)" % [d, pp.y - (e.p as Vector3).y, pp.y - WD.h0(pp.x, pp.z)]); ok = false
+		var rue := _explorer(pp + Vector3(0, 0.1, 0), 700)
+		if rue.size() < 500: print("   ÉCHEC : on est coincé devant la porte (%d pas ; seuil à %.1f m du sol)" % [rue.size(), (e.p as Vector3).y - WD.h0(pp.x, pp.z)]); ok = false
+		if villes.porte_proche(pp, 2.6).is_empty(): print("   ÉCHEC : la porte n'est plus à portée"); ok = false
+	print("bâtiments visités : %d · passages secrets : %d · plus longue entrée : %d ms" % [essais.size(), secrets, duree])
+	if secrets < 8: print("ÉCHEC : trop peu de passages secrets"); ok = false
+	# 2) les touches : entrer, parler, ouvrir un coffre secret, sortir avec E
+	var ev := InputEventAction.new(); ev.action = "interagir"; ev.pressed = true
+	for e: Dictionary in villes.portes:
+		if Interieur.genre_de(e.b) != "guilde": continue
+		terrain.update_physics(e.p, true)
+		player.global_position = (e.p as Vector3) + (e.dehors as Vector3) * 1.2 + Vector3(0, 0.1, 0); player.velocity = Vector3.ZERO
+		habitants.vider()
+		await get_tree().physics_frame
+		etat = "jeu"; _unhandled_input(ev)
+		if not (donjon is Interieur): print("ÉCHEC : E n'ouvre pas la porte"); ok = false; break
+		await get_tree().create_timer(0.3).timeout
+		var it := donjon as Interieur
+		var h: Habitants.Habitant = it.gens[0]
+		player.global_position = h.global_position + Vector3(-1.4, 0.1, 0); await get_tree().physics_frame
+		_unhandled_input(ev)
+		if not dialogue.ouvert(): print("ÉCHEC : on ne peut pas parler dans la guilde"); ok = false
+		for k in 12: if dialogue.ouvert(): _unhandled_input(ev); await get_tree().process_frame
+		if dialogue.ouvert(): dialogue.fermer()
+		await get_tree().process_frame
+		for x: Dictionary in it.inter.duplicate(): if x.get("secret", false): player.global_position = (x.p as Vector3) + Vector3(0, 0.1, 0)
+		await get_tree().physics_frame
+		_unhandled_input(ev)
+		if not bool(it.secret.ouvert): print("ÉCHEC : E n'ouvre pas le passage secret"); ok = false
+		var j0: int = combat.heros.joyaux
+		player.global_position = it.coffres[0] + (it.depart - it.coffres[0]).normalized() * 1.2; await get_tree().physics_frame
+		_unhandled_input(ev)
+		if combat.heros.joyaux <= j0: print("ÉCHEC : le coffre secret ne s'ouvre pas"); ok = false
+		player.global_position = it.depart + Vector3(0, 0, 0.5); await get_tree().physics_frame
+		_unhandled_input(ev)
+		await get_tree().create_timer(0.3).timeout
+		if donjon != null: print("ÉCHEC : E ne fait pas sortir"); ok = false
+		print("touches : entrer, parler, passage, coffre (+%d joyaux), sortir" % (combat.heros.joyaux - j0))
+		break
+	print("TEST INTERIEURS : ", "OK" if ok else "ÉCHEC")
 
 func _test_donjons() -> void:
 	var ok := true

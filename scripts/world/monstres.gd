@@ -107,6 +107,7 @@ func vider() -> void:
 func peupler_donjon(dj: Donjon, niv: int) -> void:
 	vider()
 	en_donjon = true
+	if dj is Interieur: return          # dans une maison, pas de monstres
 	var theme := String(dj.def.get("theme", "crypte"))
 	var ids := Bestiaire.du_donjon(theme)
 	for k in range(1, dj.salles.size()):
