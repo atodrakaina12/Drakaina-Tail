@@ -3,7 +3,7 @@
 import os, sys, fnmatch
 projet, liste = sys.argv[1], sys.argv[2]
 pck = set(l.strip().replace('res://', '') for l in open(liste) if l.strip())
-exclus = ['tools/*', 'scripts/outils/*', 'scenes/outils/*']
+exclus = ['assets/hd/*', 'tools/*', 'scripts/outils/*', 'scenes/outils/*']
 manque = []
 for dp, dn, fn in os.walk(projet):
     dn[:] = [d for d in dn if not d.startswith('.') and not os.path.exists(os.path.join(dp, d, '.gdignore'))]
