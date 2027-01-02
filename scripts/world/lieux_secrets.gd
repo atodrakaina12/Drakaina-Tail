@@ -50,7 +50,7 @@ func _batir(s: Dictionary) -> Node3D:
 	for q in [[-3.1, -0.9, 1.9], [3.1, -0.8, 1.8], [0.0, -3.0, 2.6], [-2.1, -2.8, 2.1], [2.2, -2.7, 2.2]]:
 		var w := Basis(Vector3.UP, float(s.a)) * Vector3(q[0], 0, q[1])
 		f.call("secrets/rocher_mousse", Vector3(q[0], WD.h0(n.position.x + w.x, n.position.z + w.z) - n.position.y - 0.5, q[1]), r.randf() * TAU, q[2], true)
-	for k in 9:
+	for k in (0 if String(s.theme) == "glace" or n.position.y > 1000.0 else 9):
 		var x := r.randf_range(-4.5, 4.5); var z := r.randf_range(0.6, 4.0)
 		if absf(x) < 1.4: x = 1.6 * signf(x)
 		var w := Basis(Vector3.UP, float(s.a)) * Vector3(x, 0, z)

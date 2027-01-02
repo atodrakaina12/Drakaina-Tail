@@ -80,7 +80,7 @@ func vider() -> void:
 
 func maj(dt: float, p: Vector3) -> void:
 	if not actif: return
-	for k in 2:
+	for k in (2 if jeu.vue == "" else 2000):          # (captures : tout de suite)
 		if _a_faire.is_empty(): break
 		var x: Array = _a_faire.pop_front()
 		if x[0] == "porte": if _portes.has(x[1]) and _portes[x[1]] == null: _portes[x[1]] = _porte(int(x[1]))

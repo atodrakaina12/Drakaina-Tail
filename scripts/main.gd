@@ -1173,7 +1173,7 @@ func _vue_carte(nm: String, path: String) -> void:
 	_monde_visible(true)
 
 func _run_vue() -> void:
-	terrain.matieres(Hd.presente())
+	terrain.matieres(Hd.presente() and not OS.get_cmdline_user_args().has("--sans_sols"))     # (peu de mémoire : sols d'avant)
 	hud.visible = false; help.visible = false
 	# captures : la lumière du ciel suit tout de suite les changements d'heure
 	sky.env.sky.process_mode = Sky.PROCESS_MODE_REALTIME
@@ -1589,7 +1589,7 @@ func _vue_secret(nm: String, path: String) -> void:
 	if dedans: entrer_secret(s)
 	else:
 		var p: Vector3 = secrets.pos(s); var d: Vector3 = secrets.devant(s)
-		terrain.matieres(Hd.presente()); player.visible = false
+		player.visible = false
 		terrain.update_physics(p, true); player.global_position = p + d * 5.0 + Vector3(0, 0.3, 0)
 		flying = true; fly_cam.current = true; fly_cam.look_at_from_position(p + d * 11.0 + Vector3(0, 3.6, 0) + Vector3(-d.z, 0, d.x) * 3.0, p + Vector3(0, 1.0, 0))
 	await get_tree().process_frame
@@ -2342,6 +2342,15 @@ func _test_ressources() -> void:
 		n += 1
 		if Interieur._modele(String(nom)) == null: print("ÉCHEC : meuble ", nom); ok = false
 	for f in ["mat/matieres.json", "CREDITS.txt"]: if not FileAccess.file_exists(Interieur.DOSSIER + f): print("ÉCHEC : ", f); ok = false
+	for dos: String in ["rues", "secrets"]:
+		for nom: String in (["lanterne", "jardiniere", "mums", "banc", "chat", "tonneau", "souche_mousse"] if dos == "rues" else ["entree", "rocher_mousse", "cristal", "rune", "tas_or", "squelette", "chaloupe", "cerf"]):
+			n += 1
+			if Interieur._modele(dos + "/" + nom) == null: print("ÉCHEC : modèle ", dos, "/", nom); ok = false
+	if secrets.liste.size() < 18: print("ÉCHEC : lieux secrets"); ok = false
+	if not Hd.presente(): print("ÉCHEC : matières haute définition absentes"); ok = false
+	else:
+		for f: String in ["sols_alb_ht.png", "sols_nrm_rgh.png", "facades.png", "macro.png", "mat/g_mousse_alb.png", "mat/wall_plaster_white_nrm.png"]:
+			if not ResourceLoader.exists(Hd.DOSSIER + f): print("ÉCHEC : ", f); ok = false
 	for mt in ["floor_oak", "wall_plaster_white", "wall_stone", "wall_walnut", "fabric_velvet"]: if Interieur.matiere(mt).albedo_texture == null: print("ÉCHEC : matière ", mt); ok = false
 	print("ressources vérifiées : %d" % n)
 	print("TEST RESSOURCES : ", "OK" if ok else "ÉCHEC")
