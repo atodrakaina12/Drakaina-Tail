@@ -3,6 +3,12 @@
   "image": "apercu.jpg",
   "history": [
     {
+      "version": "3.3.3",
+      "name": "Plus léger, démarrage clair",
+      "date": "2027-01-02",
+      "notes": "- Quatre fois plus petit : environ 300 Mo à télécharger au lieu de 1,3 Go, et 525 Mo installé au lieu de 1,7 Go. Les matières haute définition sont retirées\n- Corrigé : au démarrage, l'écran restait figé sur « Les derniers préparatifs… ». La préparation des graphismes se fait maintenant en 8 étapes visibles\n- La première ouverture après une mise à jour reste plus longue que les suivantes\n- Si cette préparation est interrompue deux fois de suite, le jeu s'ouvre en qualité basse"
+    },
+    {
       "version": "3.3.2",
       "name": "Fluidité",
       "date": "2027-01-02",
