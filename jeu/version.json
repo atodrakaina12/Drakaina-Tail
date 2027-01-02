@@ -3,6 +3,12 @@
   "image": "apercu.jpg",
   "history": [
     {
+      "version": "3.3.2",
+      "name": "Fluidité",
+      "date": "2027-01-02",
+      "notes": "- Beaucoup plus fluide : les arbres de toutes les villes du royaume étaient dessinés en détail maximal à chaque image, même très loin et même en qualité basse. Ce n'est plus le cas\n- Les habitants coûtent beaucoup moins au processeur quand ils sont loin ou hors de la vue\n- Corrigé : le jeu pouvait rester limité à 30 images par seconde comme si sa fenêtre était en arrière-plan\n- Corrigé : le fermier Gaspard, et 85 autres habitants, étaient coincés dans un escalier, un mur ou un décor\n- Corrigé : deux ponts se croisaient à Magnélia\n- Les passants montent les marches au lieu de passer au travers ; les roseaux restent au bord de l'eau"
+    },
+    {
       "version": "3.3.1",
       "name": "Démarrage réparé",
       "date": "2027-01-02",
