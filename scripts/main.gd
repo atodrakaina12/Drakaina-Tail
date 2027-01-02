@@ -2492,7 +2492,7 @@ func _test_ressources() -> void:
 			if Interieur._modele(dos + "/" + nom) == null: print("ÉCHEC : modèle ", dos, "/", nom); ok = false
 	if secrets.liste.size() < 18: print("ÉCHEC : lieux secrets"); ok = false
 	if Hd.ACTIVES and not Hd.presente(): print("ÉCHEC : matières haute définition absentes"); ok = false
-	else:
+	elif Hd.ACTIVES:
 		for f: String in ["sols_alb_ht.png", "sols_nrm_rgh.png", "facades.png", "macro.png", "mat/g_mousse_alb.png", "mat/wall_plaster_white_nrm.png"]:
 			if not ResourceLoader.exists(Hd.DOSSIER + f): print("ÉCHEC : ", f); ok = false
 	for mt in ["floor_oak", "wall_plaster_white", "wall_stone", "wall_walnut", "fabric_velvet"]: if Interieur.matiere(mt).albedo_texture == null: print("ÉCHEC : matière ", mt); ok = false
