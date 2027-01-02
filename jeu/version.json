@@ -3,6 +3,12 @@
   "image": "apercu.jpg",
   "history": [
     {
+      "version": "3.1.1",
+      "name": "Image nette",
+      "date": "2027-01-02",
+      "notes": "- L'image n'est plus pixelisée : la 3D est calculée à la définition exacte de ta fenêtre (100 %). La 3.1.0 pouvait la baisser toute seule jusqu'à 60 %, même quand le jeu était fluide\n- Réglages > Définition de la 3D : « 130 % (très nette) » pour les cartes graphiques puissantes ; « Automatique » est au choix et ne baisse plus que si le jeu ralentit vraiment\n- Nuages plus fins, sans grain qui grouille dans le ciel\n- Bords mieux lissés, ombres et reflets plus fins"
+    },
+    {
       "version": "3.1.0",
       "name": "Tenues, nouveau cheval, zoom de la carte et jeu plus fluide",
       "date": "2027-01-01",
